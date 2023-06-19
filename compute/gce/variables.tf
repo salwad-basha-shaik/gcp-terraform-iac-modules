@@ -142,9 +142,9 @@ variable "min_cpu_platform" {
 variable "instance_name" {
   description = "Name of the compute instance"
   type        = string
-  validation {
-    condition     = can(regex("^gcp-[a-z]+$", var.instance_name))
-    error_message = "Invalid instance name. It should start with 'gcp-' followed by lowercase letters only."
+      validation {
+    condition     = can(regex("^gcp-([a-z](?:[-a-z0-9]{0,61}[a-z0-9])?)$", var.instance_name))
+    error_message = "Invalid instance name. Must start with 'gcp-' a lowercase letter, contain only lowercase letters, digits, or hyphens, and be between 1 and 63 characters."
   }
 }
 
