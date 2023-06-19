@@ -1,0 +1,109 @@
+variable "gke_cluster_name" {
+  description = "The name of the GKE cluster"
+  type        = string
+}
+
+variable "project_id" {
+  description = "The ID of the Google Cloud project"
+  type        = string
+}
+
+variable "region" {
+  description = "The region of the GKE cluster"
+  type        = string
+}
+
+variable "gke_cluster_initial_node_count" {
+  description = "The initial number of nodes in the GKE cluster"
+  type        = number
+}
+
+variable "gke_cluster_vpc_name" {
+  description = "The VPC network name for the GKE cluster"
+  type        = string
+}
+
+variable "gke_cluster_subnet_name" {
+  description = "The subnet name for the GKE cluster"
+  type        = string
+}
+
+variable "cluster_secondary_range_name" {
+  description = "The secondary range name for the cluster IP address range"
+  type        = string
+  default     = "ccoe-gke-pods"
+}
+
+variable "services_secondary_range_name" {
+  description = "The secondary range name for the service IP address range"
+  type        = string
+  default     = "ccoe-gke-services"
+}
+
+variable "enable_private_endpoint" {
+  description = "Whether to enable private endpoint for the GKE cluster"
+  type        = bool
+  default     = true
+}
+
+variable "enable_private_nodes" {
+  description = "Whether to enable private nodes for the GKE cluster"
+  type        = bool
+  default     = true
+}
+
+variable "master_ipv4_cidr_block" {
+  description = "The CIDR block for the master IP address range"
+  type        = string
+}
+
+variable "resource_labels" {
+  description = "The name of the GKE node pool"
+  type        = map(string)
+}
+
+variable "master_cidr_blocks" {
+  description = " CIDR blocks to allow incoming traffic from"
+  type        = string
+}
+
+variable "namespace" {
+  description = "namespace"
+  type        = string
+}
+
+variable "min_node_count" {
+  description = "max_node_count"
+  type        = number
+}
+
+variable "max_node_count" {
+  description = "max_node_count"
+  type        = number
+}
+
+
+variable "gke_cluster_instance_tags" {
+  description = "List of tags to apply to the GKE cluster instances"
+  type        = list(string)
+}
+
+variable "gke_cluster_node_pool_name" {
+  description = "The name of the GKE node pool"
+  type        = string
+}
+
+variable "gke_cluster_machine_type" {
+  description = "The machine type for the GKE nodes"
+  type        = string
+}
+
+variable "gke_cluster_disk_size_gb" {
+  description = "The disk size in GB for the GKE nodes"
+  type        = number
+}
+
+variable "gke_cluster_service_account" {
+  description = "The service account to associate with the GKE nodes"
+  type        = string
+}
