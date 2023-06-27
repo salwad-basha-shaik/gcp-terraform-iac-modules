@@ -9,7 +9,6 @@ resource "google_project" "new_project" {
   }
 }
 
-
 resource "google_project_iam_binding" "my_binding" {
   project  = google_project.new_project.project_id
  for_each = var.role_bindings
