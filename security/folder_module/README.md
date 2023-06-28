@@ -22,11 +22,11 @@ module "folder" {
   role_bindings = {
     "role_binding_1" = {
       role_name = "roles/resourcemanager.folderViewer"
-      members   = ["user:pkasireddy@equinix.com"]
+      members   = ["user:username"]
   }
     "role_binding_2" = {
       role_name = "roles/resourcemanager.projectCreator"
-      members   = ["user:alkumar@equinix.com"]
+      members   = ["user:username"]
   }
 }
 }
