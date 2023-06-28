@@ -1,3 +1,8 @@
+variable "create_dataset" {
+  type    = bool
+  default = true
+}
+
 variable "dataset_id" {
   description = "Unique ID for the dataset being provisioned."
   type        = string
