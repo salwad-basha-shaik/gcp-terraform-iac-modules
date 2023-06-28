@@ -12,11 +12,24 @@
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | >= 3.53, < 5.0 |
 
-## Modules
+## Modules Example
 
-| Name | Source | Version |
-|------|--------|---------|
-| <a name="module_folders"></a> [folders](#module\_folders) | ../../../../../folder | n/a |
+module "folder" {
+  source = "security/folder/"
+  folder_name="testfoldermodule"
+  parent_folder_id = "837494936418"
+  parent_type="folders"
+  role_bindings = {
+    "role_binding_1" = {
+      role_name = "roles/resourcemanager.folderViewer"
+      members   = ["user:pkasireddy@equinix.com"]
+  }
+    "role_binding_2" = {
+      role_name = "roles/resourcemanager.projectCreator"
+      members   = ["user:alkumar@equinix.com"]
+  }
+}
+}
 
 
 ## Resources
