@@ -12,11 +12,27 @@
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | >= 3.53, < 5.0 |
 
-## Modules
+## Modules Example
 
-| Name | Source | Version |
-|------|--------|---------|
-| <a name="module_projects"></a> [projects](#module\_projects) | ../../../../../folder_project/project_module | n/a |
+module "project" {
+  source = "security/project/"
+  project_id ="ccoe-test-project-ccoe28"
+  project_name ="ccoe-test-project-ccoe28"
+  parent_folder_id = "837494936418"
+  environment = "dev"
+  purpose = "test_count"
+  parent_type="folders"
+  role_bindings = {
+    "role_binding_1" = {
+      role_name = "roles/viewer"
+      members   = ["user: username"]
+  }
+    "role_binding_2" = {
+      role_name = "roles/editor"
+      members   = ["user:username"]
+  }
+}
+}
 
 
 ## Resources
