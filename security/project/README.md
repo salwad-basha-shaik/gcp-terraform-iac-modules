@@ -15,7 +15,7 @@
 ## Example
 
 terraform {
-  source = "../../../../../project_module"
+  source = "/security/project"
 }
 
 
@@ -26,7 +26,6 @@ include {
 inputs = {
 project_id ="ccoe-test-project-ccoe28"
 project_name ="ccoe-test-project-ccoe28"
-# parent_folder_id = "folders/837494936418"
 parent_folder_id = "837494936418"
 environment = "dev"
 purpose = "test_count"
@@ -34,11 +33,11 @@ parent_type="folders"
 role_bindings = {
   "role_binding_1" = {
     role_name = "roles/viewer"
-    members   = ["user:pkasireddy@equinix.com"]
+    members   = ["user:username"]
   }
   "role_binding_2" = {
     role_name = "roles/editor"
-    members   = ["user:alkumar@equinix.com"]
+    members   = ["user:username"]
   }
 }
 }
