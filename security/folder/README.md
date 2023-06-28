@@ -15,37 +15,6 @@
 ## Modules Example
 
 terraform {
-  source = "../../../../../project_module"
-}
-
-
-include {
-  path = find_in_parent_folders()
-}
-
-inputs = {
-project_id ="ccoe-test-project-ccoe28"
-project_name ="ccoe-test-project-ccoe28"
-# parent_folder_id = "folders/837494936418"
-parent_folder_id = "837494936418"
-environment = "dev"
-purpose = "test_count"
-parent_type="folders"
-role_bindings = {
-  "role_binding_1" = {
-    role_name = "roles/viewer"
-    members   = ["user:pkasireddy@equinix.com"]
-  }
-  "role_binding_2" = {
-    role_name = "roles/editor"
-    members   = ["user:alkumar@equinix.com"]
-  }
-}
-}
-
-pkasireddy@cloudshell:~/priyanka/folderproject/terragrunt_nonprod/eqx-gcp-iac-controlplane-nonprod/helix_platform/dev/folder_project_creation (analytics-poc-admin)$ ^C
-pkasireddy@cloudshell:~/priyanka/folderproject/terragrunt_nonprod/eqx-gcp-iac-controlplane-nonprod/helix_platform/dev/folder_project_creation (analytics-poc-admin)$ cat terragrunt.hclfolder 
-terraform {
   source = "security/folder"
 }
 
