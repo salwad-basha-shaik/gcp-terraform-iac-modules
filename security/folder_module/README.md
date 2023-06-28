@@ -16,7 +16,7 @@
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_folders"></a> [folders](#module\_folders) | ../../../../../folder_project/folder_module | n/a |
+| <a name="module_folders"></a> [folders](#module\_folders) | ../../../../../folder | n/a |
 
 
 ## Resources
