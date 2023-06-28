@@ -15,7 +15,7 @@
 ## Example
 
 terraform {
-  source = "/security/project"
+  source = "security/project"
 }
 
 
