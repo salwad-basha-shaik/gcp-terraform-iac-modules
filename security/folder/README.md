@@ -12,7 +12,7 @@
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | >= 3.53, < 5.0 |
 
-## Modules Example
+## Example
 
 terraform {
   source = "security/folder"
