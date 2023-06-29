@@ -18,8 +18,8 @@ Example Usage
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | >= 4.42, < 5.0 |
 
-## Modules
-
+## Examples
+```hcl
 module "bucket" {
   source = "storage/bucket/"
 
@@ -47,7 +47,7 @@ module "bucket" {
     member = "user:pkasireddy@equinix.com"
   }]
 }
-
+```
 ## Resources
 
 | Name | Type |
