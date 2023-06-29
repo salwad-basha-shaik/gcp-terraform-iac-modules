@@ -20,33 +20,31 @@ Example Usage
 
 ## Examples
 ```hcl
-module "bucket" {
-  source = "storage/bucket/"
-
-  name       = "${var.project_id}-bucket"
-  project_id = var.project_id
+terraform {
+  source = "storage/bucket"
+}
+include {
+  path = find_in_parent_folders()
+}
+inputs = {
+  purpose    =  "testmodule2"
+  environment = "dev2"
+  platform = "ccoe"
+  application_name ="app123"
+  project_id = "analytics-poc-admin"
+  #name      = "analytics-poc-admin-ingestion-dev"
   location   = "us"
-
-  lifecycle_rules = [{
-    action = {
-      type = "Delete"
-    }
-    condition = {
-      age            = 365
-      with_state     = "ANY"
-      matches_prefix = var.project_id
-    }
-  }]
-
-  custom_placement_config = {
-    data_locations : ["US", "US-WEST1"]
+  public_access_prevention = "enforced"
+  storage_class= "STANDARD"
+  labels = {
+    service               = "storage"
+    owner                 = "ownername"
   }
-
   iam_members = [{
     role   = "roles/storage.objectViewer"
-    member = "user:pkasireddy@equinix.com"
+    member = "user:userid"
   }]
-}
+  }
 ```
 ## Resources
 
