@@ -13,7 +13,6 @@
 | <a name="provider_google"></a> [google](#provider\_google) | >= 3.53, < 5.0 |
 
 ## Example
-## Usage
 ```hcl
 terraform {
   source = "security/folder"
