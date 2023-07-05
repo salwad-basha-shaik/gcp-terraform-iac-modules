@@ -16,6 +16,7 @@ variable "region" {
 variable "gke_cluster_initial_node_count" {
   description = "The initial number of nodes in the GKE cluster"
   type        = number
+  default = null
 }
 
 variable "gke_cluster_vpc_name" {
@@ -67,43 +68,62 @@ variable "master_cidr_blocks" {
   type        = string
 }
 
-variable "namespace" {
-  description = "namespace"
-  type        = string
+variable "recurring_window" {
+  type = object({
+    start_time = string
+    end_time   = string
+    recurrence = string
+  })
+  default = {}
+}
+
+variable "cluster_maintenance_exclusions" {
+  type = list(object({
+    exclusion_name = string
+    start_time     = string
+    end_time       = string
+    scope          = string
+  }))
+  default = []
+  description = "List of maintenance exclusions for the GKE cluster."
+  validation {
+    condition     = length(var.cluster_maintenance_exclusions) <= 3
+    error_message = "The maximum number of maintenance exclusions allowed is 3."
+  }
 }
 
 variable "min_node_count" {
   description = "max_node_count"
   type        = number
+  default = null
 }
 
 variable "max_node_count" {
   description = "max_node_count"
   type        = number
-}
-
-
-variable "gke_cluster_instance_tags" {
-  description = "List of tags to apply to the GKE cluster instances"
-  type        = list(string)
+  default = null
 }
 
 variable "gke_cluster_node_pool_name" {
   description = "The name of the GKE node pool"
   type        = string
+  default = null
 }
 
 variable "gke_cluster_machine_type" {
   description = "The machine type for the GKE nodes"
   type        = string
+  default = null
 }
 
 variable "gke_cluster_disk_size_gb" {
   description = "The disk size in GB for the GKE nodes"
   type        = number
+  default = null
 }
 
 variable "gke_cluster_service_account" {
   description = "The service account to associate with the GKE nodes"
   type        = string
+  default = null
 }
