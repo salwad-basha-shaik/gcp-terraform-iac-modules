@@ -16,18 +16,33 @@
 
 ```hcl
 terraform {
-  source = "/iamrolebinding"
+  source = "iam/customiamrolebinding"
 }
 include {
   path = find_in_parent_folders()
 }
 
 inputs = {
-custom_role ="CustomRole2"
-project_id ="analytics-poc-admin"
-members=["user:username"]
-}
+# custom_role ="CustomRole2"
+ project_id ="analytics-poc-admin"
+# members=["user:pkasireddy@equinix.com"]
 
+ custom_role = {
+  "custom_role_1" = {
+    role_name = "projects/analytics-poc-admin/roles/CustomRole2"
+    members   = ["user:username"]
+  }
+  "custom_role_2" = {
+    #role_name = "roles/viewer"
+    role_name ="projects/analytics-poc-admin/roles/CustomRole1"
+    members   = ["group:groupname"]
+  }
+  "custom_role_3" = {
+    role_name = "roles/viewer"
+    members   = ["user:username"]
+  }
+}
+}
 ```
 
 ## Resources
@@ -40,13 +55,12 @@ members=["user:username"]
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_custom_role"></a> [custom\_role](#input\_custom\_role) | Name of the custom IAM role | `any` | n/a | yes |
-| <a name="input_members"></a> [members](#input\_members) | List of IAM members to bind to the custom role | `list(string)` | n/a | yes |
+| <a name="input_custom_role"></a> [custom\_role](#input\_custom\_role) | List of role bindings | <pre>map(object({<br>    role_name = string<br>    members   = list(string)<br>  }))</pre> | n/a | yes |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Google Cloud project ID | `any` | n/a | yes |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| <a name="output_binding_members"></a> [binding\_members](#output\_binding\_members) | n/a |
+| <a name="output_custom_role_bindings"></a> [custom\_role\_bindings](#output\_custom\_role\_bindings) | Bindings of custom roles to members |
 <!-- END_TF_DOCS -->

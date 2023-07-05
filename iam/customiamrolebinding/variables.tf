@@ -1,10 +1,9 @@
 variable "custom_role" {
-  description = "Name of the custom IAM role"
-}
-
-variable "members" {
-  description = "List of IAM members to bind to the custom role"
-  type        = list(string)
+  description = "List of role bindings"
+  type        = map(object({
+    role_name = string
+    members   = list(string)
+  }))
 }
 
 variable "project_id" {

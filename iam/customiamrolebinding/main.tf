@@ -1,6 +1,7 @@
 resource "google_project_iam_binding" "custom_role_binding" {
   project = var.project_id
-  role    = "projects/${var.project_id}/roles/${var.custom_role}"
+  for_each = var.custom_role
+  role    =  each.value.role_name
 
-  members = var.members
+  members = each.value.members
 }
