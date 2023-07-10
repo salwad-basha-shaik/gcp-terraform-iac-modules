@@ -35,11 +35,11 @@ inputs = {
   "custom_role_2" = {
     #role_name = "roles/viewer"
     role_name ="projects/analytics-poc-admin/roles/CustomRole1"
-    members   = ["group:groupname","user:username","user:username"]
+    members   = ["group:groupnameemailid","user:username","user:username"]
   }
   "custom_role_3" = {
     role_name = "roles/viewer"
-    members   = ["user:username","user:username"]
+    members   = ["user:username","group:groupnameemailid","group:groupnameemailid"]
   }
 }
 }
