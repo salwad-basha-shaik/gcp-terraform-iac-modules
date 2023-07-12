@@ -12,9 +12,8 @@ locals {
   }
 }
 
-resource "google_bigquery_dataset" "main" {
-  count                      = var.create_dataset ? 1 : 0
-  dataset_id                 = var.create_dataset ? var.dataset_id : null
+resource "google_bigquery_dataset" "dataset" {
+  dataset_id                  = var.dataset_id
   friendly_name               = var.dataset_name
   description                 = var.description
   location                    = var.location
@@ -34,13 +33,7 @@ resource "google_bigquery_dataset" "main" {
   dynamic "access" {
     for_each = var.access
     content {
-      # BigQuery API converts IAM to primitive roles in its backend.
-      # This causes Terraform to show a diff on every plan that uses IAM equivalent roles.
-      # Thus, do the conversion between IAM to primitive role here to prevent the diff.
       role = lookup(local.iam_to_primitive, access.value.role, access.value.role)
-
-      # Additionally, using null as a default value would lead to a permanant diff
-      # See https://github.com/hashicorp/terraform-provider-google/issues/4085#issuecomment-516923872
       domain         = lookup(access.value, "domain", "")
       group_by_email = lookup(access.value, "group_by_email", "")
       user_by_email  = lookup(access.value, "user_by_email", "")
@@ -49,9 +42,9 @@ resource "google_bigquery_dataset" "main" {
   }
 }
 
-resource "google_bigquery_table" "main" {
+resource "google_bigquery_table" "table" {
   for_each            = local.tables
-  dataset_id          = var.create_dataset ? google_bigquery_dataset.main.dataset_id : var.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.value["table_name"] != null ? each.value["table_name"] : each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -86,14 +79,14 @@ resource "google_bigquery_table" "main" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "view" {
   for_each            = local.views
-  dataset_id          = var.create_dataset ? google_bigquery_dataset.main.dataset_id : var.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -108,14 +101,14 @@ resource "google_bigquery_table" "view" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "materialized_view" {
   for_each            = local.materialized_views
-  dataset_id          = var.create_dataset ? google_bigquery_dataset.main.dataset_id : var.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -155,14 +148,14 @@ resource "google_bigquery_table" "materialized_view" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "external_table" {
   for_each            = local.external_tables
-  dataset_id          = var.create_dataset ? google_bigquery_dataset.main.dataset_id : var.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -211,14 +204,14 @@ resource "google_bigquery_table" "external_table" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_routine" "routine" {
   for_each        = local.routines
-  dataset_id      = var.create_dataset ? google_bigquery_dataset.main.dataset_id : var.dataset_id
+  dataset_id      = google_bigquery_dataset.dataset.dataset_id
   routine_id      = each.key
   description     = each.value["description"]
   routine_type    = each.value["routine_type"]
