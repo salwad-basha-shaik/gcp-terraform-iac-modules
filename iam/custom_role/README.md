@@ -1,0 +1,54 @@
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_google"></a> [google](#requirement\_google) | 3.81.0 |
+
+## Providers
+
+| Name | Version |
+|------|---------|
+| <a name="provider_google"></a> [google](#provider\_google) | 3.81.0 |
+
+## Example
+```hcl
+terraform {
+  source = "iam/custom_role"
+}
+include {
+  path = find_in_parent_folders()
+}
+
+inputs = {
+region                      = "us-central1"
+project_id                  = "analytics-poc-admin"
+custom_role_id              = "CustomRole2"
+custom_role_title           = "test-custom-role2"
+custom_role_description     = "test-custom-role2"
+custom_role_permissions     = ["compute.instances.list", "compute.images.list"]
+}
+```
+## Resources
+
+| Name | Type |
+|------|------|
+| [google_project_iam_custom_role.custom_role1](https://registry.terraform.io/providers/hashicorp/google/3.81.0/docs/resources/project_iam_custom_role) | resource |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_custom_role_description"></a> [custom\_role\_description](#input\_custom\_role\_description) | The description of the custom IAM role. | `string` | n/a | yes |
+| <a name="input_custom_role_id"></a> [custom\_role\_id](#input\_custom\_role\_id) | The ID of the custom IAM role. | `string` | n/a | yes |
+| <a name="input_custom_role_permissions"></a> [custom\_role\_permissions](#input\_custom\_role\_permissions) | The list of permissions to be associated with the custom IAM role. | `list(string)` | n/a | yes |
+| <a name="input_custom_role_title"></a> [custom\_role\_title](#input\_custom\_role\_title) | The title of the custom IAM role. | `string` | n/a | yes |
+| <a name="input_project_id"></a> [project\_id](#input\_project\_id) | The ID of the project where the custom IAM role will be created. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_custom_role_id"></a> [custom\_role\_id](#output\_custom\_role\_id) | The ID of the created custom IAM role. |
+| <a name="output_custom_role_name"></a> [custom\_role\_name](#output\_custom\_role\_name) | The name of the created custom IAM role. |
+<!-- END_TF_DOCS -->
