@@ -16,16 +16,14 @@
 
 ```hcl
 terraform {
-  source = "iam/customiamrolebinding"
+  source = "iam/role_binding"
 }
 include {
   path = find_in_parent_folders()
 }
 
 inputs = {
-# custom_role ="CustomRole2"
  project_id ="analytics-poc-admin"
-# members=["user:pkasireddy@equinix.com"]
 
  custom_role = {
   "custom_role_1" = {
