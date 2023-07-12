@@ -59,13 +59,20 @@ variable "master_ipv4_cidr_block" {
 }
 
 variable "resource_labels" {
-  description = "The name of the GKE node pool"
-  type        = map(string)
-}
+  description = "Instance network tags for firewall rule targets."
+  type        = any
+  default = {}
+  }
 
-variable "master_cidr_blocks" {
-  description = " CIDR blocks to allow incoming traffic from"
-  type        = string
+# variable "master_cidr_blocks" {
+#   description = " CIDR blocks to allow incoming traffic from"
+#   type        = string
+# }
+
+variable "master_authorized_networks" {
+  type        = list(object({ cidr_block = string, display_name = string }))
+  description = "List of master authorized networks. If none are provided, disallow external access (except the cluster node IPs, which GKE automatically whitelists)."
+  default     = []
 }
 
 variable "recurring_window" {

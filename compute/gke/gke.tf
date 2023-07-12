@@ -24,12 +24,25 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
     }
   }
 
-  master_authorized_networks_config {
-    cidr_blocks {
-      cidr_block = var.master_cidr_blocks
+  # master_authorized_networks_config {
+  #   cidr_blocks {
+  #     cidr_block = var.master_cidr_blocks
+  #   }
+  # }
+
+  dynamic "master_authorized_networks_config" {
+    for_each = local.master_authorized_networks_config
+    content {
+      dynamic "cidr_blocks" {
+        for_each = master_authorized_networks_config.value.cidr_blocks
+        content {
+          cidr_block   = lookup(cidr_blocks.value, "cidr_block", "")
+          display_name = lookup(cidr_blocks.value, "display_name", "")
+        }
+      }
     }
   }
-
+  
   maintenance_policy {
     recurring_window {
       start_time = var.recurring_window.start_time
@@ -52,7 +65,7 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
   logging_service    = "logging.googleapis.com/kubernetes"
   monitoring_service = "monitoring.googleapis.com/kubernetes"
 
-  resource_labels = var.resource_labels
+  resource_labels = merge(local.mandatory_resource_labels, var.resource_labels)
 }
 
 ###### gke standard ##############
@@ -83,11 +96,25 @@ resource "google_container_cluster" "gke_cluster_standard" {
     }
   }
 
-  master_authorized_networks_config {
-    cidr_blocks {
-      cidr_block = var.master_cidr_blocks
+  # master_authorized_networks_config {
+  #   cidr_blocks {
+  #     cidr_block = var.master_cidr_blocks
+  #   }
+  # }
+
+  dynamic "master_authorized_networks_config" {
+  for_each = local.master_authorized_networks_config
+  content {
+    dynamic "cidr_blocks" {
+      for_each = master_authorized_networks_config.value.cidr_blocks
+      content {
+        cidr_block   = lookup(cidr_blocks.value, "cidr_block", "")
+        display_name = lookup(cidr_blocks.value, "display_name", "")
+      }
     }
   }
+  }
+
   enable_legacy_abac = false
   workload_identity_config {
     workload_pool = "${var.project_id}.svc.id.goog"
@@ -96,7 +123,7 @@ resource "google_container_cluster" "gke_cluster_standard" {
   logging_service          = "logging.googleapis.com/kubernetes"
   monitoring_service       = "monitoring.googleapis.com/kubernetes"
   remove_default_node_pool = true
-  resource_labels = var.resource_labels
+  resource_labels = merge(local.mandatory_resource_labels, var.resource_labels)
 }
 
 resource "google_container_node_pool" "gke_nodepool_standard" {
