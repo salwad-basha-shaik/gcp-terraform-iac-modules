@@ -14,7 +14,7 @@
 ## Example
 ```hcl
 terraform {
-  source = "iam/customiamrole"
+  source = "iam/custom_role"
 }
 include {
   path = find_in_parent_folders()

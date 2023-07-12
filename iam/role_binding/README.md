@@ -25,17 +25,16 @@ include {
 inputs = {
  project_id ="analytics-poc-admin"
 
- custom_role = {
-  "custom_role_1" = {
+ role_binding = {
+  "role_binding_1" = {
     role_name = "projects/analytics-poc-admin/roles/CustomRole2"
     members   = ["user:username","user:username","user:username"]
   }
-  "custom_role_2" = {
-    #role_name = "roles/viewer"
+  "role_binding_2" = {
     role_name ="projects/analytics-poc-admin/roles/CustomRole1"
     members   = ["group:group-email-address","user:username","user:username"]
   }
-  "custom_role_3" = {
+  "role_binding_3" = {
     role_name = "roles/viewer"
     members   = ["user:username","group:group-email-address","group:group-email-address"]
   }
