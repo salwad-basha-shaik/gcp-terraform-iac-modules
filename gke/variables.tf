@@ -81,7 +81,11 @@ variable "recurring_window" {
     end_time   = string
     recurrence = string
   })
-  default = {}
+  default = {
+    end_time    = "2023-07-31"
+    recurrence  = "daily"
+    start_time  = "2023-07-01"    
+  }
 }
 
 variable "cluster_maintenance_exclusions" {
