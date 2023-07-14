@@ -192,7 +192,6 @@ variable "options" {
 variable "project_id" {
   description = "Project id."
   type        = string
-  #default     = "capable-alcove-346110"
   validation {
     condition     = length(var.project_id) > 0
     error_message = "Error: 'project_id' must be provided."
