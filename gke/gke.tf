@@ -30,15 +30,12 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
   #   }
   # }
 
-  dynamic "master_authorized_networks_config" {
-    for_each = local.master_authorized_networks_config
-    content {
-      dynamic "cidr_blocks" {
-        for_each = master_authorized_networks_config.value.cidr_blocks
-        content {
-          cidr_block   = lookup(cidr_blocks.value, "cidr_block", "")
-          display_name = lookup(cidr_blocks.value, "display_name", "")
-        }
+  master_authorized_networks_config {
+    dynamic "cidr_blocks" {
+      for_each = { for authorized_networks in var.master_authorized_networks : authorized_networks.display_name => authorized_networks }
+      content {
+        cidr_block   = master_authorized_networks_config.value.cidr_block
+        display_name = master_authorized_networks_config.value.display_name
       }
     }
   }
@@ -102,18 +99,16 @@ resource "google_container_cluster" "gke_cluster_standard" {
   #   }
   # }
 
-  dynamic "master_authorized_networks_config" {
-  for_each = local.master_authorized_networks_config
-  content {
+  master_authorized_networks_config {
     dynamic "cidr_blocks" {
-      for_each = master_authorized_networks_config.value.cidr_blocks
+      for_each = { for authorized_networks in var.master_authorized_networks : authorized_networks.display_name => authorized_networks }
       content {
-        cidr_block   = lookup(cidr_blocks.value, "cidr_block", "")
-        display_name = lookup(cidr_blocks.value, "display_name", "")
+        cidr_block   = master_authorized_networks_config.value.cidr_block
+        display_name = master_authorized_networks_config.value.display_name
       }
     }
   }
-  }
+  
 
   enable_legacy_abac = false
   workload_identity_config {
@@ -130,7 +125,7 @@ resource "google_container_node_pool" "gke_nodepool_standard" {
   count              = var.gke_mode == "standard" ? 1 : 0
   name               = var.gke_cluster_node_pool_name
   location           = var.region
-  cluster            = google_container_cluster.gke_cluster.name
+  cluster            = google_container_cluster.gke_cluster_standard[0].name
   initial_node_count = var.gke_cluster_initial_node_count
 
   autoscaling {

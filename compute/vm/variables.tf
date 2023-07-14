@@ -269,27 +269,3 @@ variable "zone" {
     error_message = "Error: 'zone' must be a non-empty string."
   }
 }
-
-variable "user" {
-  description = "user for ssh"
-  type        = string
-  default     = "docker"
-}
-
-variable "publickey" {
-  description = "publickey"
-  type        = string
-  default     = "docker_rsa.pub"
-}
-
-variable "privatekey" {
-  description = "privatekey "
-  type        = string
-  default     = "docker_rsa"
-}
-
-variable "publickey_dir" {
-  description = "publickey directory"
-  type        = string
-  default     = "../keys/docker_rsa.pub"
-}

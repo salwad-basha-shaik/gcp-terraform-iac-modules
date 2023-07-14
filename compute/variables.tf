@@ -46,7 +46,6 @@ variable "vm" {
       owner = string
       environment = string
     })
-    user = string
     network_interfaces = list(object({
       nat        = bool
       network    = string

@@ -10,7 +10,6 @@ module "virtual_machine" {
   os_type            = each.value.os_type
   application        = each.value.application
   environment        = each.value.environment
-  user               = each.value.user
   network_interfaces = each.value.network_interfaces
   attached_disks     = each.value.attached_disks
   boot_disk          = each.value.boot_disk
