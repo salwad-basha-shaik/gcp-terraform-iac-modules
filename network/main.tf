@@ -19,6 +19,11 @@ resource "google_compute_subnetwork" "subnet" {
       ip_cidr_range = secondary_ip_range.value.0.ip_cidr_range
     }
   }
+  log_config {
+    aggregation_interval = "INTERVAL_10_MIN"
+    flow_sampling        = 0.5
+    metadata             = "INCLUDE_ALL_METADATA"
+  }
 }
 
 
