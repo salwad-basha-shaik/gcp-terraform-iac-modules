@@ -26,6 +26,18 @@ resource "google_compute_subnetwork" "subnet" {
   }
 }
 
+# # Shared VPC code
+# resource "google_compute_shared_vpc_host_project" "host" {
+#   project = var.project
+# }
+
+# resource "google_compute_shared_vpc_service_project" "service" {
+#   for_each = { for vpc in var.vpcs : vpc.name => vpc if vpc.shared }
+
+#   host_project    = google_compute_shared_vpc_host_project.host.project
+#   service_project = each.value.name
+# }
+
 
 resource "google_compute_route" "route" {
   for_each = { for route in var.routes : route.route_name => route }
