@@ -1,12 +1,10 @@
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
-This module is used to create compute instances using google_compute_instance. It supports creating:
+This module is used to create Google Cloud Platform Kubernetes Engine cluster using google_container_cluster. It supports creating:
 
-- Multiple VMs with same configurations
-- Multiple VMs with different configurations
-- Zonal Disk
-- Regional Disk
+- Create a Standard GKE cluster with the provided addons
+- Create a Autopilot GKE cluster with the provided addons
 
 
 | Name | Version |
