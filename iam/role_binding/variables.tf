@@ -6,6 +6,6 @@ variable "role_binding" {
   }))
 }
 
-variable "project_id" {
-  description = "Google Cloud project ID"
-}
+#variable "project_id" {
+#  description = "Google Cloud project ID"
+#}
