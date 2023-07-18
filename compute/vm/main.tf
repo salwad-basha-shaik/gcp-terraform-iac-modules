@@ -1,5 +1,5 @@
 resource "google_compute_instance" "vm" {
-  # count                     = var.instance_count
+  count                     = var.instance_count
   project                   = var.project_id
   zone                      = var.zone
   name                      = "gcp${var.platform}${var.os_type}${var.application}${var.environment}0${count.index+1}"
