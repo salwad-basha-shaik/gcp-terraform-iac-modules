@@ -6,30 +6,40 @@ This repository contains the Terraform configuration to deploy a virtual machine
 
 The following variables can be configured in the `variables.tf` file:
 
-### project_id
 
-- Description: The ID of the Google Cloud project.
-- Type: String
+## Inputs
 
-### region
+The following table lists the inputs that can be configured in the `variables.tf` file:
 
-- Description: The region where the resources will be deployed.
-- Type: String
+| Name                | Description                              | Type              | Default | Required |
+|---------------------|------------------------------------------|-------------------|---------|:--------:|
+| `project_id`        | The ID of the Google Cloud project        | `string`          |         |    Yes   |
+| `region`            | The region where the resources will be deployed | `string`     |         |    Yes   |
+| `zone`              | The zone where the resources will be deployed   | `string`     |         |    Yes   |
+| `vm`                | The virtual machines                      | `list(object({   |         |    Yes   |
+|                     |                                          |   `instance_count` = `number` |  |          |
+|                     |                                          |   `platform` = `string` |        |          |
+|                     |                                          |   `os_type` = `string` |           |          |
+|                     |                                          |   `application` = `string` |        |          |
+|                     |                                          |   `environment` = `string` |        |          |
+|                     |                                          |   `instance_type` = `string` |      |          |
+|                     |                                          |   `tags` = `any` |                  |          |
+|                     |                                          |   `mandatory_tags` = `object({` |  |          |
+|                     |                                          |     `application` = `string` |     |          |
+|                     |                                          |     `owner` = `string` |            |          |
+|                     |                                          |     `environment` = `string` |     |          |
+|                     |                                          |   `})` |                            |          |
+|                     |                                          |   `network_interfaces` = `list(object({` | |       |
+|                     |                                          |     `nat` = `bool` |               |          |
+|                     |                                          |     `network` = `string` |          |          |
+|                     |                                          |     `subnetwork` = `string` |       |          |
+|                     |                                          |     `addresses` = `object({` |       |          |
+|                     |                                          |       `internal` = `string` |        |          |
+|                     |                                          |       `external` = `string` |        |          |
+|                     |                                          |     `})` |                            |          |
+|                     |                                          |   `}))` |                           |          |
 
-### zone
 
-- Description: The zone where the resources will be deployed.
-- Type: String
-
-### vm
-
-- Description: The virtual machines.
-- Type: List(Object)
-
-  - `name` (String): The name of the virtual machine.
-  - `cpu` (Number): The number of CPUs allocated to the virtual machine.
-  - `memory` (Number): The amount of memory allocated to the virtual machine.
-  - `disk_size_gb` (Number): The size of the disk in gigabytes.
 
 ## Usage
 
