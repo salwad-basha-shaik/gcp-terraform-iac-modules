@@ -1,11 +1,9 @@
 resource "google_compute_instance" "vm" {
-  count                     = var.instance_count
   project                   = var.project_id
   zone                      = var.zone
-  name                      = "gcp${var.platform}${var.os_type}${var.application}${var.environment}0${count.index+1}"
+  name                      = "gcp${var.platform}${var.os_type}${var.application}${var.environment}"
   hostname                  = var.hostname
   description               = var.description
-  # tags                      = var.tags
   machine_type              = var.instance_type
   min_cpu_platform          = var.min_cpu_platform
   can_ip_forward            = var.can_ip_forward
@@ -14,15 +12,6 @@ resource "google_compute_instance" "vm" {
   enable_display            = var.enable_display
   labels                    = merge(var.mandatory_tags, var.tags)
 
-  # dynamic "attached_disk" {
-  #   for_each = local.attached_disks
-  #   iterator = config
-  #   content {
-  #     device_name = config.value.name
-  #     mode        = config.value.options.mode
-  #     source      = config.value.source
-  #   }
-  # }
 
   dynamic "attached_disk" {
     for_each = var.attached_disks
@@ -41,8 +30,6 @@ resource "google_compute_instance" "vm" {
       image = var.boot_disk.image
       size  = var.boot_disk.size
     }
-    #disk_encryption_key_raw = var.encryption != null ? var.encryption.disk_encryption_key_raw : null
-    #kms_key_self_link       = var.encryption != null ? var.encryption.kms_key_self_link : null
   }
 
   dynamic "confidential_instance_config" {
@@ -65,15 +52,6 @@ resource "google_compute_instance" "vm" {
           nat_ip = try(config.value.addresses.external, null)
         }
       }
-      # dynamic "alias_ip_range" {
-      #   for_each = local.network_interface_options[config.key].alias_ips != null ? local.network_interface_options[config.key].alias_ips : {}
-      #   iterator = config_alias
-      #   content {
-      #     subnetwork_range_name = config_alias.key
-      #     ip_cidr_range         = config_alias.value
-      #   }
-      # }
-      #nic_type = local.network_interface_options[config.key].nic_type
     }
   }
 
@@ -91,15 +69,6 @@ resource "google_compute_instance" "vm" {
       enable_integrity_monitoring = config.value.enable_integrity_monitoring
     }
   }
-
-  # metadata = {
-  #   ssh-keys = "${var.user}:${file("${var.publickey}")} \nroot:${file("${var.publickey}")}"
-  # }
-
-  # metadata = {
-  #   ssh-keys = "${var.user}:${file("${var.publickey}")}"
-  # }
-
 }
 
 
@@ -119,13 +88,6 @@ resource "google_compute_disk" "disks" {
     disk_name = each.value.name
     disk_type = each.value.options.type
   })
-  # dynamic "disk_encryption_key" {
-  #   for_each = var.encryption != null ? [""] : []
-  #   content {
-  #     raw_key           = var.encryption.disk_encryption_key_raw
-  #     kms_key_self_link = var.encryption.kms_key_self_link
-  #   }
-  # }
 }
 
 resource "google_compute_region_disk" "disks" {
@@ -139,17 +101,9 @@ resource "google_compute_region_disk" "disks" {
   name          = each.key
   type          = each.value.options.type
   size          = each.value.size
-  #image         = each.value.source_type == "image" ? each.value.source : null
   snapshot = each.value.source_type == "snapshot" ? each.value.source : null
   labels = merge(var.labels, {
     disk_name = each.value.name
     disk_type = each.value.options.type
   })
-  # dynamic "disk_encryption_key" {
-  #   for_each = var.encryption != null ? [""] : []
-  #   content {
-  #     raw_key = var.encryption.disk_encryption_key_raw
-  #     #kms_key_name = var.encryption.kms_key_self_link
-  #   }
-  # }
 }

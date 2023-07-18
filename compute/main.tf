@@ -5,7 +5,6 @@ module "virtual_machine" {
   region             = var.region
   zone               = var.zone
   instance_type      = each.value.instance_type
-  instance_count     = each.value.instance_count
   platform           = each.value.platform
   os_type            = each.value.os_type
   application        = each.value.application

@@ -1,7 +1,3 @@
-variable "instance_count" {
-  description = "Number of instances"
-  type = number
-}
 
 variable "platform" {
   description = "The platform on which the compute resources are running."
@@ -85,7 +81,7 @@ variable "boot_disk" {
     type  = string
   })
   default = {
-    image = "compute/imagesDetail/projects/gcp-admin-proj/global/images/eqx-gcp-oel-v8"
+    image = ""
     type  = "pd-balanced"
     size  = 50
   }
@@ -120,14 +116,6 @@ variable "enable_display" {
   default     = false
 }
 
-# variable "encryption" {
-#   description = "Encryption options. Only one of kms_key_self_link and disk_encryption_key_raw may be set. If needed, you can specify to encrypt or not the boot disk."
-#   type = object({
-#     disk_encryption_key_raw = string
-#     kms_key_self_link       = string
-#   })
-#   default = null
-# }
 
 variable "hostname" {
   description = "Instance FQDN name."
@@ -252,7 +240,6 @@ variable "tags" {
 variable "region" {
   description = "Compute region."
   type        = string
-  #default     = "europe-west2"
   validation {
     condition     = var.region != ""
     error_message = "Error: 'region' must be a non-empty string."
@@ -262,7 +249,6 @@ variable "region" {
 variable "zone" {
   description = "Compute zone."
   type        = string
-  #default     = "europe-west2-a"
   validation {
     condition     = var.zone != ""
     error_message = "Error: 'zone' must be a non-empty string."

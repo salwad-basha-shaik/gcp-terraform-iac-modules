@@ -24,12 +24,6 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
     }
   }
 
-  # master_authorized_networks_config {
-  #   cidr_blocks {
-  #     cidr_block = var.master_cidr_blocks
-  #   }
-  # }
-
   master_authorized_networks_config {
     dynamic "cidr_blocks" {
       for_each = { for authorized_networks in var.master_authorized_networks : authorized_networks.display_name => authorized_networks }
@@ -92,12 +86,6 @@ resource "google_container_cluster" "gke_cluster_standard" {
       enabled = true
     }
   }
-
-  # master_authorized_networks_config {
-  #   cidr_blocks {
-  #     cidr_block = var.master_cidr_blocks
-  #   }
-  # }
 
   master_authorized_networks_config {
     dynamic "cidr_blocks" {

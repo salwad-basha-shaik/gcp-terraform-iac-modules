@@ -34,7 +34,6 @@ variable "zone" {
 variable "vm" {
   description = "Network interfaces configuration. Use self links for Shared VPC, set addresses to null if not needed."
   type = list(object({
-    instance_count = number
     platform = string
     os_type = string
     application = string
