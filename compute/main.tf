@@ -1,5 +1,6 @@
 module "virtual_machine" {
-  for_each           = { for vm in var.vm : "gcp${vm.platform}${vm.os_type}${vm.application}${vm.environment}" => vm }
+  # for_each           = { for vm in var.vm : "gcp${vm.platform}${vm.os_type}${vm.application}${vm.environment}" => vm }
+  for_each           = { for vm in var.vm : "gcp${vm.platform}${vm.os_type}${vm.application}${vm.environment}" => vm... }
   source             = "./vm"
   project_id         = var.project_id
   region             = var.region
