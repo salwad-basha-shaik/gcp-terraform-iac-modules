@@ -1,10 +1,11 @@
 # Terraform VPC Module
 
-This submodule is part of the the `network` module. It creates a vpc network and optionally enables it as a Shared VPC host project.
+This module is part of the the `network` module. It creates a vpc network and optionally enables it as a Shared VPC host project.
 
 It supports creating:
 
 - A VPC Network
+- A Subnet
 - Optionally enabling the network as a Shared VPC host
 - Route
 - Internal_ip
@@ -27,28 +28,31 @@ module "vpc" {
 ```
 
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
+# Project README
+
 ## Inputs
 
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| auto\_create\_subnetworks | When set to true, the network is created in 'auto subnet mode' and it will create a subnet for each region automatically across the 10.128.0.0/9 address range. When set to false, the network is created in 'custom subnet mode' so the user can explicitly connect subnetwork resources. | `bool` | `false` | no |
-| delete\_default\_internet\_gateway\_routes | If set, ensure that all routes within the network specified whose names begin with 'default-route' and with a next hop of 'default-internet-gateway' are deleted | `bool` | `false` | no |
-| description | An optional description of this resource. The resource must be recreated to modify this field. | `string` | `""` | no |
-| mtu | The network MTU (If set to 0, meaning MTU is unset - defaults to '1460'). Recommended values: 1460 (default for historic reasons), 1500 (Internet default), or 8896 (for Jumbo packets). Allowed are all values in the range 1300 to 8896, inclusively. | `number` | `0` | no |
-| network\_name | The name of the network being created | `string` | n/a | yes |
-| project\_id | The ID of the project where this VPC will be created | `string` | n/a | yes |
-| routing\_mode | The network routing mode (default 'GLOBAL') | `string` | `"GLOBAL"` | no |
-| shared\_vpc\_host | Makes this project a Shared VPC host if 'true' (default 'false') | `bool` | `false` | no |
+| Name | Description | Type | Default |
+|------|-------------|------|---------|
+| location | The location of the resources | string | us-central1 |
+| region | The region where the resources are located | string | us-west1 |
+| vpcs | List of VPC names | list(string) | ["vpc1", "vpc2"] |
+| subnets | List of subnet names | list(string) | ["subnet1", "subnet2"] |
+| routes | List of route names | list(string) | ["route1", "route2"] |
+| internal_ips | List of internal IP addresses | list(string) | ["10.0.0.1", "10.0.0.2"] |
+| firewall_rules | List of firewall rule names | list(string) | ["fw-rule1", "fw-rule2"] |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| network | The VPC resource being created |
-| network\_id | The ID of the VPC being created |
-| network\_name | The name of the VPC being created |
-| network\_self\_link | The URI of the VPC being created |
-| project\_id | VPC project id |
+| network_self_links | List of network self-links |
+| subnetwork_self_links | List of subnetwork self-links |
+| route_names | List of route names |
+| internal_ip_addresses | List of internal IP addresses |
+| firewall_rule_names | List of firewall rule names |
+
+
 
 
 # Terraform Subnet Module
