@@ -114,10 +114,6 @@ vm = [
 | [google_compute_region_disk.disks](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_region_disk) | resource |
 
 
-# Project Configuration
-
-This repository contains the Terraform configuration to deploy a project on the cloud platform.
-
 ## Inputs
 
 The following table lists the inputs that can be configured in the `variables.tf` file:
