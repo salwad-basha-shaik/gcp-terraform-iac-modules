@@ -133,3 +133,8 @@ variable "gke_cluster_service_account" {
   type        = string
   default = null
 }
+
+variable "gke_mode" {
+  description = "The name of the GKE node pool"
+  type        = string
+}
