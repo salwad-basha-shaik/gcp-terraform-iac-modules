@@ -16,14 +16,115 @@ It supports creating:
 Basic usage of this submodule is as follows:
 
 ```hcl
-module "vpc" {
-    source  = "terraform-google-modules/network/google//modules/vpc"
-    version = "~> 2.0.0"
+inputs = {
+    zone       = "us-east1-b"
 
-    project_id   = "<PROJECT ID>"
-    network_name = "example-vpc"
+    vpcs = [
+    "vpc1",
+    "vpc2",
+    ]
+    vpcs = [
+        {
+        name = "vpc1"
+        shared = false
+        },
+        {
+        name = "vpc2"
+        shared = true
+        }
+    ]
+    subnets = [
+    {
+        vpc_name    = "vpc1"
+        subnet_name = "subnet1"
+        cidr_block  = "10.1.1.0/24"
+        secondary_ip_ranges = [
+        {
+            range_name    = "subnet1-secondary-range1"
+            ip_cidr_range = "10.1.10.0/24"
+        },
+        {
+            range_name    = "subnet1-secondary-range2"
+            ip_cidr_range = "10.1.11.0/24"
+        }
+        ]
+    },
+    {
+        vpc_name    = "vpc2"
+        subnet_name = "subnet2-1"
+        cidr_block  = "10.2.1.0/24"
+        secondary_ip_ranges = [
+        {
+            range_name    = "subnet2-1-secondary-range1"
+            ip_cidr_range = "10.2.10.0/24"
+        }
+        ]
+    },
+    ]
 
-    shared_vpc_host = false
+
+    routes = [
+    {
+        vpc_name          = "vpc1"
+        description       = "route1"
+        route_name        = "route1"
+        dest_range        = "0.0.0.0/0"
+        priority          = 1001
+        next_hop_ip       = "10.1.1.11"
+        next_hop_instance = ""
+        next_hop_gateway  = false
+    },
+    {
+        vpc_name          = "vpc2"
+        description       = "route2"
+        route_name        = "route2"
+        dest_range        = "10.1.1.0/24"
+        priority          = 1000
+        next_hop_ip       = "10.2.1.16"
+        next_hop_instance = ""
+        next_hop_gateway  = false
+    },
+    ]
+
+    internal_ips = [
+    {
+        vpc_name    = "vpc1"
+        subnet_name = "subnet1"
+        ip_name     = "ip1"
+        ip_address  = "10.1.1.10"
+    },
+    {
+        vpc_name    = "vpc2"
+        subnet_name = "subnet2-1"
+        ip_name     = "ip2"
+        ip_address  = "10.2.1.10"
+    },
+    ]
+
+    firewall_rules = [
+    {
+        vpc_name      = "vpc1"
+        firewall_name = "fw1"
+        direction     = "INGRESS"
+        source_ranges = ["0.0.0.0/0"]
+        target_tags   = ["web"]
+        allow = {
+        protocol = "tcp"
+        ports    = ["80", "443"]
+        }
+    },
+    {
+        vpc_name      = "vpc2"
+        firewall_name = "fw2"
+        direction     = "EGRESS"
+        source_ranges = ["10.2.1.0/24"]
+        target_tags   = []
+        allow = {
+        protocol = "tcp"
+        ports    = ["22"]
+        }
+    },
+    ]
 }
 ```
 
@@ -51,88 +152,6 @@ module "vpc" {
 | route_names | List of route names |
 | internal_ip_addresses | List of internal IP addresses |
 | firewall_rule_names | List of firewall rule names |
-
-
-
-
-# Terraform Subnet Module
-
-This submodule is part of the the `network` module. It creates the individual vpc subnets.
-
-It supports creating:
-
-- Subnets within vpc network.
-
-## Usage
-
-Basic usage of this submodule is as follows:
-
-```hcl
-module "vpc" {
-    source  = "../../../subnet"
-    version = "~> 2.0.0"
-
-    project_id   = "<PROJECT ID>"
-    network_name = "ccoe-example-vpc"
-
-    subnet = [
-        {
-            subnet_name           = "ccoe-subnet-01"
-            subnet_ip             = "10.10.10.0/24"
-            subnet_region         = "us-west1"
-        },
-        {
-            subnet_name           = "ccoe-subnet-02"
-            subnet_ip             = "10.10.20.0/24"
-            subnet_region         = "us-west1"
-            subnet_private_access = "true"
-            subnet_flow_logs      = "true"
-            description           = "This subnet has a description"
-            purpose               = "INTERNAL_HTTPS_LOAD_BALANCER"
-            role                  = "ACTIVE"
-        },
-        {
-            subnet_name                  = "ccoe-subnet-03"
-            subnet_ip                    = "10.10.30.0/24"
-            subnet_region                = "us-west1"
-            subnet_flow_logs             = "true"
-            subnet_flow_logs_interval    = "INTERVAL_10_MIN"
-            subnet_flow_logs_sampling    = 0.7
-            subnet_flow_logs_metadata    = "INCLUDE_ALL_METADATA"
-            subnet_flow_logs_filter_expr = "true"
-        }
-    ]
-
-    secondary_ranges = {
-        ccoe-subnet-01 = [
-            {
-                range_name    = "ccoe-subnet-01-secondary-01"
-                ip_cidr_range = "192.168.64.0/24"
-            },
-        ]
-
-        ccoe-subnet-02 = []
-    }
-}
-```
-
-<!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| vpc\_name | The name of the VPC where subnet will be created | `string` | n/a | yes |
-| project\_id | The ID of the project where subnet will be created | `string` | n/a | yes |
-| secondary\_ip\_ranges | Secondary IP ranges that will be used in some of the subnet | `map(list(object({ range_name = string, ip_cidr_range = string })))` | `{}` | no |
-| subnet | The list of subnets being created | `list(map(string))` | n/a | yes |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| subnetwork_self_links | The created subnet resources |
-
-
 
 
 <!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->

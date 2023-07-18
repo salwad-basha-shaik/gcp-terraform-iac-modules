@@ -1,56 +1,3 @@
-resource "google_compute_disk" "disks" {
-  for_each = {
-    for disk in var.attached_disks :
-    disk.name => disk if try(disk.options.replica_zone, null) == null
-  }
-  project  = var.project_id
-  zone     = var.zone
-  name     = each.key
-  type     = each.value.options.type
-  size     = each.value.size
-  image    = each.value.source_type == "image" ? each.value.source : null
-  snapshot = each.value.source_type == "snapshot" ? each.value.source : null
-  labels = merge(var.labels, {
-    disk_name = each.value.name
-    disk_type = each.value.options.type
-  })
-  # dynamic "disk_encryption_key" {
-  #   for_each = var.encryption != null ? [""] : []
-  #   content {
-  #     raw_key           = var.encryption.disk_encryption_key_raw
-  #     kms_key_self_link = var.encryption.kms_key_self_link
-  #   }
-  # }
-}
-
-resource "google_compute_region_disk" "disks" {
-  for_each = {
-    for disk in var.attached_disks :
-    disk.name => disk if try(disk.options.replica_zone, null) != null
-  }
-  project       = var.project_id
-  region        = var.region
-  replica_zones = [var.zone, each.value.options.replica_zone]
-  name          = each.key
-  type          = each.value.options.type
-  size          = each.value.size
-  #image         = each.value.source_type == "image" ? each.value.source : null
-  snapshot = each.value.source_type == "snapshot" ? each.value.source : null
-  labels = merge(var.labels, {
-    disk_name = each.value.name
-    disk_type = each.value.options.type
-  })
-  # dynamic "disk_encryption_key" {
-  #   for_each = var.encryption != null ? [""] : []
-  #   content {
-  #     raw_key = var.encryption.disk_encryption_key_raw
-  #     #kms_key_name = var.encryption.kms_key_self_link
-  #   }
-  # }
-}
-
-
-
 resource "google_compute_instance" "vm" {
   count                     = var.instance_count
   project                   = var.project_id
@@ -153,4 +100,56 @@ resource "google_compute_instance" "vm" {
   #   ssh-keys = "${var.user}:${file("${var.publickey}")}"
   # }
 
+}
+
+
+resource "google_compute_disk" "disks" {
+  for_each = {
+    for disk in var.attached_disks :
+    disk.name => disk if try(disk.options.replica_zone, null) == null
+  }
+  project  = var.project_id
+  zone     = var.zone
+  name     = each.key
+  type     = each.value.options.type
+  size     = each.value.size
+  image    = each.value.source_type == "image" ? each.value.source : null
+  snapshot = each.value.source_type == "snapshot" ? each.value.source : null
+  labels = merge(var.labels, {
+    disk_name = each.value.name
+    disk_type = each.value.options.type
+  })
+  # dynamic "disk_encryption_key" {
+  #   for_each = var.encryption != null ? [""] : []
+  #   content {
+  #     raw_key           = var.encryption.disk_encryption_key_raw
+  #     kms_key_self_link = var.encryption.kms_key_self_link
+  #   }
+  # }
+}
+
+resource "google_compute_region_disk" "disks" {
+  for_each = {
+    for disk in var.attached_disks :
+    disk.name => disk if try(disk.options.replica_zone, null) != null
+  }
+  project       = var.project_id
+  region        = var.region
+  replica_zones = [var.zone, each.value.options.replica_zone]
+  name          = each.key
+  type          = each.value.options.type
+  size          = each.value.size
+  #image         = each.value.source_type == "image" ? each.value.source : null
+  snapshot = each.value.source_type == "snapshot" ? each.value.source : null
+  labels = merge(var.labels, {
+    disk_name = each.value.name
+    disk_type = each.value.options.type
+  })
+  # dynamic "disk_encryption_key" {
+  #   for_each = var.encryption != null ? [""] : []
+  #   content {
+  #     raw_key = var.encryption.disk_encryption_key_raw
+  #     #kms_key_name = var.encryption.kms_key_self_link
+  #   }
+  # }
 }
