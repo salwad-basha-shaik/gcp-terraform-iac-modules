@@ -14,6 +14,10 @@
 
 ## Examples
 ```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 terraform {
   source = "storage/bucket"
 }
@@ -25,7 +29,7 @@ inputs = {
   environment = "dev2"
   platform = "ccoe"
   application_name ="app123"
-  project_id = "analytics-poc-admin"
+  project_id = local.project
   location   = "us"
   public_access_prevention = "enforced"
   storage_class= "STANDARD"
