@@ -13,6 +13,10 @@
 
 ## Example
 ```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 terraform {
   source = "iam/custom_role"
 }
@@ -22,7 +26,7 @@ include {
 
 inputs = {
 region                      = "us-central1"
-project_id                  = "analytics-poc-admin"
+project_id                  = local.project
 custom_role_id              = "CustomRole2"
 custom_role_title           = "test-custom-role2"
 custom_role_description     = "test-custom-role2"
