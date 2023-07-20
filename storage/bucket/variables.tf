@@ -57,7 +57,7 @@ variable "labels" {
   type        = map(string)
   default     = null
   validation {
-    condition     =  contains(keys(var.labels), "owner",deploymentdate,software-version)
+    condition     =  contains(keys(var.labels), "owner")
     error_message = "Labels must include  'owner'"
   }
 }
