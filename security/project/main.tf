@@ -2,11 +2,7 @@ resource "google_project" "new_project" {
   name       = var.project_name
   project_id = var.project_id
   folder_id  = "${var.parent_type}/${var.parent_folder_id}"
-#  org_id     = var.organization_id
-  labels = {
-    environment = var.environment
-    purpose     = var.purpose
-  }
+  labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
 }
 
 resource "google_project_iam_binding" "my_binding" {
