@@ -5,20 +5,6 @@ variable "project_id" {
   description = "Project id"
 }
 
-# variable "mandatory_tags" {
-#   description = "Mandatory labels for VM."
-#   type        = object({
-#     application = string
-#     owner = string
-#     environment = string
-#   })
-# }
-  
-# variable "tags" {
-#   type        = any
-#   description = "tags "
-# }
-
 variable "region" {
   type        = string
   default     = "asia-southeast1"
@@ -39,11 +25,22 @@ variable "vm" {
     application = string
     environment = string
     instance_type = string
-    tags = any
-    mandatory_tags        = object({
+    labels        = object({
       application = string
       owner = string
       environment = string
+      costcenter   = string
+      department   = string
+      projectname  = string
+      projectcode  = string
+      environment  = string
+      application  = string
+      application-role = string
+      cloud-service-name = string
+      data-classification = string
+      data-owner  = string
+      deployment-date = string
+      software-version = string       
     })
     network_interfaces = list(object({
       nat        = bool

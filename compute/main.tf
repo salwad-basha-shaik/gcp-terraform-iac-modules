@@ -12,6 +12,5 @@ module "virtual_machine" {
   network_interfaces = each.value.network_interfaces
   attached_disks     = each.value.attached_disks
   boot_disk          = each.value.boot_disk
-  mandatory_tags     = each.value.mandatory_tags
-  tags               = each.value.tags
+  labels     = each.value.labels
 }
