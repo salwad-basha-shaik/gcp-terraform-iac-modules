@@ -10,7 +10,7 @@ resource "google_compute_instance" "vm" {
   allow_stopping_for_update = var.options.allow_stopping_for_update
   deletion_protection       = var.options.deletion_protection
   enable_display            = var.enable_display
-  labels                    = merge(var.mandatory_tags, var.tags)
+  labels                    = merge(var.labels)
 
 
   dynamic "attached_disk" {
@@ -87,6 +87,7 @@ resource "google_compute_disk" "disks" {
   labels = merge(var.labels, {
     disk_name = each.value.name
     disk_type = each.value.options.type
+    created_by = "iac_tool_ran_by_ccoe_team"
   })
 }
 

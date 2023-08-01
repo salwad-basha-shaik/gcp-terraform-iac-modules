@@ -56,7 +56,7 @@ vm = [
       type  = "pd-ssd" #pd-standard, pd-balanced or pd-ssd
       size  = 60
     }
-    mandatory_tags = {
+    labels = {
       application = "testing"
       owner = "alok"
       environment = "dev"
@@ -91,13 +91,19 @@ vm = [
       type  = "pd-ssd" #pd-standard, pd-balanced or pd-ssd
       size  = 60
     }
-    mandatory_tags = {
-      application = "testing"
-      owner = "alok"
-      environment = "dev"
-    }
-    tags = {
-      costcenter = "dev"
+    labels = {
+    costcenter   = "607"
+    department   = "ccoe"
+    projectname  = "analytic-poc-admin"
+    projectcode  = "analytic-poc-admin"
+    environment  = "dev"
+    application  = "helix"
+    application-role = "app"
+    cloud-service-name = "gcp"
+    data-classification = "internal"
+    data-owner  = "alkumar"
+    deployment-date ="01-08-2023"
+    software-version ="3-1"
     }
   }
 ]
@@ -145,8 +151,7 @@ The following table lists the inputs that can be configured in the `variables.tf
 | `service_account_email` | Email address of the service account | `string` | | Yes |
 | `service_account_scopes` | Scopes for the service account | `list(string)` | | Yes |
 | `shielded_config` | Shielded instance configuration | `object` | | Yes |
-| `mandatory_tags` | Tags that are mandatory for the instance | `object` | | Yes |
-| `tags` | Tags to apply to the instance | `any` | | Yes |
+| `labels` | Tags that are mandatory for the instance | `object` | | Yes |
 | `region` | The region where the instance is located | `string` | | Yes |
 | `zone` | The zone where the instance is located | `string` | | Yes |
 
