@@ -60,9 +60,12 @@ variable "master_ipv4_cidr_block" {
 
 variable "resource_labels" {
   description = "Instance network tags for firewall rule targets."
-  type        = any
-  default = {}
+  type        = map(string)
+  validation {
+    condition = contains(keys(var.resource_labels), "costcenter")  && contains(keys(var.resource_labels), "department") && contains(keys(var.resource_labels), "projectcode") && contains(keys(var.resource_labels), "projectname") && contains(keys(var.resource_labels), "environment") && contains(keys(var.resource_labels), "application") && contains(keys(var.resource_labels), "application-role") && contains(keys(var.resource_labels), "cloud-service-name") && contains(keys(var.resource_labels), "data-classification") && contains(keys(var.resource_labels), "data-owner") && contains(keys(var.resource_labels), "deployment-date") && contains(keys(var.resource_labels), "software-version")
+    error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
   }
+}
 
 variable "master_authorized_networks" {
   type        = list(object({ cidr_block = string, display_name = string }))

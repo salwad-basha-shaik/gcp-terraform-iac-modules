@@ -28,7 +28,6 @@ variable "vm" {
       department   = string
       projectname  = string
       projectcode  = string
-      environment  = string
       application  = string
       application-role = string
       cloud-service-name = string
@@ -37,6 +36,11 @@ variable "vm" {
       deployment-date = string
       software-version = string       
     })
+    platform = string
+    os_type = string
+    application = string
+    environment = string
+    instance_type = string
     network_interfaces = list(object({
       nat        = bool
       network    = string
