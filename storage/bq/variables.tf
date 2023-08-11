@@ -198,8 +198,8 @@ variable "routines" {
     routine_type    = string,
     language        = string,
     definition_body = string,
-    return_type     = string,
+    return_type     = optional(string),
     description     = string,
-    arguments = map(string)
+    arguments = optional(map(string))
   }))
 }
