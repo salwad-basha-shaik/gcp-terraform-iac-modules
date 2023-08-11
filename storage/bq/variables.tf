@@ -200,11 +200,6 @@ variable "routines" {
     definition_body = string,
     return_type     = string,
     description     = string,
-    arguments = list(object({
-      name          = string,
-      data_type     = string,
-      argument_kind = string,
-      mode          = string,
-    })),
+    arguments = map(string)
   }))
 }
