@@ -21,7 +21,7 @@ resource "google_bigquery_dataset" "dataset" {
   default_table_expiration_ms = var.default_table_expiration_ms
   max_time_travel_hours       = var.max_time_travel_hours
   project                     = var.project_id
-  labels                      = var.dataset_labels
+  labels                      =  merge(local.mandatory_resource_labels, var.resource_labels)
 
   dynamic "default_encryption_configuration" {
     for_each = var.encryption_key == null ? [] : [var.encryption_key]
