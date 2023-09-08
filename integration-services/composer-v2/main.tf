@@ -151,17 +151,17 @@ resource "google_monitoring_alert_policy" "composer_alert" {
   conditions {
     display_name = "Low CPU Utilization"
     condition_threshold {
-      filter          = "metric.type=\"composer.googleapis.com/environment/cpu/utilization\" AND resource.type=\"cloud_composer_environment\""
+      filter          = "metric.type=\"composer.googleapis.com/environment/database/cpu/utilization\" AND resource.type=\"cloud_composer_environment\""
       comparison      = "COMPARISON_LT"
-      duration        = "604800s"
+      duration        = "60480s"
       aggregations {
-        alignment_period = "1d"
-        per_series_aligner = "ALIGN_RATE"
+        alignment_period = "86400s"
+        per_series_aligner = "ALIGN_MEAN"
       }
       threshold_value = 50.0
       aggregations {
-        alignment_period = "1d"
-        per_series_aligner = "ALIGN_RATE"
+        alignment_period = "60480s"
+        per_series_aligner = "ALIGN_MEAN"
       }
       #combiner = "OR"
     }
