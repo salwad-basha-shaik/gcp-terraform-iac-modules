@@ -18,7 +18,6 @@ variable "repository_mode" {
   description = "The mode of the repository (STANDARD, REMOTE, VIRTUAL)."
 }
 
-
 variable "repository_description" {
   description = "A description of the Artifact Registry repository."
 }
@@ -27,7 +26,6 @@ variable "kms_key_name" {
   description = "The name of the KMS key to use for encryption."
   default     = null
 }
-
 
 variable "labels" {
   description = "A set of key/value label pairs to assign to the Artifact Registry repository."
