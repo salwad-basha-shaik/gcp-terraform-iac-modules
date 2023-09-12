@@ -17,7 +17,7 @@ locals {
 }
 
 terraform {
-  source = "../../../../artifact_registry"
+  source = "storage/artifact_registry"
 }
 include {
   path = find_in_parent_folders()
