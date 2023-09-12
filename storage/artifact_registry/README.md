@@ -17,18 +17,20 @@ locals {
 }
 
 terraform {
-  source = "storage/artifact_registry"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/artifact_registry?ref=artifact"
 }
+
 include {
   path = find_in_parent_folders()
 }
+
 inputs = {
   project_id        = local.project
   location          = "us-central1"
-  repository_name   = "test-artifact-repo2"
-  repository_format = "APT"
+  repository_name   = "test-artifact-repo1"
+  repository_format = "DOCKER"
   repository_mode   = "STANDARD_REPOSITORY"
-  repository_description = "test-artifact-repo2"
+  repository_description = "test-artifact-repo1"
   labels = {
     costcenter   = "607"
     department   = "ccoe"
@@ -39,12 +41,25 @@ inputs = {
     application-role = "app"
     cloud-service-name = "gcp"
     data-classification = "internal"
-    data-owner  = "pkasireddy"
-    deployment-date ="11-9-23"
+    data-owner  = "owner"
+    deployment-date ="12-9-23"
     software-version =""
   }
 
+  role_bindings = {
+  "role_binding_1" = {
+    role_name = "roles/artifactregistry.reader"
+    member   = "user:useremail"
+  }
+  "role_binding_2" = {
+    role_name = "roles/artifactregistry.admin"
+    member   = "user:useremail"
+  }
 }
+
+}
+
+
 
 ```
 
