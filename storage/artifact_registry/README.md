@@ -17,7 +17,7 @@ locals {
 }
 
 terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/artifact_registry?ref=artifact"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/artifact_registry?ref=dev"
 }
 
 include {
@@ -46,20 +46,7 @@ inputs = {
     software-version =""
   }
 
-  role_bindings = {
-  "role_binding_1" = {
-    role_name = "roles/artifactregistry.reader"
-    member   = "user:useremail"
-  }
-  "role_binding_2" = {
-    role_name = "roles/artifactregistry.admin"
-    member   = "user:useremail"
-  }
 }
-
-}
-
-
 
 ```
 
@@ -84,5 +71,8 @@ inputs = {
 
 ## Outputs
 
-No outputs.
+| Name | Description |
+|------|-------------|
+| <a name="output_repository_name"></a> [repository\_name](#output\_repository\_name) | The name of the created Artifact Registry repository. |
+
 <!-- END_TF_DOCS -->
