@@ -6,4 +6,7 @@ resource "google_artifact_registry_repository" "artifact" {
   description             = var.repository_description
   kms_key_name            = var.kms_key_name
   labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
+  docker_config {
+    immutable_tags = var.repository_format == "DOCKER" ? true : false
+}
 }
