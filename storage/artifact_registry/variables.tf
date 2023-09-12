@@ -28,14 +28,6 @@ variable "kms_key_name" {
   default     = null
 }
 
-variable "role_bindings" {
-  description = "List of role bindings"
-  type        = map(object({
-    role_name = string
-    member  = string
-  }))
-  default = {}
-}
 
 variable "labels" {
   description = "A set of key/value label pairs to assign to the Artifact Registry repository."
