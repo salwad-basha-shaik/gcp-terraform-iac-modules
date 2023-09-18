@@ -36,3 +36,9 @@ variable "labels" {
     error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
   }
 }
+
+variable "immutable_tags" {
+  description = "Whether to make tags immutable or not"
+  type        = bool
+  default     = false
+}
