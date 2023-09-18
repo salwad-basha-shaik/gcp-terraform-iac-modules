@@ -62,12 +62,13 @@ inputs = {
 |------|-------------|------|---------|:--------:|
 | <a name="input_kms_key_name"></a> [kms\_key\_name](#input\_kms\_key\_name) | The name of the KMS key to use for encryption. | `any` | `null` | no |
 | <a name="input_labels"></a> [labels](#input\_labels) | A set of key/value label pairs to assign to the Artifact Registry repository. | `map(string)` | `null` | no |
-| <a name="input_location"></a> [location](#input\_location) | A list of specific zones where Artifact Registry will be created (e.g., ['us-central1-a', 'us-central1-b']). | `any` | n/a | yes |
+| <a name="input_location"></a> [location](#input\_location) | A list of specific zones where Artifact Registry will be created (e.g., ['us-central1-a', 'us-central1-b'] if we select us it will consider as multi regional, if we select us-central1-a it will consider as regioanl, based on these the location will set). | `any` | n/a | yes |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | The GCP project ID where Artifact Registry will be created. | `any` | n/a | yes |
 | <a name="input_repository_description"></a> [repository\_description](#input\_repository\_description) | A description of the Artifact Registry repository. | `any` | n/a | yes |
 | <a name="input_repository_format"></a> [repository\_format](#input\_repository\_format) | The format of the repository (e.g., DOCKER, MAVEN). | `any` | n/a | yes |
 | <a name="input_repository_mode"></a> [repository\_mode](#input\_repository\_mode) | The mode of the repository (STANDARD, REMOTE, VIRTUAL). | `any` | n/a | yes |
 | <a name="input_repository_name"></a> [repository\_name](#input\_repository\_name) | The name of the Artifact Registry repository. | `any` | n/a | yes |
+| <a name="immutable_tags"></a> [repository\_name](#input\immutable\tags) | The immutable tags  for  docker  config. | `boolean` | n/a | false |
 
 ## Outputs
 
