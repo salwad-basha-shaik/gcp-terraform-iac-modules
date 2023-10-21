@@ -34,3 +34,11 @@ variable "deletion_protection" {
 variable "availability_type" {
   description = "availability_type"
 }
+
+variable "database_flags" {
+  description = "A map of database flags with their names and values"
+  type        = map(object({
+    name  = string
+    value = any
+  }))
+}
