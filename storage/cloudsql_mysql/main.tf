@@ -1,21 +1,3 @@
-resource "google_compute_global_address" "private_ip_address" {
-  provider = google-beta
-
-  name          = "${var.db_name}-private-ip-address"
-  purpose       = "VPC_PEERING"
-  address_type  = "INTERNAL"
-  prefix_length = 16
-  network       = var.vpc_name
-}
-
-resource "google_service_networking_connection" "private_vpc_connection" {
-  provider = google-beta
-
-  network                 = var.vpc_name
-  service                 = "servicenetworking.googleapis.com"
-  reserved_peering_ranges = [google_compute_global_address.private_ip_address.name]
-}
-
 resource "google_sql_database_instance" "default" {
   provider = google-beta
   name                = var.db_name
@@ -32,7 +14,14 @@ resource "google_sql_database_instance" "default" {
     ip_configuration {
       ipv4_enabled                                  = false
       private_network                               = "projects/${var.project_id}/global/networks/${var.vpc_name}"
-      enable_private_path_for_google_cloud_services = true
+      enable_private_path_for_google_cloud_services = false
+    }
+    dynamic "database_flags" {
+      for_each = var.database_flags
+      content {
+        name  = database_flags.value.name
+        value = database_flags.value.value
+      }
     }
     backup_configuration {
       enabled = true
