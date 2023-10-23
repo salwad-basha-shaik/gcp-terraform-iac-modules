@@ -28,7 +28,6 @@ resource "google_sql_database_instance" "default" {
       binary_log_enabled = true
     }
   }
-  depends_on = [google_service_networking_connection.private_vpc_connection]
 }
 
 resource "random_string" "root_password" {
