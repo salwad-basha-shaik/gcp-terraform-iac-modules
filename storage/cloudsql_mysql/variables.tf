@@ -42,7 +42,7 @@ variable "availability_type" {
 
 variable "database_flags" {
   description = "A map of database flags with their names and values"
-  type        = map(object({
+  type        = list(object({
     name  = string
     value = any
   }))
