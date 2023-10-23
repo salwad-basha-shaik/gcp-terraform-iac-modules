@@ -19,7 +19,12 @@ variable "vpc_name" {
 }
 
 variable "user_labels" {
-  description = "user_labels"
+  description = "user labels"
+  type        = map(string)
+  validation {
+    condition = contains(keys(var.user_labels), "costcenter")  && contains(keys(var.user_labels), "department") && contains(keys(var.user_labels), "projectcode") && contains(keys(var.user_labels), "projectname") && contains(keys(var.user_labels), "environment") && contains(keys(var.user_labels), "application") && contains(keys(var.user_labels), "application-role") && contains(keys(var.user_labels), "cloud-service-name") && contains(keys(var.user_labels), "data-classification") && contains(keys(var.user_labels), "data-owner") && contains(keys(var.user_labels), "deployment-date") && contains(keys(var.user_labels), "software-version")
+    error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
+  }
 }
 
 variable "database_version" {
