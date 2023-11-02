@@ -103,7 +103,7 @@ resource "google_cloudfunctions2_function" "function" {
     }
   }
 
-  labels = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
+  labels = var.labels != null ? var.labels : {}
 }
 
 // IAM for invoking HTTP functions (roles/cloudfunctions.invoker)
