@@ -1,3 +1,34 @@
+# GCS Bucket
+resource "google_storage_bucket" "bucket" {
+  project  = var.project_id
+  name     = var.dwt_stg_bucket   
+  location = var.location   
+
+}
+
+# bucket folders
+resource "google_storage_bucket_object" "dwt_bucket_folders" {
+  count      = length(var.dwt_bucket_folders)
+  name       = var.dwt_bucket_folders[count.index]
+  bucket     = google_storage_bucket.bucket.name
+  content    = "content"
+  depends_on = [google_storage_bucket.bucket]
+}
+
+# Object moved to GCS Bucket
+# This resource will create object/file in gcs bucket
+resource "google_storage_bucket_object" "bucket_object" {
+  count   = length(var.dwt_bucket_file)
+  name    = var.dwt_bucket_file[count.index]
+  bucket  = google_storage_bucket.bucket.name
+  source  = var.dwt_file_source_path[count.index]
+  lifecycle {
+  ignore_changes = [detect_md5hash]
+  }
+  depends_on = [ google_storage_bucket.bucket , google_storage_bucket_object.dwt_bucket_folders ]
+
+}
+
 resource "google_service_account" "dataproc" {
   account_id   = var.account_id
   display_name = var.display_name
@@ -6,7 +37,7 @@ resource "google_service_account" "dataproc" {
 resource "google_dataproc_cluster" "mycluster" {
   name                          = var.cluster_name
   region                        = var.region
-  labels                        = var.labels
+  labels               = var.labels
   cluster_config {
     staging_bucket = var.cluster_staging_bucket
 
@@ -45,6 +76,7 @@ resource "google_dataproc_cluster" "mycluster" {
       zone = var.zone
       tags                  = var.tags
       subnetwork             = var.subnet_name
+      internal_ip_only = true
       #service_account        = google_service_account.dataproc.email
       service_account_scopes = ["cloud-platform"]
     }
