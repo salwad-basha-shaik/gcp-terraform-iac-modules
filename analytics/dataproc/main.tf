@@ -86,4 +86,5 @@ resource "google_dataproc_cluster" "mycluster" {
       timeout_sec = 500
     }
   }
+  depends_on = [ google_storage_bucket.bucket , google_storage_bucket_object.dwt_bucket_folders ]
 }
