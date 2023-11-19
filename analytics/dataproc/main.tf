@@ -2,8 +2,8 @@
 resource "google_storage_bucket" "bucket" {
   project  = var.project_id
   name     = var.dwt_stg_bucket   
-  location = var.location   
-
+  location = var.region   
+  force_destroy = true
 }
 
 # bucket folders
@@ -76,15 +76,27 @@ resource "google_dataproc_cluster" "mycluster" {
       zone = var.zone
       tags                  = var.tags
       subnetwork             = var.subnet_name
-      internal_ip_only = true
       #service_account        = google_service_account.dataproc.email
+      service_account        = "sa-cce-iac-database-gh01-nprd@eqx-helix-svc-act-uat.iam.gserviceaccount.com"
+      internal_ip_only = true
       service_account_scopes = ["cloud-platform"]
-    }
-
-    initialization_action {
-      script      = var.script_path
-      timeout_sec = 500
     }
   }
   depends_on = [ google_storage_bucket.bucket , google_storage_bucket_object.dwt_bucket_folders ]
+}
+
+# Submit an example pyspark job to a dataproc cluster
+resource "google_dataproc_job" "pyspark" {
+  region       = var.region
+  force_delete = true
+  placement {
+    cluster_name = google_dataproc_cluster.mycluster.name
+  }
+
+  pyspark_config {
+    main_python_file_uri = var.script_path
+    properties = {
+      "spark.logConf" = "true"
+    }
+  }
 }
