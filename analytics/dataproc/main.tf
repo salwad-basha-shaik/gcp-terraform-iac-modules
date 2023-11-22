@@ -84,19 +84,3 @@ resource "google_dataproc_cluster" "mycluster" {
   }
   depends_on = [ google_storage_bucket.bucket , google_storage_bucket_object.dwt_bucket_folders ]
 }
-
-# Submit an example pyspark job to a dataproc cluster
-resource "google_dataproc_job" "pyspark" {
-  region       = var.region
-  force_delete = true
-  placement {
-    cluster_name = google_dataproc_cluster.mycluster.name
-  }
-
-  pyspark_config {
-    main_python_file_uri = var.script_path
-    properties = {
-      "spark.logConf" = "true"
-    }
-  }
-}

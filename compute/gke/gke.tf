@@ -6,9 +6,7 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
   release_channel {
     channel = "REGULAR"
   }
-  node_config {    
-    labels = merge(local.mandatory_labels, var.labels)
-  }
+  
 
   network    = var.gke_cluster_vpc_name
   subnetwork = var.gke_cluster_subnet_name
@@ -58,6 +56,7 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
 
   logging_service    = "logging.googleapis.com/kubernetes"
   monitoring_service = "monitoring.googleapis.com/kubernetes"
+  resource_labels = merge(local.mandatory_resource_labels, var.labels)
 }
 
 ###### gke standard ##############
@@ -70,7 +69,7 @@ resource "google_container_cluster" "gke_cluster_standard" {
   release_channel {
     channel = "REGULAR"
   }
-
+  resource_labels = merge(local.mandatory_resource_labels, var.labels)
   network    = var.gke_cluster_vpc_name
   subnetwork = var.gke_cluster_subnet_name
 
@@ -128,7 +127,7 @@ resource "google_container_node_pool" "gke_nodepool_standard" {
       disable-legacy-endpoints = "true"
     }
     
-    labels = merge(local.mandatory_labels, var.labels)
+
     service_account = var.gke_cluster_service_account
     shielded_instance_config {
       enable_secure_boot = true
