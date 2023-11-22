@@ -157,3 +157,10 @@ variable "dwt_bucket_file"{
 variable "dwt_file_source_path"{
     type = list(any)
 }
+
+// Additional Variables for PySpark Jobs
+variable "pyspark_jobs" {
+  type = list(object({
+    main_python_file_uri = string
+  }))
+}
