@@ -1,3 +1,4 @@
+###### gke autopilot ##############
 resource "google_container_cluster" "gke_cluster_autopilot" {
   count              = var.gke_mode == "autopilot" ? 1 : 0
   name             = var.gke_cluster_name
@@ -10,7 +11,7 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
 
   network    = var.gke_cluster_vpc_name
   subnetwork = var.gke_cluster_subnet_name
-  deletion_protection = false
+  deletion_protection = true
 
   ip_allocation_policy {
     cluster_secondary_range_name  = var.cluster_secondary_range_name
@@ -66,7 +67,7 @@ resource "google_container_cluster" "gke_cluster_standard" {
   name               = var.gke_cluster_name
   location           = var.region
   initial_node_count = var.gke_cluster_initial_node_count
-  deletion_protection = false
+  deletion_protection = true
 
   release_channel {
     channel = "REGULAR"
