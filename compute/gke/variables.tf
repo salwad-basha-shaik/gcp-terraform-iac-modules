@@ -141,3 +141,9 @@ variable "gke_mode" {
   description = "The name of the GKE node pool"
   type        = string
 }
+
+variable "deletion_protection" {
+  description = "Enables or disables deletion protection for the GKE cluster."
+  type        = bool
+  default     = false
+}
