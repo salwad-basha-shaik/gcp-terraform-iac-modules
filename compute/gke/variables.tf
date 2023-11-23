@@ -145,5 +145,5 @@ variable "gke_mode" {
 variable "deletion_protection" {
   description = "Enables or disables deletion protection for the GKE cluster."
   type        = bool
-  default     = false
+  # default     = true
 }
