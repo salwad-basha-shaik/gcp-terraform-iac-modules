@@ -1,10 +1,15 @@
+# Reference the Dataproc Cluster name output from the Dataproc Cluster module
+module "dataproc_cluster" {
+  source = "../dataproc"  # Adjust the path accordingly
+}
+
 # Submit an example pyspark job to a dataproc cluster
 resource "google_dataproc_job" "pyspark" {
   count        = length(var.pyspark_jobs)
   region       = var.region
   force_delete = true
   placement {
-    cluster_name = google_dataproc_cluster.mycluster.name
+    cluster_name =var.cluster_name
   }
 
   pyspark_config {

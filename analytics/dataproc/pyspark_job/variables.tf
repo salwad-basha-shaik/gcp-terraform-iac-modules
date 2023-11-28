@@ -9,3 +9,8 @@ variable "region" {
   description = "Google Cloud Region"
   type        = string
 }
+
+variable "cluster_name" {
+  description = "Dataproc Cluster Name"
+  type        = string
+}
