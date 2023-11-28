@@ -10,7 +10,7 @@ resource "google_dataproc_job" "pyspark" {
   labels               = var.labels
   force_delete = true
   placement {
-    cluster_name =var.cluster_name  
+    cluster_name = var.cluster_name  
 }
   #depends_on = [dependency.clusters]
 
