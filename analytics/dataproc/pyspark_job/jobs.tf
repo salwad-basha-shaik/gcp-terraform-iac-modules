@@ -6,7 +6,7 @@ resource "google_dataproc_job" "pyspark" {
   force_delete = true
 
   placement {
-    cluster_name = module.google_dataproc_cluster.dataproc_cluster_name
+    cluster_name = var.cluster_name
   }
 
   pyspark_config {
