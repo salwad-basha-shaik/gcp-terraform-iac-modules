@@ -1,8 +1,3 @@
-# Reference the Dataproc Cluster name output from the Dataproc Cluster module
-module "google_dataproc_cluster" {
-  source = "../../../terraform/dataproccluster/pyspark_job/"  # Adjust the path accordingly
-}
-
 # Submit an example pyspark job to a dataproc cluster
 resource "google_dataproc_job" "pyspark" {
   count        = length(var.pyspark_jobs)
