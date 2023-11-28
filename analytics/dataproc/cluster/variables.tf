@@ -133,11 +133,6 @@ variable "project_id" {
   type = string
 }
 
-# Location
-variable "location"{
-    type = string
-}
-
 # Bucket Name
 
 variable "dwt_stg_bucket" {
@@ -156,11 +151,4 @@ variable "dwt_bucket_file"{
 
 variable "dwt_file_source_path"{
     type = list(any)
-}
-
-// Additional Variables for PySpark Jobs
-variable "pyspark_jobs" {
-  type = list(object({
-    main_python_file_uri = string
-  }))
 }
