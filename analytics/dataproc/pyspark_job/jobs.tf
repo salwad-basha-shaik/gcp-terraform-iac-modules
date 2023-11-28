@@ -7,6 +7,7 @@
 resource "google_dataproc_job" "pyspark" {
   count        = length(var.pyspark_jobs)
   region       = var.region
+  labels               = var.labels
   force_delete = true
   placement {
     cluster_name =var.cluster_name  
