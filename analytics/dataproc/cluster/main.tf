@@ -81,6 +81,11 @@ resource "google_dataproc_cluster" "mycluster" {
       internal_ip_only = true
       service_account_scopes = ["cloud-platform"]
     }
+
+    #initialization_action {
+    #  script      = var.script_path
+    #  timeout_sec = 500
+    #}
   }
   depends_on = [ google_storage_bucket.bucket , google_storage_bucket_object.dwt_bucket_folders ]
 }
