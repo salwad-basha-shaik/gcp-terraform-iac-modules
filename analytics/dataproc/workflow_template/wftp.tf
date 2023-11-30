@@ -33,6 +33,7 @@ resource "google_dataproc_workflow_template" "template" {
   project  = var.project_id
   name     = var.dataproc_wt_name  
   location = var.location
+  labels       = var.labels
   placement {
     managed_cluster {
       cluster_name = var.dwt_cluster_name           

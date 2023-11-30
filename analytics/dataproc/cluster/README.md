@@ -20,7 +20,6 @@ No modules.
 | Name | Type |
 |------|------|
 | [google_dataproc_cluster.mycluster](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dataproc_cluster) | resource |
-| [google_dataproc_job.pyspark](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dataproc_job) | resource |
 | [google_service_account.dataproc](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/service_account) | resource |
 | [google_storage_bucket.bucket](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/storage_bucket) | resource |
 | [google_storage_bucket_object.bucket_object](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/storage_bucket_object) | resource |
@@ -60,5 +59,6 @@ No modules.
 
 ## Outputs
 
-No outputs.
-<!-- END_TF_DOCS -->
+| Name | Description |
+|------|-------------|
+| <a name="output_dataproc_cluster_name"></a> [dataproc\_cluster\_name](#output\_dataproc\_cluster\_name) | n/a |
