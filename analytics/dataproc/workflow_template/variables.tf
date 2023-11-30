@@ -45,12 +45,7 @@ variable "jar_file" {
   type = string
 }
 
-variable "args"{
-    type = list(any)
-}
-
 #Bucket Name
-
 variable "dwt_stg_bucket" {
   type = string
 }
