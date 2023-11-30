@@ -82,8 +82,7 @@ resource "google_dataproc_workflow_template" "template" {
     step_id = var.job_id 
     pyspark_job {
       main_python_file_uri =  "gs://${google_storage_bucket.bucket.name}/pyspark_code/${var.main_python_file}"
-      jar_file_uris        = [ "gs://${google_storage_bucket.bucket.name}/jars/${var.jar_file}"]
-      args = var.args 
+      jar_file_uris        = [ "gs://${google_storage_bucket.bucket.name}/jars/${var.jar_file}"] 
     }
   }
 
