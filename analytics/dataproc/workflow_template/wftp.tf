@@ -36,7 +36,7 @@ resource "google_dataproc_workflow_template" "template" {
   labels       = var.labels
   placement {
     managed_cluster {
-      cluster_name = var.dwt_cluster_name           
+      cluster_name = var.cluster_name           
       config {
         staging_bucket = google_storage_bucket.bucket.name
         gce_cluster_config {
