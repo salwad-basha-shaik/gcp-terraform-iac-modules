@@ -14,7 +14,7 @@ variable "location"{
 }
 
 #Dataproc workflow template cluster name
-variable "dwt_cluster_name"{
+variable "cluster_name"{
     type = string
 }
 
