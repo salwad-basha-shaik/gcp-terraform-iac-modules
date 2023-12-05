@@ -3,6 +3,10 @@
 #-------------------------------#
 # GCP variables
 
+# Project id
+variable "project_id" {
+  type = string
+}
 
 variable "location" {
   type        = string
