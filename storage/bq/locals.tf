@@ -1,5 +1,5 @@
 locals {
-  mandatory_resource_labels = {
+  mandatory_labels = {
     created_by = "ccoe-iac"
   }    
 }
