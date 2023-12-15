@@ -21,7 +21,7 @@ resource "google_bigquery_dataset" "dataset" {
   default_table_expiration_ms = var.default_table_expiration_ms
   max_time_travel_hours       = var.max_time_travel_hours
   project                     = var.project_id
-  labels                      =  merge(local.mandatory_resource_labels, var.resource_labels)
+  labels                      =  merge(local.mandatory_labels, var.labels)
 
   dynamic "default_encryption_configuration" {
     for_each = var.encryption_key == null ? [] : [var.encryption_key]
@@ -48,7 +48,7 @@ resource "google_bigquery_table" "table" {
   friendly_name       = each.value["table_name"] != null ? each.value["table_name"] : each.key
   table_id            = each.key
   description         = each.value["description"]
-  labels              = merge(local.mandatory_resource_labels,each.value["labels"])
+  labels              = merge(local.mandatory_labels,each.value["labels"])
   schema              = each.value["schema"]
   clustering          = each.value["clustering"]
   expiration_time     = each.value["expiration_time"]
@@ -90,7 +90,7 @@ resource "google_bigquery_table" "view" {
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
-  labels              = merge(local.mandatory_resource_labels,each.value["labels"])
+  labels              = merge(local.mandatory_labels,each.value["labels"])
   project             = var.project_id
   deletion_protection = false
 
@@ -112,7 +112,7 @@ resource "google_bigquery_table" "materialized_view" {
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
-  labels              = merge(local.mandatory_resource_labels,each.value["labels"])
+  labels              = merge(local.mandatory_labels,each.value["labels"])
   clustering          = each.value["clustering"]
   expiration_time     = each.value["expiration_time"]
   project             = var.project_id
@@ -159,7 +159,7 @@ resource "google_bigquery_table" "external_table" {
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
-  labels              = merge(local.mandatory_resource_labels,each.value["labels"])
+  labels              = merge(local.mandatory_labels,each.value["labels"])
   expiration_time     = each.value["expiration_time"]
   project             = var.project_id
   deletion_protection = var.deletion_protection
