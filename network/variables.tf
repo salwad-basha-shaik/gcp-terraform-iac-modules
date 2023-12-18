@@ -25,8 +25,6 @@ variable "vpcs" {
   type = list(string)
 }
 
-
-
 variable "subnets" {
   type = list(object({
     vpc_name    = string
