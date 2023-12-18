@@ -11,9 +11,61 @@ No requirements.
 | <a name="provider_google-beta"></a> [google-beta](#provider\_google-beta) | n/a |
 | <a name="provider_random"></a> [random](#provider\_random) | n/a |
 
-## Modules
+## Example
+```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 
-No modules.
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql_mysql?ref=main"
+}
+
+include {
+  path = "${find_in_parent_folders()}"
+}
+
+inputs = {
+    db_name        = "mysql-db-v1"
+    db_machine_type= "db-f1-micro"
+    #db_name          = "my-db-instance"
+    project_id       = local.project
+    region           = "us-central1"
+    #db_machine_type  = "db-n1-standard-2"
+    vpc_name         = "ccoe-vpc-test2"
+    database_version = "MYSQL_8_0"
+    deletion_protection = true
+    availability_type = "ZONAL"
+    database_flags = [
+    {
+      name  = "slow_query_log"
+      value = "ON"
+    },
+    {
+      name  = "long_query_time"
+      value = "10"
+    },
+  ]
+    labels = {
+        environment           = "dev"
+        owner                 = "ccoe-equinix-com"
+        application           = "helix_"
+        costcenter            = "607"
+        department            = "ccoe"
+        projectname           = local.project
+        projectcode           = local.project
+        application-role      = "app"
+        cloud-service-name    = "gcp"
+        data-classification   = "internal"
+        data-owner            = "ccoe"
+        deployment-date       = "2023-08-03"
+        software-version      = "not_applicable"
+    }
+
+}
+
+
 
 ## Resources
 
