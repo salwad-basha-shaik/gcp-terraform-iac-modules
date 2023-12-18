@@ -11,9 +11,66 @@
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
-## Modules
+## Example
+```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 
-No modules.
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//analytics/dataproc/cluster/?ref=main"
+}
+
+include {
+  path = find_in_parent_folders()
+}     
+
+inputs = {
+  project_id    = local.project
+  account_id = local.project
+  display_name = "sa-name"
+  cluster_name = "dataproc-cluster-name-jobtest1"
+  region = "us-west1"
+  cluster_staging_bucket = "bucket-dataproc-analytics-poc-admin-jobtest44"
+  master_num_instances = 1
+  master_machine_type = "n1-standard-1"
+  master_boot_disk_type = "pd-standard"
+  master_boot_disk_size_gb = 50
+  worker_count = 2
+  worker_machine_type = "n1-standard-1"
+  min_cpu_platform = "Intel Broadwell"
+  worker_boot_disk_type = "pd-standard"
+  worker_boot_disk_size_gb = 50
+  worker_num_local_ssds = 0
+  preemptible_worker_num_instances = 0
+  image_version = "1.5-debian10"
+  zone = "us-west1-a"
+  subnet_name = "data-platform"
+  tags = ["ccoe-vpc-test2-allow-internal-vpc-dataproc"]
+  script_path = "gs://bucket-dataproc-analytics-poc-admin-jobtest44/pyspark_code/pyspark_code.py"
+  #script_path = ""
+  dwt_stg_bucket = "bucket-dataproc-analytics-poc-admin-jobtest44"
+  dwt_bucket_folders = ["pyspark_code/", "dataproc_initialization_script/", "jars/"]
+  dwt_file_source_path = ["common/pyspark_code.py","common/install_packages.sh"]
+  dwt_bucket_file = ["pyspark_code/pyspark_code.py","dataproc_initialization_script/install_packages.sh"]
+  labels = {
+    costcenter   = "607"
+    department   = "ccoe"
+    projectname  = local.project
+    projectcode  = local.project
+    environment  = "dev"
+    application  = "helix"
+    application-role = "app"
+    cloud-service-name = "gcp"
+    data-classification = "internal"
+    data-owner  = "alkumar"
+    deployment-date ="01-8-23"
+    software-version ="3-1"
+    owner = "alkumar"
+  }
+}
+
 
 ## Resources
 

@@ -9,9 +9,63 @@ No requirements.
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
-## Modules
+## Example
+```hcl
+locals {
+  project_vars = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project      = local.project_vars.locals.project_id
+}
 
-No modules.
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//analytics/dataproc/workflow_template?ref=main"
+}
+
+include {
+  path = find_in_parent_folders()
+}
+
+dependency "clusters" {
+    config_path = "../cluster"
+    mock_outputs = {
+      dataproc_cluster_name = "dataproc-cluster-name-jobtest"  # Provide a default value for testing
+    }
+    mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+  }
+
+inputs = {
+    project_id    = local.project
+    location      = "us-west1"
+    dwt_stg_bucket                        = "bucket-dataproc-workflow-d"
+    dwt_bucket_folders                    = ["pyspark_code/", "dataproc_initialization_script/", "jars/"]
+    dwt_file_source_path                  = ["common/workflow_pyspark_code.py","common/install_packages.sh"]
+    dwt_bucket_file                       = ["pyspark_code/workflow_pyspark_code.py","dataproc_initialization_script/install_packages.sh"]
+    dataproc_wt_name                      = "dataproc-workflow-template"
+    cluster_name                          = dependency.clusters.outputs.dataproc_cluster_name
+    dwt_service_account_name              = "workflow-data-extractor-d"
+    subnetwork_name                       = "dataproc-subnet01"
+    initialization_action_executable_file = "install_packages.sh"
+    dwt_job_id                            = "workflow-job"
+    main_python_file                      = "workflow_pyspark_code.py"
+    jar_file                              = "spark-bigquery-with-dependencies_2.12-0.30.0.jar"
+    job_id                                = "workflwtmplt"
+
+    # data_bucket_name                      = "bucket-data-workflow"
+    labels = {
+      costcenter   = "777"
+      department   = "ccoe"
+      projectname  = local.project
+      projectcode  = local.project
+      environment  = "dev"
+      application  = "helix"
+      application-role = "app"
+      cloud-service-name = "gcp"
+      data-classification = "internal"
+      data-owner  = "alku"
+      deployment-date ="01-8-23"
+      software-version ="3-1"
+      owner = "alku"
+    }
+}
 
 ## Resources
 

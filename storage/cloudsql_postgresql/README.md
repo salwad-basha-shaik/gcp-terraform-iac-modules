@@ -11,7 +11,45 @@
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 | <a name="provider_random"></a> [random](#provider\_random) | n/a |
 
-## Modules
+## Example
+```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql_postgresql?ref=main"
+}
+
+inputs = {
+    db_name        = "postgres-db-v1"
+    db_machine_type= "db-f1-micro"
+    #db_name          = "my-db-instance"
+    project_id       = "analytics-poc-admin"
+    region           = "us-central1"
+    #db_machine_type  = "db-n1-standard-2"
+    vpc_name         = "ccoe-vpc-test2"
+    database_version = "POSTGRES_14"
+    deletion_protection = false
+    availability_type = "REGIONAL"
+  
+    labels = {
+        environment           = "dev"
+        owner                 = "ccoe-equinix-com"
+        application           = "helix_"
+        costcenter            = "607"
+        department            = "ccoe"
+        projectname           = local.project
+        projectcode           = local.project
+        application-role      = "app"
+        cloud-service-name    = "gcp"
+        data-classification   = "internal"
+        data-owner            = "ccoe"
+        deployment-date       = "2023-08-03"
+        software-version      = "not_applicable"
+    }
+}
 
 No modules.
 
