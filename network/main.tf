@@ -4,7 +4,6 @@ resource "google_compute_network" "vpc" {
   name                    = each.key
   project                 = var.project_id
   auto_create_subnetworks = "false"
-
 }
 
 resource "google_compute_subnetwork" "subnet" {
@@ -26,7 +25,6 @@ resource "google_compute_subnetwork" "subnet" {
     metadata             = "INCLUDE_ALL_METADATA"
   }
 }
-
 
 /******************************************
 	Shared VPC

@@ -11,28 +11,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# [START gae_flex_java11_war_yaml]
+# [START gae_flex_java17_yaml]
 runtime: java
 env: flex
 runtime_config:
   operating_system: ubuntu22
-  runtime_version: 11
-service: api
+  runtime_version: 17
+  entrypoint: java -Xmx64m -jar micronaut-helloworld-0.1.jar
 handlers:
 - url: /.*
   script: this field is required, but ignored
 
-resources:
-  cpu: 1
-  memory_gb: 4
-  disk_size_gb: 40
-
-automatic_scaling:
-  min_num_instances: 1
-  max_num_instances: 1
-
-  cpu_utilization:
-    target_utilization: 0.85
-
-env_variables:
-  SPRING_PROFILES_ACTIVE: prod
+manual_scaling:
+  instances: 1
+# [END gae_flex_java17_yaml]
+network:
+  instance_ip_mode: internal
+  instance_tag: ccoe-vpc-test2
+  name: ccoe-vpc-test2
+  subnetwork_name: app-engin-test
