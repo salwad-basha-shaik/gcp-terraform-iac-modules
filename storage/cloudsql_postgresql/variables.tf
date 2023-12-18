@@ -31,7 +31,7 @@ variable "availability_type" {
   description = "availability_type"
 }
 
-variable "user_labels" {
+variable "labels" {
   description = "user labels"
   type        = map(string)
   validation {

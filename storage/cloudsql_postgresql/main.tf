@@ -9,7 +9,7 @@ resource "google_sql_database_instance" "default" {
   settings {
     tier = var.db_machine_type
     availability_type = var.availability_type
-    user_labels = var.user_labels
+    user_labels = var.labels
     ip_configuration {
       ipv4_enabled                                  = false
       private_network                               = "projects/${var.project_id}/global/networks/${var.vpc_name}"

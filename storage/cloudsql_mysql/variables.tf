@@ -18,7 +18,7 @@ variable "vpc_name" {
   description = "The name of the VPC network to use for the SQL instance."
 }
 
-variable "user_labels" {
+variable "labels" {
   description = "user labels"
   type        = map(string)
   validation {
