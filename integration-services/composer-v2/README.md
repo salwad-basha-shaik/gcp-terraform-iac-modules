@@ -73,7 +73,6 @@ worker = {
   }
 }
 ```
-
 ## Resources
 
 | Name | Type |

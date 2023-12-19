@@ -19,7 +19,7 @@ locals {
   project          = local.project_vars.locals.project_id
 }
 terraform {
-  source = "storage/bucket"
+   source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bucket?ref=main"
 }
 include {
   path = find_in_parent_folders()
@@ -34,17 +34,18 @@ inputs = {
   public_access_prevention = "enforced"
   storage_class= "STANDARD"
   labels = {
-    owner                 = "pkasireddy-equinix-com"
+    owner                 = "test"
     costcenter            = "607"
     department            = "ccoe"
-    projectname           = "analytic-poc-admin"
-    projectcode           = "analytic-poc-admin"
+    projectname           = local.project
+    projectcode           = local.project
     application-role      = "app"
     cloud-service-name    = "gcp"
+    application = "helix"
     data-classification   = "internal"
-    data-owner            = "pkasireddy"
+    data-owner            = "test"
     deployment-date       = "20-7-23"
-    software-version      = "3_2"
+    software-version      = "not_applicable"
   }
   iam_members = [{
     role   = "roles/storage.objectViewer"

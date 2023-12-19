@@ -17,20 +17,20 @@ locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
   project          = local.project_vars.locals.project_id
 }
+
 terraform {
-  source = "iam/custom_role"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/custom_role?ref=main"
 }
 include {
   path = find_in_parent_folders()
 }
-
 inputs = {
-region                      = "us-central1"
-project_id                  = local.project
-custom_role_id              = "CustomRole2"
-custom_role_title           = "test-custom-role2"
-custom_role_description     = "test-custom-role2"
-custom_role_permissions     = ["compute.instances.list", "compute.images.list"]
+  region                      = "us-central1"
+  project_id                  = local.project
+  custom_role_id              = "CustomRole1new"
+  custom_role_title           = "test-custom-role1new"
+  custom_role_description     = "test-custom-role1new"
+  custom_role_permissions     = ["iam.serviceAccounts.create", "aiplatform.pipelineJobs.get"]
 }
 ```
 ## Resources
