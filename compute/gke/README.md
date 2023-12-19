@@ -77,7 +77,7 @@ The following table lists the inputs that can be configured in the `variables.tf
 | `master_authorized_networks`   | List of authorized networks for the GKE master        | `list(object({    |         |    Yes   |
 |                                |                                                     |   `cidr_block`     = `string` | |          |
 |                                |                                                     |   `display_name`   = `string` | |          |
-| `resource_labels`              | Labels for the GKE cluster resources                  | `string`          |         |    Yes   |
+| `labels`              | Labels for the GKE cluster resources                  | `string`          |         |    Yes   |
 | `enable_private_nodes`         | Enable private nodes in the GKE cluster               | `bool`            |         |    Yes   |
 | `enable_private_endpoint`      | Enable private endpoint for the GKE cluster           | `bool`            |         |    Yes   |
 | `services_secondary_range_name` | Secondary range name for services in the GKE cluster | `string`          |         |    Yes   |
