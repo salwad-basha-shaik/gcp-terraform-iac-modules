@@ -19,7 +19,7 @@ locals {
   project          = local.project_vars.locals.project_id
 }
 terraform {
-  source = "storage/bucket"
+   source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bucket?ref=main"
 }
 include {
   path = find_in_parent_folders()
