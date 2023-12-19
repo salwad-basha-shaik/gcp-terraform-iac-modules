@@ -15,7 +15,7 @@
 ## Example
 ```hcl
 terraform {
-  source = "security/folder"
+ source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//security/folder?ref=main"
 }
 
 
