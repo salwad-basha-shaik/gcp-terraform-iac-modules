@@ -51,7 +51,7 @@ inputs = {
     }
 }
 
-No modules.
+```
 
 ## Resources
 
