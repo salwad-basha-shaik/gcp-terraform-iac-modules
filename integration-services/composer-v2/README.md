@@ -72,6 +72,7 @@ worker = {
     software-version      = "not_applicable"
   }
 }
+```
 
 ## Resources
 
