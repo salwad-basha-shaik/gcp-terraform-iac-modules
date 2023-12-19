@@ -66,6 +66,7 @@ inputs = {
       owner = "alku"
     }
 }
+```
 
 ## Resources
 

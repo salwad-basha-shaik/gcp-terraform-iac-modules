@@ -70,7 +70,7 @@ inputs = {
     owner = "alkumar"
   }
 }
-
+```
 
 ## Resources
 
