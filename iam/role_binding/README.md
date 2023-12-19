@@ -16,27 +16,26 @@
 
 ```hcl
 terraform {
-  source = "iam/role_binding"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/role_binding?ref=main"
 }
+
 include {
   path = find_in_parent_folders()
 }
-
 inputs = {
  project_id ="analytics-poc-admin"
-
  role_binding = {
   "role_binding_1" = {
-    role_name = "projects/analytics-poc-admin/roles/CustomRole2"
-    members   = ["user:username","user:username","user:username"]
+    role_name = "projects/analytics-poc-admin/roles/CustomRole123new"
+    members   = ["user:ymanickam@equinix.com"]
   }
   "role_binding_2" = {
     role_name ="projects/analytics-poc-admin/roles/CustomRole1"
-    members   = ["group:group-email-address","user:username","user:username"]
+    members   = ["user:ymanickam@equinix.com"]
   }
   "role_binding_3" = {
     role_name = "roles/viewer"
-    members   = ["user:username","group:group-email-address","group:group-email-address"]
+    members   = ["user:ymanickam@equinix.com"]
   }
 }
 }
