@@ -21,7 +21,7 @@ locals {
 }
 
 terraform {
-  source = source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//cloud_function?ref=main"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//serverless/cloud_function?ref=main"
 }
 include {
   path = find_in_parent_folders()
@@ -37,8 +37,22 @@ inputs = {
     object      = "sample_function_py.zip"
     generation  = null
   }
-
+  labels = {
+    costcenter   = "607"
+    department   = "ccoe"
+    projectname  = "ccoe-testnew-project-module123"
+    projectcode  = "ccoe-testnew-project-module123"
+    environment  = "dev"
+    application  = "helix"
+    application-role = "app"
+    cloud-service-name = "gcp"
+    data-classification = "internal"
+    data-owner  = "test"
+    deployment-date ="11-2-23"
+    software-version =""
+  }
 }
+
 ```
 
 ## Resources
