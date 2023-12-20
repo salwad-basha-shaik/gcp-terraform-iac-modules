@@ -1,11 +1,5 @@
-# variables.tf
-
-variable "account_id" {
-  description = "The ID for the Google Cloud service account."
-}
-
-variable "display_name" {
-  description = "The display name for the Google Cloud service account."
+variable "service_account_id" {
+  description = "The ID of the Google Cloud service account."
 }
 
 variable "roles" {
