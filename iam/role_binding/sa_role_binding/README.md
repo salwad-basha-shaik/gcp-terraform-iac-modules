@@ -1,6 +1,6 @@
 # Terraform Module: Google Service Account IAM
 
-This Terraform module creates IAM bindings for a Google Cloud service account.
+This Terraform module creates IAM bindings for Google Cloud service accounts.
 
 ## Usage
 
@@ -8,7 +8,17 @@ This Terraform module creates IAM bindings for a Google Cloud service account.
 module "sa_iam" {
   source = "path/to/terraform-google-service-account-iam"
 
-  service_account_id = "your-service-account-id"
-  roles             = ["roles/iam.serviceAccountUser", "roles/anotherRole"]
-  members           = ["user:jane@example.com", "serviceAccount:example@project.iam.gserviceaccount.com"]
+  iam_bindings = [
+    {
+      service_account_id = google_service_account.sa1.name
+      role               = "roles/iam.serviceAccountUser"
+      members            = ["user:jane@example.com", "user:bob@example.com"]
+    },
+    {
+      service_account_id = google_service_account.sa2.name
+      role               = "roles/anotherRole"
+      members            = ["serviceAccount:example@project.iam.gserviceaccount.com"]
+    },
+    # Add more bindings as needed
+  ]
 }

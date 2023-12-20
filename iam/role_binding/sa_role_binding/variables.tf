@@ -1,13 +1,10 @@
-variable "service_account_id" {
-  description = "The ID of the Google Cloud service account."
-}
+# variables.tf
 
-variable "roles" {
-  description = "List of roles to assign to the service account."
-  type        = list(string)
-}
-
-variable "members" {
-  description = "List of members to bind to the roles."
-  type        = list(string)
+variable "iam_bindings" {
+  description = "List of IAM bindings to create."
+  type        = list(object({
+    service_account_id = string
+    role               = string
+    members            = list(string)
+  }))
 }
