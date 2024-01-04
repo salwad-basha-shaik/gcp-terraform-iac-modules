@@ -21,8 +21,9 @@ variable "region" {
 }
 
 
-variable "vpcs" {
-  type = list(string)
+variable "vpc" {
+  type    = string
+  description = "VPC Name"
 }
 
 variable "subnets" {
