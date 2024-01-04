@@ -21,7 +21,7 @@ variable "region" {
 }
 
 
-variable "vpc" {
+variable "vpcs" {
   type    = string
   description = "VPC Name"
 }
