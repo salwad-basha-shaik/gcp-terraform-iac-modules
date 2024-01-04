@@ -1,6 +1,6 @@
 output "network_self_links" {
   value = {
-    for vpc in var.vpcs : vpc => google_compute_network.vpc[vpc].self_link
+    for vpc in var.vpc : vpc => google_compute_network.vpc[vpc].self_link
   }
 }
 

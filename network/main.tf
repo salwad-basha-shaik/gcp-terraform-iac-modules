@@ -1,7 +1,5 @@
 resource "google_compute_network" "vpc" {
-  for_each = { for vpc in var.vpcs : vpc => {} }
-
-  name                    = each.key
+  name                    = var.vpc
   project                 = var.project_id
   auto_create_subnetworks = "false"
 }
