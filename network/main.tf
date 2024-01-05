@@ -9,7 +9,7 @@ resource "google_compute_subnetwork" "subnet" {
 
   name          = each.key
   ip_cidr_range = each.value.cidr_block
-  network       = google_compute_network.vpc[each.value.vpc_name].self_link
+  network       = google_compute_network.vpc.name
   dynamic "secondary_ip_range" {
     for_each = each.value.secondary_ip_ranges != null ? [each.value.secondary_ip_ranges] : []
     content {
@@ -47,7 +47,7 @@ resource "google_compute_route" "route" {
   name              = each.key
   description       = each.value.description
   dest_range        = each.value.dest_range
-  network           = google_compute_network.vpc[each.value.vpc_name].self_link
+  network           = google_compute_network.vpc.name
   next_hop_ip       = length(each.value.next_hop_ip) > 0 ? each.value.next_hop_ip : null
   next_hop_instance = length(each.value.next_hop_instance) > 0 ? each.value.next_hop_instance : null
   next_hop_gateway  = each.value.next_hop_gateway == true ? true : null
@@ -67,7 +67,7 @@ resource "google_compute_firewall" "firewall" {
   for_each = { for fw in var.firewall_rules : fw.firewall_name => fw }
 
   name    = each.key
-  network = google_compute_network.vpc[each.value.vpc_name].self_link
+  network = google_compute_network.vpc.name
 
   allow {
     protocol = each.value.allow.protocol
