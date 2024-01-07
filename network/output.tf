@@ -1,9 +1,3 @@
-output "network_self_links" {
-  value = {
-    for vpc in var.vpcs : vpc => google_compute_network.vpc[vpc].self_link
-  }
-}
-
 output "subnetwork_self_links" {
   value = {
     for subnet in var.subnets : subnet.subnet_name => google_compute_subnetwork.subnet[subnet.subnet_name].self_link
