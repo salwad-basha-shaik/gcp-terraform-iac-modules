@@ -37,3 +37,15 @@ variable "labels" {
     error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
   }
 }
+
+variable "use_organization" {
+  description = "Set to true if the project is organized at the organization level, false if in a folder."
+  type        = bool
+  default     = false
+}
+
+variable "organization_id" {
+  description = "ID of the project"
+  type        = string
+  default     =""
+}
