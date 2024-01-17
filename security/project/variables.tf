@@ -51,7 +51,7 @@ variable "org_id" {
   default     = null
 }
 
-variable "billing_account" {
-  description = "The ID of the billing account to associate this project with"
-  type        = string
-}
+#variable "billing_account" {
+#  description = "The ID of the billing account to associate this project with"
+#  type        = string
+#}
