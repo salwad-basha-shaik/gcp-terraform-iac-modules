@@ -44,8 +44,8 @@ variable "use_organization" {
   default     = false
 }
 
-variable "organization_id" {
-  description = "ID of the project"
+variable "org_id" {
+  description = "ID of the Organization"
   type        = string
   default     =""
 }
