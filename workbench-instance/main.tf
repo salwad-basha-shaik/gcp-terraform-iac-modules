@@ -1,6 +1,7 @@
 resource "google_workbench_instance" "instance" {
   name = var.instance_name
   location = var.instance_location
+  project = var.project_id
 
   gce_setup {
     machine_type = var.machine_type 
