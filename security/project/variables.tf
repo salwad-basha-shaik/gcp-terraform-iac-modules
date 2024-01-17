@@ -1,6 +1,7 @@
 variable "parent_folder_id" {
   description = "ID of the parent folder"
   type        = string
+  default     = null
 }
 
 variable "project_id" {
@@ -16,7 +17,7 @@ variable "project_name" {
 variable "parent_type" {
   type        = string
   description = "Type of the parent resource. One of `organizations` or `folders`."
-  default     = "folders"
+  default     = null
 }
 
 variable "role_bindings" {
@@ -47,5 +48,5 @@ variable "use_organization" {
 variable "org_id" {
   description = "ID of the Organization"
   type        = string
-  default     =""
+  default     = null
 }
