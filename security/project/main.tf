@@ -4,7 +4,7 @@ resource "google_project" "new_project" {
   #folder_id  = "${var.parent_type}/${var.parent_folder_id}"
   org_id    = var.use_organization ? var.org_id : null
   folder_id = var.use_organization ? null : "${var.parent_type}/${var.parent_folder_id}"
-  #billing_account     = var.billing_account
+  billing_account     = var.billing_account
   labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
 }
 
