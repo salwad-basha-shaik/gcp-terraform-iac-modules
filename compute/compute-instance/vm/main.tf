@@ -10,7 +10,10 @@ resource "google_compute_instance" "vm" {
   allow_stopping_for_update = var.options.allow_stopping_for_update
   deletion_protection       = var.options.deletion_protection
   enable_display            = var.enable_display
-  labels                    = merge(var.labels, { created_by = "ccoe-iac" })
+  labels                    = merge(var.labels, {
+    management = "equnix_managed"
+    created_by = "ccoe-iac"
+  })
 
 
   dynamic "attached_disk" {
