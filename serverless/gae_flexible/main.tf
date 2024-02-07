@@ -34,7 +34,7 @@ resource "google_app_engine_flexible_app_version" "myapp_v1" {
       source_url = "https://storage.googleapis.com/${var.bucket_name}/${var.object_name}"
     }
     cloud_build_options {
-      app_yaml_path = "[./app.yaml]"
+      app_yaml_path = var.app_yaml_path
     }
   }
 

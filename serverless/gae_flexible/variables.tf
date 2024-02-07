@@ -57,3 +57,8 @@ variable "region" {
   description = "Location/region for the Google Cloud Storage bucket"
   type        = string
 }
+
+variable "app_yaml_path" {
+  description = "Path of the Yaml"
+  type        = string
+}
