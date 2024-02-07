@@ -25,7 +25,6 @@ include {
   path = find_in_parent_folders()
 }
 inputs = {
-  region                      = "us-central1"
   project_id                  = local.project
   custom_role_id              = "CustomRole1new"
   custom_role_title           = "test-custom-role1new"
