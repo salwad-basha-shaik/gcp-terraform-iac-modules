@@ -238,5 +238,5 @@ resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam" {
   dataset_id= google_bigquery_dataset.dataset.dataset_id != "" ? google_bigquery_dataset.dataset.dataset_id: var.dataset_id
   for_each = var.role_binding
   role    =  each.value.role_name
-  members = each.value.members
+  member = each.value.members
 }
