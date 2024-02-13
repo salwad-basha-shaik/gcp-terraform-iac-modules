@@ -235,7 +235,10 @@ resource "google_bigquery_routine" "routine" {
 
 resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam" {
   project = var.project_id
-  dataset_id = google_bigquery_dataset.dataset.dataset_id
+  if hasattr(google_bigquery_dataset, 'dataset') and hasattr(google_bigquery_dataset.dataset, 'dataset_id'):
+    dataset_id = google_bigquery_dataset.dataset.dataset_id
+  else:
+    dataset_id = var.dataset_id
   for_each = var.role_binding
   role    =  each.value.role_name
   members = each.value.members
