@@ -217,3 +217,9 @@ variable "role_binding" {
     members   = list(string)
   }))
 }
+
+variable "dataset_id" {
+  type    = string
+  description = "The ID of the dataset"
+  # You can add additional attributes like default value, validation, etc. if needed
+}
