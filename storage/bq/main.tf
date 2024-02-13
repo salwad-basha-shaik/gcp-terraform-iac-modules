@@ -231,3 +231,12 @@ resource "google_bigquery_routine" "routine" {
 
   return_type = each.value["return_type"]
 }
+
+
+resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam" {
+  project = var.project_id
+  dataset_id = google_bigquery_dataset.dataset.dataset_id
+  for_each = var.role_binding
+  role    =  each.value.role_name
+  members = each.value.members
+}
