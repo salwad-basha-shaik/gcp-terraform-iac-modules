@@ -9,10 +9,46 @@ No requirements.
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
-## Modules
+## Example -to create project under folder
+```hcl
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 
-No modules.
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//security/secret_manager?ref=main"
+}
 
+include {
+  path = find_in_parent_folders()
+}
+
+inputs = {
+  project_id         = local.project
+  region             = "us-central1"
+  secret_id          = "test"
+  labels = {
+    costcenter   = ""
+    department   = "ccoe"
+    projectname  = local.project
+    projectcode  = local.project
+    environment  = "dev"
+    application  = "helix"
+    application-role = "app"
+    cloud-service-name = "gcp"
+    data-classification = "internal"
+    data-owner  = "test"
+    deployment-date ="2-16-24"
+    software-version =""
+  }
+  secret_manager_iam = {
+    "secretmanager.admin" = ["user:user1@equinix.com", "user:usr2@equinix.com"]
+    "secretmanager.secretAccessor" = ["user:user3@equinix.com"]
+   }
+  
+}
+```
 ## Resources
 
 | Name | Type |
