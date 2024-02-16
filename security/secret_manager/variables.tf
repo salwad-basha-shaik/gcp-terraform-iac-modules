@@ -21,6 +21,7 @@ variable "description" {
 
 variable "secret_manager_iam" {
   description = "IAM members in {ROLE => [MEMBERS]} format."
+  type = map
   default     = null
 
 }
