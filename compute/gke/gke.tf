@@ -112,8 +112,8 @@ resource "google_container_cluster" "gke_cluster_standard" {
 }
 
 resource "google_container_node_pool" "gke_nodepool_standard" {
-  count              = var.gke_mode == "standard" ? 1 : 0
-  name               = var.gke_cluster_node_pool_name
+  count              = var.gke_mode == "standard" ? 2 : 0
+  name               = "${var.gke_cluster_node_pool_name}-{count.index}"
   location           = var.region
   cluster            = google_container_cluster.gke_cluster_standard[0].name
   initial_node_count = var.gke_cluster_initial_node_count
