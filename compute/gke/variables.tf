@@ -13,12 +13,6 @@ variable "region" {
   type        = string
 }
 
-variable "gke_cluster_initial_node_count" {
-  description = "The initial number of nodes in the GKE cluster"
-  type        = number
-  default = null
-}
-
 variable "gke_cluster_vpc_name" {
   description = "The VPC network name for the GKE cluster"
   type        = string
@@ -101,36 +95,6 @@ variable "cluster_maintenance_exclusions" {
   }
 }
 
-variable "min_node_count" {
-  description = "max_node_count"
-  type        = number
-  default = null
-}
-
-variable "max_node_count" {
-  description = "max_node_count"
-  type        = number
-  default = null
-}
-
-variable "gke_cluster_node_pool_name" {
-  description = "The name of the GKE node pool"
-  type        = string
-  default = null
-}
-
-variable "gke_cluster_machine_type" {
-  description = "The machine type for the GKE nodes"
-  type        = string
-  default = null
-}
-
-variable "gke_cluster_disk_size_gb" {
-  description = "The disk size in GB for the GKE nodes"
-  type        = number
-  default = null
-}
-
 variable "gke_cluster_service_account" {
   description = "The service account to associate with the GKE nodes"
   type        = string
@@ -146,4 +110,21 @@ variable "deletion_protection" {
   description = "Enables or disables deletion protection for the GKE cluster."
   type        = bool
   default     = false
+}
+
+variable "gke_cluster_initial_node_count" {
+  description = "Enables or disables deletion protection for the GKE cluster."
+  type        = number
+  default     = 1
+}
+
+variable "gke_node_pool" {
+  type = list(object({
+    gke_cluster_machine_type       = string
+    gke_cluster_disk_size_gb       = number
+    gke_cluster_instance_tags      = list(string)
+    gke_cluster_node_pool_name     = string
+    min_node_count                 = number
+    max_node_count                 = number
+  }))
 }
