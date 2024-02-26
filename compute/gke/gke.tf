@@ -66,7 +66,7 @@ resource "google_container_cluster" "gke_cluster_standard" {
   count              = var.gke_mode == "standard" ? 1 : 0
   name               = var.gke_cluster_name
   location           = var.region
-  initial_node_count = var.gke_cluster_initial_node_count
+  initial_node_count = "1"
   deletion_protection = var.deletion_protection
 
   release_channel {
@@ -112,20 +112,19 @@ resource "google_container_cluster" "gke_cluster_standard" {
 }
 
 resource "google_container_node_pool" "gke_nodepool_standard" {
-  count              = var.gke_mode == "standard" ? 2 : 0
-  name               = "${var.gke_cluster_node_pool_name}-{count.index}"
+  for_each = { for gke_node in var.gke_node_pool : gke_node.gke_cluster_node_pool_name => gke_node if var.gke_mode == "standard" }
+  name               = each.value.gke_cluster_node_pool_name
   location           = var.region
   cluster            = google_container_cluster.gke_cluster_standard[0].name
-  initial_node_count = var.gke_cluster_initial_node_count
 
   autoscaling {
-    min_node_count = var.min_node_count
-    max_node_count = var.max_node_count
+    min_node_count = each.value.min_node_count
+    max_node_count = each.value.max_node_count
   }
 
   node_config {
-    machine_type = var.gke_cluster_machine_type
-    disk_size_gb = var.gke_cluster_disk_size_gb
+    machine_type = each.value.gke_cluster_machine_type
+    disk_size_gb = each.value.gke_cluster_disk_size_gb
     metadata = {
       disable-legacy-endpoints = "true"
     }
