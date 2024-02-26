@@ -11,9 +11,9 @@ resource "google_pubsub_topic" "topic" {
   count                      = var.create_topic ? 1 : 0
   project                    = var.project_id
   name                       = var.topic
-  labels                     = var.topic_labels
   kms_key_name               = var.topic_kms_key_name
   message_retention_duration = var.topic_message_retention_duration
+  labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
 
   dynamic "message_storage_policy" {
     for_each = var.message_storage_policy
@@ -38,7 +38,7 @@ resource "google_pubsub_subscription" "push_subscriptions" {
   name    = each.value.name
   topic   = var.create_topic ? google_pubsub_topic.topic[0].name : var.topic
   project = var.project_id
-  labels  = var.subscription_labels
+  labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
   ack_deadline_seconds = lookup(
     each.value,
     "ack_deadline_seconds",
@@ -108,7 +108,7 @@ resource "google_pubsub_subscription" "pull_subscriptions" {
   name    = each.value.name
   topic   = var.create_topic ? google_pubsub_topic.topic[0].name : var.topic
   project = var.project_id
-  labels  = var.subscription_labels
+  labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
   enable_exactly_once_delivery = lookup(
     each.value,
     "enable_exactly_once_delivery",
