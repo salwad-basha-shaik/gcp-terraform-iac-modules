@@ -10,8 +10,32 @@ No requirements.
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
 ## Modules
+```hcl
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/bucket_iam_rolebinding?ref=bucket_iam_binding"
+}
 
-No modules.
+include {
+  path = find_in_parent_folders()
+}
+
+inputs = {
+   bucket_name = "gcp-team-terraform-data"
+   iam_members = [
+    {
+    role   = "roles/storage.objectCreator"
+    member = "user:ymanickam@equinix.com"
+    },
+    {
+    role   = "roles/storage.objectUser"
+    member = "group:gcp-hlx-itds-contract-ai-datascientists@equinix.com"
+    },
+    {
+    role   = "roles/storage.folderAdmin"
+    member = "serviceAccount:sa-hlx-contract-ai-vai-dev@eqx-helix-svc-act-dev.iam.gserviceaccount.com"
+    } ]
+}
+```
 
 ## Resources
 
