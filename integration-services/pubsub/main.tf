@@ -13,8 +13,8 @@ resource "google_pubsub_topic" "topic" {
   name                       = var.topic
   kms_key_name               = var.topic_kms_key_name
   message_retention_duration = var.topic_message_retention_duration
-  labels                     = var.topic_labels
-  #labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
+  #labels                     = var.topic_labels
+  labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
 
   dynamic "message_storage_policy" {
     for_each = var.message_storage_policy
