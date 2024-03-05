@@ -28,7 +28,7 @@ include {
 
 inputs = {
   topic      = "tf-topic-1"
-  project_id = "analytics-poc-admin"
+  project_id = locals.project
   labels = {
     environment           = "dev2"
     owner                 = "ccoe-equinix-com"
