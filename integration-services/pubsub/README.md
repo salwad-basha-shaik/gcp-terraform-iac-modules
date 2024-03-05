@@ -59,24 +59,25 @@ inputs = {
       maximum_backoff            = "600s"                                               // optional
       minimum_backoff            = "300s"                                               // optional
       filter                     = "attributes.domain = \"com\""                        // optional
-      # labels = {
-      #   environment           = "dev2"
-      #   owner                 = "ccoe-equinix-com"
-      #   application           = "test-pubsub"
-      #   costcenter            = "607"
-      #   department            = "ccoe"
-      #   projectname           = local.project
-      #   projectcode           = local.project
-      #   application-role      = "app"
-      #   cloud-service-name    = "gcp"
-      #   data-classification   = "internal"
-      #   data-owner            = "ccoe"
-      #   deployment-date       = "2024-02-27"
-      #   software-version      = "not_applicable"
-      # }
+      labels = {
+        environment           = "dev2"
+        owner                 = "ccoe-equinix-com"
+        application           = "test-pubsub"
+        costcenter            = "607"
+        department            = "ccoe"
+        projectname           = local.project
+        projectcode           = local.project
+        application-role      = "app"
+        cloud-service-name    = "gcp"
+        data-classification   = "internal"
+        data-owner            = "ccoe"
+        deployment-date       = "2024-02-27"
+        software-version      = "not_applicable"
+      }
     }
   ]
 }
+
 ```
 
 ## Modules
