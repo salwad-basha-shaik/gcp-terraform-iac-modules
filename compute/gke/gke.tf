@@ -128,7 +128,12 @@ resource "google_container_node_pool" "gke_nodepool_standard" {
     metadata = {
       disable-legacy-endpoints = "true"
     }
-    
+    taint {
+      effect = "PREFER_NO_SCHEDULE"
+      key    = "all-pools-example"
+      value  = true
+    }
+
 
     service_account = var.gke_cluster_service_account
     shielded_instance_config {
