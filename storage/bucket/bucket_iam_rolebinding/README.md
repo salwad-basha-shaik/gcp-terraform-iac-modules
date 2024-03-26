@@ -12,7 +12,7 @@ No requirements.
 ## Modules
 ```hcl
 terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/bucket_iam_rolebinding?ref=bucket_iam_binding"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bucket/bucket_iam_rolebinding?ref=main"
 }
 
 include {
