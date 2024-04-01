@@ -1,7 +1,3 @@
-variable "project_id" {
-  description = "The ID of the project where the custom IAM role will be created."
-  type        = string
-}
 
 variable "custom_role_id" {
   description = "The ID of the custom IAM role."
