@@ -1,4 +1,4 @@
-resource "google_organization_iam_custom_role" "org-custom-role" {
+resource "google_organization_iam_custom_role" "custom_role" {
   count = var.target_level == "org" ? 1 : 0
 
   org_id      = var.target_id
