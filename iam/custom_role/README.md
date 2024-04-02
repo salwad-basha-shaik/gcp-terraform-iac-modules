@@ -13,6 +13,8 @@
 
 ## Example
 ```hcl
+for project level custom role creation:
+
 locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
   project          = local.project_vars.locals.project_id
@@ -26,6 +28,28 @@ include {
 }
 inputs = {
   project_id                  = local.project
+  custom_role_id              = "CustomRole1new"
+  custom_role_title           = "test-custom-role1new"
+  custom_role_description     = "test-custom-role1new"
+  custom_role_permissions     = ["iam.serviceAccounts.create", "aiplatform.pipelineJobs.get"]
+}
+```
+```hcl
+for org level custom role creation:
+
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/custom_role?ref=main"
+}
+include {
+  path = find_in_parent_folders()
+}
+inputs = {
+  org_id            = local.project
   custom_role_id              = "CustomRole1new"
   custom_role_title           = "test-custom-role1new"
   custom_role_description     = "test-custom-role1new"
