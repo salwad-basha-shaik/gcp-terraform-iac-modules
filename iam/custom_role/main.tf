@@ -1,7 +1,6 @@
 resource "google_organization_iam_custom_role" "custom_role" {
-  count = var.target_level == "org" ? 1 : 0
-
-  org_id      = var.target_id
+  count = var.org_id == "" ? 0 : 1
+  org_id      = var.org_id
   role_id     = var.custom_role_id
   title       = var.custom_role_title
   description = var.custom_role_description
@@ -9,8 +8,7 @@ resource "google_organization_iam_custom_role" "custom_role" {
 }
 
 resource "google_project_iam_custom_role" "custom_role" {
-  count = var.target_level == "project" ? 1 : 0
-  project     = var.target_id
+  count = var.org_id == "" ? 1 : 0
   role_id        = var.custom_role_id
   title          = var.custom_role_title
   description    = var.custom_role_description
