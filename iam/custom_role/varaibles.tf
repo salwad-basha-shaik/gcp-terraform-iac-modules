@@ -29,3 +29,10 @@ variable "target_level" {
   description = "String variable to denote if custom role being created is at project or organization level."
   default     = "project"
 }
+
+
+variable "org_id" {
+  description = "Variable for organization ID"
+  type        = string
+  default     = ""
+}
