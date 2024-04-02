@@ -24,3 +24,9 @@ variable "org_id" {
   type        = string
   default     = ""
 }
+
+variable "project_id" {
+  description = "Variable for Project ID"
+  type        = string
+  default     = ""
+}
