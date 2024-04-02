@@ -19,18 +19,6 @@ variable "custom_role_permissions" {
   type        = list(string)
 }
 
-variable "target_id" {
-  type        = string
-  description = "Variable for project or organization ID."
-}
-
-variable "target_level" {
-  type        = string
-  description = "String variable to denote if custom role being created is at project or organization level."
-  default     = "project"
-}
-
-
 variable "org_id" {
   description = "Variable for organization ID"
   type        = string
