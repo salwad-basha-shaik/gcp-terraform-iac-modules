@@ -59,8 +59,8 @@ variable "routes" {
       dest_range        = ""
       next_hop_ip       = ""
       next_hop_instance = ""
-      next_hop_gateway  = ""
-      priority          = ""
+      next_hop_gateway  = false
+      priority          = 0
     }
   ]
 }
