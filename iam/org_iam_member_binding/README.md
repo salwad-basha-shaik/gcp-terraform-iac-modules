@@ -50,5 +50,5 @@ inputs = {
 | Name | Description |
 |------|-------------|
 | <a name="output_org_id"></a> [org\_id](#output\_org\_id) | Org id. |
-| <a name="output_roles"></a> [roles](#output\_roles) | Project roles. |
+| <a name="output_roles"></a> [roles](#output\_roles) | Roles. |
 <!-- END_TF_DOCS -->
