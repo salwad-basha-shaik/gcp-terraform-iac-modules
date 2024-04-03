@@ -53,14 +53,14 @@ variable "routes" {
   }))
   default = [
     {
-      vpc_name          = "default"
-      description       = "default"
-      route_name        = "default"
-      dest_range        = "default"
-      next_hop_ip       = "default"
-      next_hop_instance = "default"
-      next_hop_gateway  = false
-      priority          = "default"
+      vpc_name          = ""
+      description       = ""
+      route_name        = ""
+      dest_range        = ""
+      next_hop_ip       = ""
+      next_hop_instance = ""
+      next_hop_gateway  = ""
+      priority          = ""
     }
   ]
 }
@@ -74,10 +74,10 @@ variable "internal_ips" {
   }))
   default = [
     {
-      vpc_name    = "default"
-      subnet_name = "default"
-      ip_name     = "default"
-      ip_address  = "default"
+      vpc_name    = ""
+      subnet_name = ""
+      ip_name     = ""
+      ip_address  = ""
     }
   ]
 }
@@ -96,15 +96,15 @@ variable "firewall_rules" {
   }))
   default = [
         {
-      vpc_name      = "default"
-      firewall_name = "default"
-      direction     = "default"
+      vpc_name      = ""
+      firewall_name = ""
+      direction     = ""
       allow = {
-        protocol = "default"
-        ports    = ["default"]
+        protocol = ""
+        ports    = [""]
       }
-      source_ranges = ["default"]
-      target_tags   = ["default"]
+      source_ranges = [""]
+      target_tags   = [""]
     }
   ]
 }
