@@ -51,7 +51,7 @@ variable "routes" {
     next_hop_gateway  = bool
     priority          = string
   }))
-  default = "default"
+  default = ["default"]
 }
 
 variable "internal_ips" {
@@ -61,7 +61,7 @@ variable "internal_ips" {
     ip_name     = string
     ip_address  = string
   }))
-  default = "default"
+  default = ["default"]
 }
 
 variable "firewall_rules" {
@@ -76,5 +76,5 @@ variable "firewall_rules" {
     source_ranges = list(string)
     target_tags   = list(string)
   }))
-  default = "default"
+  default = ["default"]
 }
