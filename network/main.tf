@@ -1,4 +1,10 @@
+data "google_compute_network" "existing_vpc" {
+  name    = var.vpcs
+  project = var.project_id
+}
+
 resource "google_compute_network" "vpc" {
+  count                   = length(data.google_compute_network.existing_vpc) == 0 ? 1 : 0
   name                    = var.vpcs
   project                 = var.project_id
   auto_create_subnetworks = "false"
