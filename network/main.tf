@@ -1,6 +1,6 @@
 resource "google_compute_network" "vpc" {
-  #count                   = var.vpcs> 0 ? 0 : 1
-  count                   = length(var.vpcs) > 0 ? 0 : 1
+  count                   = var.vpcs != "" ? 1 : 0
+  #count                   = length(var.vpcs) > 0 ? 0 : 1
   name                    = var.vpcs
   project                 = var.project_id
   auto_create_subnetworks = false
