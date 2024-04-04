@@ -1,0 +1,54 @@
+resource "google_compute_subnetwork" "subnet" {
+  for_each = { for subnet in var.subnets : subnet.subnet_name => subnet }
+
+  name          = each.key
+  ip_cidr_range = each.value.cidr_block
+
+  network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
+
+  dynamic "secondary_ip_range" {
+    for_each = each.value.secondary_ip_ranges
+    content {
+      range_name    = secondary_ip_range.value.range_name
+      ip_cidr_range = secondary_ip_range.value.ip_cidr_range
+    }
+  }
+
+  log_config {
+    aggregation_interval = "INTERVAL_10_MIN"
+    flow_sampling        = 0.5
+    metadata             = "INCLUDE_ALL_METADATA"
+  }
+}
+
+resource "google_compute_route" "route" {
+  for_each = { for route in var.routes : route.route_name => route }
+
+  name              = each.key
+  description       = each.value.description
+  dest_range        = each.value.dest_range
+
+  network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
+
+  next_hop_ip       = length(each.value.next_hop_ip) > 0 ? each.value.next_hop_ip : null
+  next_hop_instance = length(each.value.next_hop_instance) > 0 ? each.value.next_hop_instance : null
+  next_hop_gateway  = each.value.next_hop_gateway == true ? true : null
+  priority          = each.value.priority
+}
+
+resource "google_compute_firewall" "firewall" {
+  for_each = { for fw in var.firewall_rules : fw.firewall_name => fw }
+
+  name    = each.key
+
+  network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
+
+  allow {
+    protocol = each.value.allow.protocol
+    ports    = each.value.allow.ports
+  }
+
+  source_ranges = each.value.source_ranges
+  target_tags   = each.value.target_tags
+  direction     = each.value.direction
+}
