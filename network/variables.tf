@@ -24,7 +24,7 @@ variable "region" {
 variable "vpcs" {
   type    = string
   description = "VPC Name"
-  default = "default_vpc_name"
+  default = ""
 }
 
 variable "subnets" {
