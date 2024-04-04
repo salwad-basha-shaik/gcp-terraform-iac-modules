@@ -29,8 +29,9 @@ inputs = {
     {
       role   = "roles/storage.folderAdmin"
       member = "serviceAccount:sa-hlx-contract-ai-vai-dev@eqx-helix-svc-act-dev.iam.gserviceaccount.com"
-  }]
-}
+  }
+]
+
 ```
 ## Resources
 
