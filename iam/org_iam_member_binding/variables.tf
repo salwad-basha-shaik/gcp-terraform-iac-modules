@@ -1,4 +1,4 @@
-variable "org_id  " {
+variable "org_id" {
   description = "Org id"
   type        = string
 }
