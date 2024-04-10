@@ -4,6 +4,6 @@ output "roles" {
 }
 
 output "project_id" {
-  value       = var.org_id  
-  description = Org id."
+  value       = var.org_id
+  description = "Org id."
 }
