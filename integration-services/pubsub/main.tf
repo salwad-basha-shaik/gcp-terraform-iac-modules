@@ -1,7 +1,6 @@
-
 locals {
   default_ack_deadline_seconds = 10
-  pubsub_svc_account_email     = "service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  pubsub_svc_account_email     = "service-${var.project_id}@gcp-sa-pubsub.iam.gserviceaccount.com"
 }
 
 resource "google_pubsub_topic" "topic" {
