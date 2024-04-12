@@ -1,6 +1,3 @@
-# data "google_project" "project" {
-#   project_id = var.project_id
-# }
 
 locals {
   default_ack_deadline_seconds = 10
