@@ -102,10 +102,11 @@ No modules.
 | <a name="input_create_subscriptions"></a> [create\_subscriptions](#input\_create\_subscriptions) | Specify true if you want to create subscriptions. | `bool` | `true` | no |
 | <a name="input_create_topic"></a> [create\_topic](#input\_create\_topic) | Specify true if you want to create a topic. | `bool` | `true` | no |
 | <a name="input_grant_token_creator"></a> [grant\_token\_creator](#input\_grant\_token\_creator) | Specify true if you want to add token creator role to the default Pub/Sub SA. | `bool` | `true` | no |
+| <a name="input_labels"></a> [labels](#input\_labels) | Instance network tags for firewall rule targets. | `map(string)` | n/a | yes |
 | <a name="input_message_storage_policy"></a> [message\_storage\_policy](#input\_message\_storage\_policy) | A map of storage policies. Default - inherit from organization's Resource Location Restriction policy. | `map(any)` | `{}` | no |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | The project ID to manage the Pub/Sub resources. | `string` | n/a | yes |
-| <a name="input_pull_subscriptions"></a> [pull\_subscriptions](#input\_pull\_subscriptions) | The list of the pull subscriptions. | `list(map(string))` | `[]` | no |
-| <a name="input_push_subscriptions"></a> [push\_subscriptions](#input\_push\_subscriptions) | The list of the push subscriptions. | `list(map(string))` | `[]` | no |
+| <a name="input_pull_subscriptions"></a> [pull\_subscriptions](#input\_pull\_subscriptions) | The list of the pull subscriptions. | <pre>list(object({<br>    name                       = string<br>    ack_deadline_seconds       = number<br>    max_delivery_attempts      = number<br>    maximum_backoff            = string<br>    minimum_backoff            = string<br>    filter                     = string<br>    labels                     = map(string)<br>    enable_message_ordering    = string<br>    service_account            = string<br>    enable_exactly_once_delivery = string         <br>    }))</pre> | `[]` | no |
+| <a name="input_push_subscriptions"></a> [push\_subscriptions](#input\_push\_subscriptions) | The list of the push subscriptions. | <pre>list(object({<br>    name                       = string<br>    ack_deadline_seconds       = number<br>    push_endpoint              = string<br>    x-goog-version             = string<br>    oidc_service_account_email = string<br>    audience                   = string<br>    expiration_policy          = string<br>    dead_letter_topic          = string<br>    max_delivery_attempts      = number<br>    maximum_backoff            = string<br>    minimum_backoff            = string<br>    filter                     = string<br>    labels                     = map(string)<br>}))</pre> | `[]` | no |
 | <a name="input_schema"></a> [schema](#input\_schema) | Schema for the topic. | <pre>object({<br>    name       = string<br>    type       = string<br>    definition = string<br>    encoding   = string<br>  })</pre> | `null` | no |
 | <a name="input_subscription_labels"></a> [subscription\_labels](#input\_subscription\_labels) | A map of labels to assign to every Pub/Sub subscription. | `map(string)` | `{}` | no |
 | <a name="input_topic"></a> [topic](#input\_topic) | The Pub/Sub topic name. | `string` | n/a | yes |
@@ -115,5 +116,7 @@ No modules.
 
 ## Outputs
 
-No outputs.
+| Name | Description |
+|------|-------------|
+| <a name="output_debug_push_subscriptions"></a> [debug\_push\_subscriptions](#output\_debug\_push\_subscriptions) | n/a |
 <!-- END_TF_DOCS -->
