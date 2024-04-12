@@ -14,4 +14,8 @@ resource "google_project_iam_member" "project_iam_member" {
   } : {}
   role    = each.value.role
   member  = each.value.member
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 8ecea49e9410c63e824e7b2df92fd6b66418359c
