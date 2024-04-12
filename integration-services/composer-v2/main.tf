@@ -21,8 +21,10 @@ resource "google_composer_environment" "composer_env" {
     environment_size = var.environment_size
 
     node_config {
-      network              = "projects/${local.network_project_id}/global/networks/${var.network}"
-      subnetwork           = "projects/${local.network_project_id}/regions/${local.subnetwork_region}/subnetworks/${var.subnetwork}"
+      network              = var.network
+      subnetwork           = var.subnetwork
+      #network              = "projects/${local.network_project_id}/global/networks/${var.network}"
+      #subnetwork           = "projects/${local.network_project_id}/regions/${local.subnetwork_region}/subnetworks/${var.subnetwork}"
       service_account      = var.composer_service_account
       tags                 = var.tags
       enable_ip_masq_agent = var.enable_ip_masq_agent
@@ -132,40 +134,4 @@ resource "google_composer_environment" "composer_env" {
     }
   }
 
-  #depends_on = [google_project_iam_member.composer_agent_service_account]
-
-}
-
-resource "google_monitoring_notification_channel" "email_channel" {
-  display_name = "Email Notification Channel"
-  type         = "email"
-  labels = {
-    email_address = "alkumar@equinix.com"
-  }
-}
-
-resource "google_monitoring_alert_policy" "composer_alert" {
-  display_name = "Composer Low CPU Utilization Alert"
-  project      = "analytics-poc-admin"
-  combiner = "OR"
-  conditions {
-    display_name = "Low CPU Utilization"
-    condition_threshold {
-      filter          = "metric.type=\"composer.googleapis.com/environment/database/cpu/utilization\" AND resource.type=\"cloud_composer_environment\""
-      comparison      = "COMPARISON_LT"
-      duration        = "60480s"
-      aggregations {
-        alignment_period = "86400s"
-        per_series_aligner = "ALIGN_MEAN"
-      }
-      threshold_value = 50.0
-      aggregations {
-        alignment_period = "60480s"
-        per_series_aligner = "ALIGN_MEAN"
-      }
-      #combiner = "OR"
-    }
-  }
-
-  notification_channels = [google_monitoring_notification_channel.email_channel.name]
 }
