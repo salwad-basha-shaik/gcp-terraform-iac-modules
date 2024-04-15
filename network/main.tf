@@ -7,6 +7,7 @@ resource "google_compute_network" "vpc" {
 }
 
 resource "google_compute_subnetwork" "subnet" {
+  region = var.region
   for_each = { for subnet in var.subnets : subnet.subnet_name => subnet }
 
   name          = each.key
