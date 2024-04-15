@@ -8,7 +8,7 @@ resource "google_compute_network" "vpc" {
 
 resource "google_compute_subnetwork" "subnet" {
   for_each = { for subnet in var.subnets : subnet.subnet_name => subnet }
-
+  region        = var.region
   name          = each.key
   ip_cidr_range = each.value.cidr_block
   network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
