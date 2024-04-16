@@ -16,7 +16,7 @@ variable "location" {
 
 variable "region" {
   type        = string
-  default     = null
+  default     = "us-west1"
   description = "Region of resources"
 }
 
