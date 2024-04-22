@@ -2,7 +2,7 @@
 variable "platform" {
   description = "The platform on which the compute resources are running."
   validation {
-    condition     = length(var.platform) >= 4 && length(var.platform) < 6
+    condition     = length(var.platform) >= 3 && length(var.platform) < 6
     error_message = "The platform must have a length of 2 or more characters and less than 6 characters."
   }
 }
