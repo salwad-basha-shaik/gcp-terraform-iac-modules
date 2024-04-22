@@ -18,7 +18,7 @@ variable "os_type" {
 variable "application" {
   description = "The name of the application associated with the compute instance."
   validation {
-    condition     = length(var.application) > 3 && length(var.application) < 6
+    condition     = length(var.application) > 3 && length(var.application) < 8
     error_message = "The application name must have a length of more than 3 characters and less than 6 characters."
   }
 }
