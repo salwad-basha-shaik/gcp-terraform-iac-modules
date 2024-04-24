@@ -1,6 +1,13 @@
 variable "project_id" {
   description = "Project id"
   type        = string
+  default     = ""
+}
+
+variable "org_id" {
+  description = "Variable for organization ID"
+  type        = string
+  default     = ""
 }
 
 variable "iam_members" {
