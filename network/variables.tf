@@ -16,7 +16,7 @@ variable "location" {
 
 variable "region" {
   type        = string
-  default     = "asia-southeast1"
+  default     = "us-west1"
   description = "Region of resources"
 }
 
@@ -24,7 +24,7 @@ variable "region" {
 variable "vpcs" {
   type    = string
   description = "VPC Name"
-  default = "default_vpc_name"
+  default = ""
 }
 
 variable "subnets" {
@@ -51,6 +51,18 @@ variable "routes" {
     next_hop_gateway  = bool
     priority          = string
   }))
+  default = [
+    {
+      vpc_name          = ""
+      description       = ""
+      route_name        = ""
+      dest_range        = ""
+      next_hop_ip       = ""
+      next_hop_instance = ""
+      next_hop_gateway  = false
+      priority          = 0
+    }
+  ]
 }
 
 variable "internal_ips" {
@@ -60,6 +72,14 @@ variable "internal_ips" {
     ip_name     = string
     ip_address  = string
   }))
+  default = [
+    {
+      vpc_name    = ""
+      subnet_name = ""
+      ip_name     = ""
+      ip_address  = ""
+    }
+  ]
 }
 
 variable "firewall_rules" {
@@ -74,4 +94,17 @@ variable "firewall_rules" {
     source_ranges = list(string)
     target_tags   = list(string)
   }))
+  default = [
+        {
+      vpc_name      = ""
+      firewall_name = ""
+      direction     = ""
+      allow = {
+        protocol = ""
+        ports    = [""]
+      }
+      source_ranges = [""]
+      target_tags   = [""]
+    }
+  ]
 }
