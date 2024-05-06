@@ -25,7 +25,7 @@ locals {
 
   cluster_network_tag                        = "gke-${var.name}"
 
-  service_account = (var.service_account == "" || var.service_account == "create") && var.create_service_account ? local.service_account_list[0] : var.service_account
+  service_account = (var.service_account == "" || var.service_account == "create") && var.create_service_account ? var.service_account : null
 
 
   node_pools_resource_labels = merge(
