@@ -106,7 +106,7 @@ resource "google_container_cluster" "gke_cluster_autopilot" {
   logging_service    = "logging.googleapis.com/kubernetes"
   monitoring_service = "monitoring.googleapis.com/kubernetes"
 
-  resource_labels = merge(var.resource_labels, { created_by = "ccoe-iac" })
+  #resource_labels = merge(var.resource_labels, { created_by = "ccoe-iac" })
 }
 
 ###### gke standard ##############
