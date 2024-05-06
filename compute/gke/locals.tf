@@ -25,12 +25,6 @@ locals {
 
   cluster_network_tag                        = "gke-${var.name}"
 
-  service_account_list = compact(
-    concat(
-      google_service_account.cluster_service_account[*].email,
-      ["default"],
-    ),
-  )
   service_account = (var.service_account == "" || var.service_account == "create") && var.create_service_account ? local.service_account_list[0] : var.service_account
 
 
