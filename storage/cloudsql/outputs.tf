@@ -10,6 +10,10 @@ output "database_instance_sa" {
   value = google_sql_database_instance.default.service_account_email_address
 }
 
+output "database_instance_privateip" {
+  value = google_sql_database_instance.default.private_ip_address
+}
+
 output "database_instance_password" {
   value = random_string.root_password.result
 }
