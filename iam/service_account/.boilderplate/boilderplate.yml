@@ -1,5 +1,0 @@
-variables:
-  - name: prefix
-    description: The version of OpenTofu to use
-    type: string
-    default: 1.6.2

@@ -17,7 +17,7 @@
 variable "prefix" {
   type        = string
   description = "Prefix applied to service account names."
-  #default     = ""
+  default     = ""
 }
 
 variable "names" {
