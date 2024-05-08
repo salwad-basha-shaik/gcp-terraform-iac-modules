@@ -1,4 +1,4 @@
-variable "db_name" {
+variable "instance_name" {
   description = "The name of the Google Cloud SQL database instance."
 }
 
