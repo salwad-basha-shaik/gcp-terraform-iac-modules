@@ -29,7 +29,7 @@ inputs = {
   gke_cluster_subnet_name        = "ccoe-subnet"
   master_cidr_blocks             = "10.239.67.0/25"
 
-  resource_labels = {
+  labels = {
     environment           = "dev"
     owner                 = "ccoe-equinix-com"
     application           = "test"
@@ -49,12 +49,10 @@ inputs = {
   services_secondary_range_name = "ccoe-services"
 
   gke_mode = "standard"
-  ## GKE standard varabieles####
   gke_cluster_initial_node_count = 1
-
   node_pools = [
     {
-      name                      = "default-node-pool"
+      name                      = "node-pool-0"
       machine_type              = "e2-medium"
       node_locations            = "us-central1-b,us-central1-c"
       min_count                 = 1
@@ -69,10 +67,30 @@ inputs = {
       logging_variant           = "DEFAULT"
       auto_repair               = true
       auto_upgrade              = true
-      service_account           = "project-service-account@<PROJECT ID>.iam.gserviceaccount.com"
+      service_account           = "sa-cce-iac-compute-gh01-nprd@eqx-helix-svc-act-uat.iam.gserviceaccount.com"
       preemptible               = false
       initial_node_count        = 80
     },
+    {
+      name                      = "node-pool-1"
+      machine_type              = "e2-medium"
+      node_locations            = "us-central1-b,us-central1-c"
+      min_count                 = 1
+      max_count                 = 100
+      local_ssd_count           = 0
+      spot                      = false
+      disk_size_gb              = 100
+      disk_type                 = "pd-standard"
+      image_type                = "COS_CONTAINERD"
+      enable_gcfs               = false
+      enable_gvnic              = false
+      logging_variant           = "DEFAULT"
+      auto_repair               = true
+      auto_upgrade              = true
+      service_account           = "sa-cce-iac-compute-gh01-nprd@eqx-helix-svc-act-uat.iam.gserviceaccount.com"
+      preemptible               = false
+      initial_node_count        = 80
+    },    
   ]
 
   node_pools_oauth_scopes = {
