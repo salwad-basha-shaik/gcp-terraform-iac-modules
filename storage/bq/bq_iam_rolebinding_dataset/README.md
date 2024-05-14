@@ -9,6 +9,28 @@ No requirements.
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
+
+## Usage
+
+```hcl
+
+inputs = {
+  project            = local.project
+  bigquery_datasets  = ["bqmodule_view_without_pii"]
+
+  bindings = {
+    "roles/bigquery.dataViewer" = [
+      "serviceAccount:sa-sakeyrotate-test1@analytics-poc-admin.iam.gserviceaccount.com",
+      "group:my-group@my-org.com",
+      "user:alkumar@equinix.com",
+    ]
+  }
+}
+
+
+```
+
+
 ## Modules
 
 | Name | Source | Version |
