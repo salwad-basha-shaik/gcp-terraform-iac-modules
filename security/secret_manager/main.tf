@@ -32,3 +32,10 @@ resource "google_secret_manager_secret_iam_member" "secret_manager_secret_iam_me
   member     = "${each.value.user}"
   depends_on = [google_secret_manager_secret.secret_manager]
 }
+
+
+resource "google_secret_manager_secret_version" "secret-version-basic" {
+  count = var.create_secret_data ? 1 : 0
+  secret = google_secret_manager_secret.secret_manager.id
+  secret_data = var.secret_data
+}

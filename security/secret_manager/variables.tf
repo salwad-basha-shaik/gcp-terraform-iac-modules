@@ -36,3 +36,15 @@ variable "labels" {
   }
 }
 
+
+variable "create_secret_data" {
+  description = "Controls if Secret Data is needed or not"
+  type        = bool
+  default     = false
+}
+
+variable "secret_data" {
+  description = "Secret Values"
+  type        = string
+  default     = ""
+}
