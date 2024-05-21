@@ -9,7 +9,7 @@ No requirements.
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
-## Example -to create project under folder
+## Example -to create a secret manager without pass secret value
 ```hcl
 locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
@@ -49,6 +49,48 @@ inputs = {
   
 }
 ```
+## Example -to create a secret manager with pass secret value
+```hcl
+locals {
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//security/secret_manager?ref=secret-update"
+}
+
+include {
+  path = "${find_in_parent_folders()}"
+}
+
+inputs = {
+  project_id         = local.project
+  region             = "us-central1"
+  secret_id          = "test1"
+  create_secret_data = true
+  secret_data = "123"
+    labels = {
+        environment           = "test"
+        owner                 = "helixplatformengineering"
+        application           = "helix-qa"
+        costcenter            = "607"
+        department            = "it-analytics"
+        projectname           = local.project
+        projectcode           = local.project
+        application-role      = "helix-qa"
+        cloud-service-name    = "project"
+        data-classification   = "internal"
+        data-owner            = "helixplatformengineering"
+        deployment-date       = "04-23-24"
+        software-version      = ""
+    }
+    secret_manager_iam = {
+    "secretmanager.admin" = ["user:ymanickam@equinix.com"]
+   }
+}
+```
+
 ## Resources
 
 | Name | Type |
