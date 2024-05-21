@@ -8,25 +8,36 @@ resource "google_sql_database_instance" "default" {
   
 
   settings {
-    tier = var.db_machine_type
+
     availability_type = var.availability_type
     user_labels = var.labels
-    ip_configuration {
-      ipv4_enabled                                  = false
-      private_network                               = var.vpc_id
-      enable_private_path_for_google_cloud_services = false
-    }
-    dynamic "database_flags" {
-      for_each = var.database_flags
-      content {
-        name  = database_flags.value.name
-        value = database_flags.value.value
+    backup_configuration {
+      backup_retention_settings {
+        retained_backups = 8
+        retention_unit   = "COUNT"
       }
+    enabled                        = true
+    location                       = "us"
+    start_time                     = "05:00"
+    transaction_log_retention_days = 7
     }
+    collation             = "SQL_Latin1_General_CP1_CI_AS"
+    disk_autoresize       = true
+    disk_autoresize_limit = 0
+    disk_size             = 100
+    disk_type             = "PD_SSD"
+    ip_configuration {
+      ipv4_enabled    = false
+      private_network = var.vpc_id
+    }
+
+    pricing_plan = "PER_USE"
+
     backup_configuration {
       enabled = true
       binary_log_enabled = true
     }
+    tier = var.db_machine_type
   }
 }
 
