@@ -9,7 +9,7 @@ No requirements.
 |------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | n/a |
 
-## Example -to create a secret manager without pass secret value
+## Example -to create a secret without pass secret value
 ```hcl
 locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
@@ -49,7 +49,7 @@ inputs = {
   
 }
 ```
-## Example -to create a secret manager with pass secret value
+## Example -to create a secret with pass secret value
 ```hcl
 locals {
   project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
