@@ -14,8 +14,8 @@ variable "db_machine_type" {
   description = "The machine type for the SQL instance."
 }
 
-variable "vpc_name" {
-  description = "The name of the VPC network to use for the SQL instance."
+variable "vpc_id" {
+  description = "The ID of the VPC network to use for the SQL instance."
 }
 
 variable "labels" {
