@@ -16,4 +16,5 @@ output "database_instance_privateip" {
 
 output "database_instance_password" {
   value = random_string.root_password.result
+  sensitive = true
 }
