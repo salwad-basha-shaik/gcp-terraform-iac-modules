@@ -1,5 +1,4 @@
 resource "google_sql_database_instance" "default" {
-  provider = google-beta
   name                = var.db_name
   project             = var.project_id
   region              = var.region
