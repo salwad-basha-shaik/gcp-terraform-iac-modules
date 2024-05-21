@@ -33,10 +33,6 @@ resource "google_sql_database_instance" "default" {
 
     pricing_plan = "PER_USE"
 
-    backup_configuration {
-      enabled = true
-      binary_log_enabled = true
-    }
     tier = var.db_machine_type
   }
 }
