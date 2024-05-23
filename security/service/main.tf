@@ -1,6 +1,6 @@
 resource "google_project_service" "example" {
   for_each = var.services_to_enable
 
-  project = "your-project-id"
+  project = var.project_id
   service = each.value
 }
