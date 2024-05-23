@@ -23,7 +23,7 @@ terraform {
 }
 inputs = {
   project            = local.project
-  bigquery_datasets  = ["bqmodule_view_without_pii"]
+  dataset_id         = ["bqmodule_view_without_pii"]
 
   bindings = {
     "roles/bigquery.dataViewer" = [
@@ -33,7 +33,6 @@ inputs = {
     ]
   }
 }
-
 
 ```
 
