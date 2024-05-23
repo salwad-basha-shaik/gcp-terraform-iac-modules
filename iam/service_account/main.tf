@@ -33,7 +33,7 @@ locals {
   )
 }
 
-# create service accounts
+# create api_services accounts
 resource "google_service_account" "service_accounts" {
   for_each     = local.names
   account_id   = "${local.prefix}${lower(each.value)}"

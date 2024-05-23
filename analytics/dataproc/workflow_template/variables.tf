@@ -18,7 +18,7 @@ variable "cluster_name"{
     type = string
 }
 
-#Dataproc workflow template service account name
+#Dataproc workflow template api_services account name
 variable "dwt_service_account_name"{
     type = string
 }

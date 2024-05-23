@@ -13,7 +13,14 @@ No requirements.
 ## Usage
 
 ```hcl
+locals {
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bq/bq_iam_rolebinding_dataset?ref=main"
+}
 inputs = {
   project            = local.project
   dataset_id         = ["bqmodule_view_without_pii"]
