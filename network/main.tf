@@ -36,7 +36,7 @@ resource "google_compute_subnetwork" "subnet" {
 #   project = var.project
 # }
 
-# resource "google_compute_shared_vpc_service_project" "service" {
+# resource "google_compute_shared_vpc_service_project" "api_services" {
 #   for_each = { for vpc in var.vpcs : vpc.name => vpc if vpc.shared }
 
 #   host_project    = google_compute_shared_vpc_host_project.host.project
