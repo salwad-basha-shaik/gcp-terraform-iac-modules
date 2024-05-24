@@ -3,4 +3,5 @@ resource "google_project_service" "example" {
 
   project = var.project_id
   service = each.value
+  disable_dependent_services = true
 }
