@@ -11,7 +11,7 @@ No requirements.
 | <a name="provider_google-beta"></a> [google-beta](#provider\_google-beta) | n/a |
 | <a name="provider_random"></a> [random](#provider\_random) | n/a |
 
-## Example
+## Example for SQL server
 ```hcl
 locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
@@ -19,7 +19,7 @@ locals {
 }
 
 terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql_mysql?ref=main"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=main"
 }
 
 include {

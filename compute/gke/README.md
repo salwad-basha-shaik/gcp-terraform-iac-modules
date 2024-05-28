@@ -21,42 +21,56 @@ This module is used to create Google Cloud Platform Kubernetes Engine cluster us
 ## Usage
 
 ```hcl
+
+locals {
+  project_vars = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project      = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//compute/gke?ref=main"
+}
+
+include {
+  path = find_in_parent_folders()
+}
+
 inputs = {
-  project_id                     = "analytics-poc-admin"
+  project_id                     = local.project
   region                         = "us-west1"
-  gke_cluster_name               = "ccoe-gke-cluster-01"
-  gke_cluster_vpc_name           = "ccoe-vpc-test3"
-  gke_cluster_subnet_name        = "ccoe-subnet"
-  master_cidr_blocks             = "10.239.67.0/25"
+  gke_cluster_name               = "helix-ds-k8s-api-dev"
+  gke_cluster_vpc_name           = "projects/nonprod-shared-l2/global/networks/eqx-nonprod"
+  gke_cluster_subnet_name        = "projects/nonprod-shared-l2/regions/us-west1/subnetworks/eqx-helix-ds-kubernetes-dev"
+  master_cidr_blocks             = "10.249.252.16/28"
 
   labels = {
     environment           = "dev"
-    owner                 = "ccoe-equinix-com"
-    application           = "test"
+    owner                 = "arunrajkumarraje"
+    application           = "helix-ds-shared"
     costcenter            = "607"
-    department            = "ccoe"
-    projectname           = "analytics-poc-admin"
-    projectcode           = "analytics-poc-admin"
+    department            = "it_ds"
+    projectname           = "helix-ds-shared-dev"
+    projectcode           = "helix-ds-shared-dev"
     application-role      = "app"
     cloud-service-name    = "gcp"
     data-classification   = "internal"
-    data-owner            = "ccoe"
-    deployment-date       = "2024-02-28"
+    data-owner            = "arunrajkumarraje"
+    deployment-date       = "2024-05-24"
     software-version      = "not_applicable"
   }
-  master_ipv4_cidr_block        = "10.205.177.128/28"
-  cluster_secondary_range_name  = "gke-pods"
-  services_secondary_range_name = "ccoe-services"
+  master_ipv4_cidr_block        = "10.249.252.16/28"
+  cluster_secondary_range_name  = "gke-ds-pod-range"
+  services_secondary_range_name = "gke-ds-service-range"
 
   gke_mode = "standard"
   gke_cluster_initial_node_count = 1
   node_pools = [
     {
       name                      = "node-pool-0"
-      machine_type              = "e2-medium"
-      node_locations            = "us-central1-b,us-central1-c"
+      machine_type              = "e2-standard-4"
+      node_locations            = "us-west1-b,us-west1-c"
       min_count                 = 1
-      max_count                 = 100
+      max_count                 = 1
       local_ssd_count           = 0
       spot                      = false
       disk_size_gb              = 100
@@ -67,16 +81,16 @@ inputs = {
       logging_variant           = "DEFAULT"
       auto_repair               = true
       auto_upgrade              = true
-      service_account           = "sa-cce-iac-compute-gh01-nprd@eqx-helix-svc-act-uat.iam.gserviceaccount.com"
+      service_account           = "sa-eqx-api-k8ssvc-ds-gke-dev@helix-ds-shared-dev.iam.gserviceaccount.com"
       preemptible               = false
-      initial_node_count        = 80
+      initial_node_count        = 1
     },
     {
       name                      = "node-pool-1"
-      machine_type              = "e2-medium"
-      node_locations            = "us-central1-b,us-central1-c"
+      machine_type              = "e2-standard-4"
+      node_locations            = "us-west1-b,us-west1-c"
       min_count                 = 1
-      max_count                 = 100
+      max_count                 = 1
       local_ssd_count           = 0
       spot                      = false
       disk_size_gb              = 100
@@ -87,9 +101,9 @@ inputs = {
       logging_variant           = "DEFAULT"
       auto_repair               = true
       auto_upgrade              = true
-      service_account           = "sa-cce-iac-compute-gh01-nprd@eqx-helix-svc-act-uat.iam.gserviceaccount.com"
+      service_account           = "sa-eqx-api-k8ssvc-ds-gke-dev@helix-ds-shared-dev.iam.gserviceaccount.com"
       preemptible               = false
-      initial_node_count        = 80
+      initial_node_count        = 1
     },    
   ]
 
@@ -137,6 +151,7 @@ inputs = {
   }
 
 }
+
 
 ```
 
