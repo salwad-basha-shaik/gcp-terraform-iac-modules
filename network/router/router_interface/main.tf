@@ -1,6 +1,6 @@
 
 resource "google_compute_router_interface" "interface" {
-  name                    = var.name
+  name                    = var.interface_name
   project                 = var.project
   router                  = var.router
   region                  = var.region
