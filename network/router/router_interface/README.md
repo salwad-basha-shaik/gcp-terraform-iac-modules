@@ -33,7 +33,7 @@ inputs = {
   vpn_tunnel = "vpn-gateway" 
   ip_range = "169.254.1.2"
   peers = [{
-    peer_name       = "example-peer"
+    name       = "example-peer"
     peer_ip_address = "169.254.1.2"
     peer_asn        = 65001
   }]
@@ -55,7 +55,7 @@ inputs = {
 | <a name="input_interconnect_attachment"></a> [interconnect\_attachment](#input\_interconnect\_attachment) | The name or resource link to the VLAN interconnect for this interface | `string` | `null` | no |
 | <a name="input_interface_name"></a> [interface\_name](#input\_interface\_name) | The name of the interface | `string` | n/a | yes |
 | <a name="input_ip_range"></a> [ip\_range](#input\_ip\_range) | IP address and range of the interface | `string` | `null` | no |
-| <a name="input_peers"></a> [peers](#input\_peers) | BGP peers for this interface. | <pre>list(object({<br>    peer_name                      = string<br>    peer_ip_address           = string<br>    peer_asn                  = string<br>    advertised_route_priority = optional(number)<br>    bfd = object({<br>      session_initialization_mode = string<br>      min_transmit_interval       = optional(number)<br>      min_receive_interval        = optional(number)<br>      multiplier                  = optional(number)<br>    })<br>  }))</pre> | `[]` | no |
+| <a name="input_peers"></a> [peers](#input\_peers) | BGP peers for this interface. | <pre>list(object({<br>    name                      = string<br>    peer_ip_address           = string<br>    peer_asn                  = string<br>    advertised_route_priority = optional(number)<br>    bfd = object({<br>      session_initialization_mode = string<br>      min_transmit_interval       = optional(number)<br>      min_receive_interval        = optional(number)<br>      multiplier                  = optional(number)<br>    })<br>  }))</pre> | `[]` | no |
 | <a name="input_project"></a> [project](#input\_project) | The project ID to deploy to | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | Region where the interface resides | `string` | n/a | yes |
 | <a name="input_router"></a> [router](#input\_router) | Name of the router the interface resides | `string` | n/a | yes |
