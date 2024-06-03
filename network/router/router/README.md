@@ -32,8 +32,10 @@ inputs = {
      asn = "65001"
      advertised_groups = ["ALL_SUBNETS"]
    }
-   project = "analytics-poc-admin"
+   project = local.project
+   network = "projects/analytics-poc-admin/global/networks/ccoe-vpc-test2"
 }
+
 
 ```
 
