@@ -48,3 +48,101 @@ resource "google_compute_router_peer" "bgp_peer" {
 
   depends_on = [google_compute_router_interface.router_interface]
 }
+
+# Creating the VPN tunnel
+resource "random_id" "ipsec_secret" {
+  byte_length = 8
+}
+
+resource "google_compute_vpn_tunnel" "tunnel-static" {
+  count         = !var.cr_enabled ? var.tunnel_count : 0
+  name          = var.tunnel_count == 1 ? format("%s-%s", local.tunnel_name_prefix, "1") : format("%s-%d", local.tunnel_name_prefix, count.index + 1)
+  region        = var.region
+  project       = var.project_id
+  peer_ip       = var.peer_ips[count.index]
+  shared_secret = local.default_shared_secret
+
+  target_vpn_gateway      = google_compute_vpn_gateway.vpn_gateway.self_link
+  local_traffic_selector  = var.local_traffic_selector
+  remote_traffic_selector = var.remote_traffic_selector
+
+  ike_version = var.ike_version
+
+  depends_on = [
+    google_compute_forwarding_rule.vpn_esp,
+    google_compute_forwarding_rule.vpn_udp500,
+    google_compute_forwarding_rule.vpn_udp4500,
+  ]
+}
+
+resource "google_compute_vpn_tunnel" "tunnel-dynamic" {
+  count         = var.cr_enabled ? var.tunnel_count : 0
+  name          = var.tunnel_count == 1 ? format("%s-%s", local.tunnel_name_prefix, "1") : format("%s-%d", local.tunnel_name_prefix, count.index + 1)
+  region        = var.region
+  project       = var.project_id
+  peer_ip       = var.peer_ips[count.index]
+  shared_secret = local.default_shared_secret
+
+  target_vpn_gateway = google_compute_vpn_gateway.vpn_gateway.self_link
+
+  router      = var.cr_name
+  ike_version = var.ike_version
+
+  depends_on = [
+    google_compute_forwarding_rule.vpn_esp,
+    google_compute_forwarding_rule.vpn_udp500,
+    google_compute_forwarding_rule.vpn_udp4500,
+  ]
+}
+
+
+# Static External IP for the VPN Gateway
+resource "google_compute_address" "vpn_gw_ip" {
+  count   = var.vpn_gw_ip == "" ? 1 : 0
+  name    = "ip-${var.gateway_name}"
+  region  = var.region
+  project = var.project_id
+}
+
+# VPN Gateways
+resource "google_compute_vpn_gateway" "vpn_gateway" {
+  name    = var.gateway_name
+  network = var.network
+  region  = var.region
+  project = var.project_id
+}
+
+
+locals {
+  vpn_gw_ip = var.vpn_gw_ip == "" ? google_compute_address.vpn_gw_ip[0].address : var.vpn_gw_ip
+}
+# Assosciate external IP/Port-range to VPN-GW by using Forwarding rules
+resource "google_compute_forwarding_rule" "vpn_esp" {
+  name        = "${google_compute_vpn_gateway.vpn_gateway.name}-esp"
+  ip_protocol = "ESP"
+  ip_address  = local.vpn_gw_ip
+  target      = google_compute_vpn_gateway.vpn_gateway.self_link
+  project     = var.project_id
+  region      = var.region
+}
+
+resource "google_compute_forwarding_rule" "vpn_udp500" {
+  name        = "${google_compute_vpn_gateway.vpn_gateway.name}-udp500"
+  ip_protocol = "UDP"
+  port_range  = "500"
+  ip_address  = local.vpn_gw_ip
+  target      = google_compute_vpn_gateway.vpn_gateway.self_link
+  project     = var.project_id
+  region      = var.region
+}
+
+resource "google_compute_forwarding_rule" "vpn_udp4500" {
+  name        = "${google_compute_vpn_gateway.vpn_gateway.name}-udp4500"
+  ip_protocol = "UDP"
+  port_range  = "4500"
+  ip_address  = local.vpn_gw_ip
+  target      = google_compute_vpn_gateway.vpn_gateway.self_link
+  project     = var.project_id
+  region      = var.region
+}
+
