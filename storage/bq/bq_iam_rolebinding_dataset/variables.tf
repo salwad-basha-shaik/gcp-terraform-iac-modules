@@ -18,8 +18,8 @@ variable "iam_members" {
   default = []
 }
 
-variable "dataset_id" {
+variable "dataset_ids" {
   description = "Unique ID for the dataset being provisioned."
-  type        = string
+  type        = list(string)
 }
 
