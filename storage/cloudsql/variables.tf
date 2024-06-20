@@ -46,10 +46,10 @@ variable "binary_log_enable" {
   type = bool
 }
 
-variable "database_flags" {
-  description = "A map of database flags with their names and values"
-  type        = list(object({
-    name  = string
-    value = any
-  }))
-}
+#variable "database_flags" {
+#  description = "A map of database flags with their names and values"
+#  type        = list(object({
+#    name  = string
+#    value = any
+#  }))
+#}
