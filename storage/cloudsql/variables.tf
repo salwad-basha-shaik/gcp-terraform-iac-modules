@@ -40,6 +40,12 @@ variable "availability_type" {
   description = "availability_type"
 }
 
+variable "binary_log_enable" {
+  description = "binary_log_enable"
+  default = true
+  type = bool
+}
+
 variable "database_flags" {
   description = "A map of database flags with their names and values"
   type        = list(object({

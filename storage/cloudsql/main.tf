@@ -24,7 +24,7 @@ resource "google_sql_database_instance" "default" {
     }
     backup_configuration {
       enabled = true
-      binary_log_enabled = true
+      binary_log_enabled = var.binary_log_enable
     }
   }
 }
