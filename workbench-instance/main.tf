@@ -30,7 +30,9 @@ resource "google_workbench_instance" "instance" {
       network    = var.network 
       subnet = var.subnet
     }
-    metadata = var.metadata
+    metadata = merge(var.metadata, {
+    post-startup-script = "gs://helix-ds-shared-dev/post_startup_notebook/post_startup_script.sh"
+  })
     # metadata = {
     #   terraform = "true"
     #  # enable-idle-shutdown = "true"
