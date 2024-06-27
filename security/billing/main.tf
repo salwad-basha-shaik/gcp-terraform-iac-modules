@@ -3,7 +3,7 @@ resource "google_billing_budget" "budget" {
   display_name    = var.budget_display_name
 
   budget_filter {
-    projects = [var.project_id]
+    projects = ["projects/${var.project_id}"]
   }
 
   amount {
