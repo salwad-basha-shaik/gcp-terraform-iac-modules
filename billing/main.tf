@@ -1,9 +1,3 @@
-provider "google" {
-  # Ensure you have the appropriate credentials and configuration set
-  project = var.project_id
-  region  = "global"
-}
-
 resource "google_billing_budget" "budget" {
   display_name = var.budget_display_name
   amount       = var.budget_amount
