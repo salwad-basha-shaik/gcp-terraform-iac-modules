@@ -32,7 +32,7 @@ variable "description" {
   default     = ""
 }
 
-variable "stage" {
+variable "stages" {
   type        = string
   description = "The current launch stage of the role. Defaults to GA."
   default     = "GA"
