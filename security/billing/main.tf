@@ -1,9 +1,9 @@
 resource "google_billing_budget" "budget" {
-  billing_account = data.google_billing_account.account.id
+  billing_account = var.billing_account
   display_name    = var.budget_display_name
 
   budget_filter {
-    projects = [project.project_id]
+    projects = [var.project_id]
   }
 
   amount {
