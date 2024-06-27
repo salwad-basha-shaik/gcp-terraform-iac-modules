@@ -1,4 +1,4 @@
-variable "billing_account" {
+variable "billing_account_id" {
   description = "The ID of the Google Cloud billing account."
   type        = string
 }
