@@ -1,40 +1,45 @@
+# Define data sources to fetch billing account and project information
+data "google_billing_account" "account" {
+  billing_account = var.billing_account_id
+}
+
+data "google_project" "project" {
+  project_id = var.project_id
+}
+
+# Define resources to create a billing budget and notification channel
 resource "google_billing_budget" "budget" {
-  display_name = var.budget_display_name
-  amount       = var.budget_amount
-  calendar_period_end_date {
-    month = 12
-    year  = 2024
+  billing_account = data.google_billing_account.account.id
+  display_name    = var.budget_display_name
+
+  budget_filter {
+    projects = [data.google_project.project.project_id]
   }
-  threshold_rules {
-    threshold_percent = var.alert_threshold_percent
-    spend_basis       = "CURRENT_SPEND"
-  }
-  all_updates_rule {
-    pubsub_topic {
-      topic = "projects/${var.project_id}/topics/budget-notifications"
+
+  amount {
+    specified_amount {
+      currency_code = "USD"
+      units         = var.budget_amount
     }
   }
-  budget_filter {
-    credit_types = var.filter_credit_types
+
+  threshold_rules {
+    threshold_percent = var.alert_threshold_percent
+  }
+
+  all_updates_rule {
+    monitoring_notification_channels = [
+      google_monitoring_notification_channel.notification_channel.name,
+    ]
+    disable_default_iam_recipients = true
   }
 }
 
-resource "google_pubsub_topic" "budget_notifications_topic" {
-  name = "budget-notifications"
-}
+resource "google_monitoring_notification_channel" "notification_channel" {
+  display_name = var.notification_channel_display_name
+  type         = var.notification_channel_type
 
-resource "google_pubsub_subscription" "budget_notifications_subscription" {
-  name   = "budget-notifications-subscription"
-  topic  = google_pubsub_topic.budget_notifications_topic.name
-  ack_deadline_seconds = 10
-
-  push_config {
-    push_endpoint = "https://your-endpoint.example.com"  # Replace with your endpoint if using HTTP push notifications
+  labels = {
+    email_address = var.notification_email_address
   }
 }
-
-resource "google_billing_budget_alert" "budget_alert" {
-  budget_id   = google_billing_budget.budget.id
-  alert_emails = var.notification_emails
-}
-
