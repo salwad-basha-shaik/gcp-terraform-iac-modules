@@ -17,3 +17,7 @@ variable "dataset_ids" {
   type        = list(string)
 }
 
+variable "role" {
+  description = "Role type, either 'read' for viewer or 'write' for editor"
+  type        = string
+}
