@@ -26,7 +26,7 @@ variable "application" {
 variable "environment" {
   description = "The environment (e.g., development, production) of the compute instance."
   validation {
-    condition     = var.environment == "d" || var.environment == "u" || var.environment == "p"
+    condition     = var.environment == "d" || var.environment == "u" || var.environment == "p" || var.environment == "t"
     error_message = "The environment name must have a length of up to 4 characters."
   }
 }
