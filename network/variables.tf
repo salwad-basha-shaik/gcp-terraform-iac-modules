@@ -31,6 +31,7 @@ variable "subnets" {
   type = list(object({
     vpc_name    = string
     subnet_name = string
+    private_ip_google_access   = optional(string, "false")
     cidr_block  = string
     secondary_ip_ranges = list(object({
       range_name    = string
