@@ -12,6 +12,7 @@ resource "google_compute_subnetwork" "subnet" {
 
   name          = each.key
   ip_cidr_range = each.value.cidr_block
+  private_ip_google_access   = var.private_ip_google_access
   network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
   dynamic "secondary_ip_range" {
     for_each = each.value.secondary_ip_ranges
