@@ -220,6 +220,7 @@ variable "triggerer" {
   type = object({
     cpu       = string
     memory_gb = number
+    storage_gb = number
     count     = number
   })
   default     = null
