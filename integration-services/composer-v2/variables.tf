@@ -216,6 +216,16 @@ variable "worker" {
   description = "Configuration for resources used by Airflow workers."
 }
 
+variable "triggerer" {
+  type = object({
+    cpu       = string
+    memory_gb = number
+    count     = number
+  })
+  default     = null
+  description = " Configuration for resources used by Airflow triggerer"
+}
+
 variable "master_authorized_networks" {
   type = list(object({
     cidr_block   = string
