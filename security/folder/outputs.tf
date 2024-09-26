@@ -3,7 +3,7 @@ output "folder_id" {
   description = "ID of the created GCP folder."
 }
 
-output "ids" {
+output "id" {
   description = "Folder ids."
   value       = google_folder.new_folder.name
 }
