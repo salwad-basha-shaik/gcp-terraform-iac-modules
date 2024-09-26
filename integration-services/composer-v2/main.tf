@@ -122,6 +122,7 @@ resource "google_composer_environment" "composer_env" {
         content {
           cpu       = triggerer.value["cpu"]
           memory_gb = triggerer.value["memory_gb"]
+          storage_gb = triggerer.value["storage_gb"]
           count     = triggerer.value["count"]
         }
       }
