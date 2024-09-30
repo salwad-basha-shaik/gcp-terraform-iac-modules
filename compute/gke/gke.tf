@@ -125,12 +125,12 @@ resource "google_container_node_pool" "pools" {
   initial_node_count = lookup(each.value, "autoscaling", true) ? lookup(
     each.value,
     "initial_node_count",
-    lookup(each.value, "min_count", 1)
+    lookup(each.value, "min_count", 3)
   ) : null
 
   max_pods_per_node = lookup(each.value, "max_pods_per_node", null)
 
-  node_count = lookup(each.value, "autoscaling", true) ? null : lookup(each.value, "node_count", 1)
+  node_count = lookup(each.value, "autoscaling", true) ? null : lookup(each.value, "node_count", 7)
 
   dynamic "autoscaling" {
     for_each = lookup(each.value, "autoscaling", true) ? [each.value] : []
