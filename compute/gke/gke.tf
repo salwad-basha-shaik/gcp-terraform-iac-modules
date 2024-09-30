@@ -7,7 +7,7 @@ resource "google_container_cluster" "gke_cluster_standard" {
   deletion_protection = var.deletion_protection
 
   release_channel {
-    channel = "REGULAR"
+    channel = "STABLE"
   }
   resource_labels = merge(local.mandatory_resource_labels, var.labels)
   network    = var.gke_cluster_vpc_name
