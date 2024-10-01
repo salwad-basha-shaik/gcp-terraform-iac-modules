@@ -48,6 +48,7 @@ resource "google_dataform_repository_release_config" "release_config" {
 
 resource "google_dataform_repository_workflow_config" "workflow" {
   provider = google-beta
+  project   = var.project_id
   region         = google_dataform_repository.repository.region
   repository     = google_dataform_repository.repository.name
   name           = var.workflow_name
