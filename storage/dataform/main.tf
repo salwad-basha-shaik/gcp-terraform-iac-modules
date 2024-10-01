@@ -18,6 +18,7 @@ resource "google_secret_manager_secret_version" "secret_version" {
 
 resource "google_dataform_repository" "repository" {
   provider = google-beta
+  project   = var.project_id
   name     = var.dataform_repository_name
   region   = "us-central1"
 
