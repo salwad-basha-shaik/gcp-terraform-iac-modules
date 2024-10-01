@@ -3,21 +3,21 @@ variable "gh_secret_id" {
   description = "Secret ID to connect GitHub"
   default     = "gh_auth_secret_id"
 }
-
-variable "secret_region" {
-  description = "(Required) Region of secret manager."
-  type        = string
-}
+#
+#variable "secret_region" {
+#  description = "(Required) Region of secret manager."
+#  type        = string
+#}
 
 variable "project_id" {
   description = "(Required) The ID of the project where the secret store will be created."
   type        = string
 }
 
-variable "secret_data" {
-  type        = string
-  description = "Secret data to connect GitHub"
-}
+#variable "secret_data" {
+#  type        = string
+#  description = "Secret data to connect GitHub"
+#}
 
 variable "dataform_repository_name" {
   type        = string

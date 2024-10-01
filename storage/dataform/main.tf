@@ -1,24 +1,26 @@
 
-resource "google_secret_manager_secret" "secret" {
-  project   = var.project_id
-  secret_id = var.gh_secret_id
-
-  replication {
-
-    user_managed {
-      replicas {
-        location = var.secret_region
-      }
-    }
-  }
-}
-
-resource "google_secret_manager_secret_version" "secret_version" {
-  secret   = google_secret_manager_secret.secret.id
-  secret_data = var.secret_data
-}
+#resource "google_secret_manager_secret" "secret" {
+#  provider  = google-beta
+#  project   = var.project_id
+#  secret_id = var.gh_secret_id
+#
+#  replication {
+#
+#    user_managed {
+#      replicas {
+#        location = var.secret_region
+#      }
+#    }
+#  }
+#}
+#
+#resource "google_secret_manager_secret_version" "secret_version" {
+#  secret   = google_secret_manager_secret.secret.id
+#  secret_data = var.secret_data
+#}
 
 resource "google_dataform_repository" "repository" {
+  provider = google-beta
   project   = var.project_id
   name     = var.dataform_repository_name
   region   = "us-central1"
@@ -26,11 +28,12 @@ resource "google_dataform_repository" "repository" {
   git_remote_settings {
       url = var.remote_git_repository_url
       default_branch = var.remote_git_repository_branch
-      authentication_token_secret_version = google_secret_manager_secret_version.secret_version.id
+      authentication_token_secret_version = var.gh_secret_id
   }
 }
 
 resource "google_dataform_repository_release_config" "release_config" {
+  provider = google-beta
   project   = var.project_id
   region     = google_dataform_repository.repository.region
   repository = google_dataform_repository.repository.name
@@ -47,6 +50,7 @@ resource "google_dataform_repository_release_config" "release_config" {
 }
 
 resource "google_dataform_repository_workflow_config" "workflow" {
+  provider = google-beta
   project   = var.project_id
   region         = google_dataform_repository.repository.region
   repository     = google_dataform_repository.repository.name
