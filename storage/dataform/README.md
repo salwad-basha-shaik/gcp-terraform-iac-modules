@@ -88,14 +88,6 @@ inputs = {
 
 ```
 
-## Resources
-
-| Name | Type |
-|------|------|
-| [google-beta_google_sql_database_instance.default](https://registry.terraform.io/providers/hashicorp/google-beta/latest/docs/resources/google_sql_database_instance) | resource |
-| [google_sql_user.root](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/sql_user) | resource |
-| [random_string.root_password](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/string) | resource |
-
 ## Inputs
 
 Here's the **Inputs** section formatted properly for a README file that can be directly copy-pasted:
