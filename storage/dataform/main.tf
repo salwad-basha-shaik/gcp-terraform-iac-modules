@@ -45,12 +45,6 @@ resource "google_dataform_repository_release_config" "release_config" {
   }
 }
 
-resource "google_service_account" "dataform_sa" {
-  provider     = google-beta
-  account_id   = "dataform-sa"
-  display_name = "Dataform Service Account"
-}
-
 resource "google_dataform_repository_workflow_config" "workflow" {
   provider = google-beta
   region         = google_dataform_repository.repository.region
