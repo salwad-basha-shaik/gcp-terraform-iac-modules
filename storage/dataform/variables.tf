@@ -4,6 +4,11 @@ variable "gh_secret_id" {
   default     = "gh_auth_secret_id"
 }
 
+variable "secret_region" {
+  description = "(Required) Region of secret manager."
+  type        = string
+}
+
 variable "project_id" {
   description = "(Required) The ID of the project where the secret store will be created."
   type        = string

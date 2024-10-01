@@ -5,7 +5,12 @@ resource "google_secret_manager_secret" "secret" {
   secret_id = var.gh_secret_id
 
   replication {
-    auto {}
+
+    user_managed {
+      replicas {
+        location = var.secret_region
+      }
+    }
   }
 }
 
