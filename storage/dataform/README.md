@@ -98,19 +98,25 @@ inputs = {
 
 ## Inputs
 
-Inputs
-Name	Description	Type	Default	Required
-gh_secret_id	The secret ID for storing Git authentication token.	string	n/a	yes
-secret_data	The base64 encoded secret data.	string	n/a	yes
-dataform_repository_name	The name for the Dataform repository.	string	n/a	yes
-remote_git_repository_url	The URL of the remote Git repository.	string	n/a	yes
-remote_git_repository_branch	The default branch of the remote Git repository.	string	main	no
-release_config_name	The name for the release configuration.	string	n/a	yes
-dataform_repository_branch	The Git branch for release configuration.	string	main	no
-default_database	The default database for Dataform compilation.	string	n/a	yes
-default_schema	The default schema for Dataform compilation.	string	n/a	yes
-assertion_schema	The schema for Dataform assertions.	string	n/a	yes
-workflow_name	The name of the workflow configuration.	string	n/a	yes
+Here's the **Inputs** section formatted properly for a README file that can be directly copy-pasted:
+
+### Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|----------|
+| `gh_secret_id` | The secret ID for storing Git authentication token. | `string` | n/a | yes |
+| `secret_data` | The base64 encoded secret data. | `string` | n/a | yes |
+| `dataform_repository_name` | The name for the Dataform repository. | `string` | n/a | yes |
+| `remote_git_repository_url` | The URL of the remote Git repository. | `string` | n/a | yes |
+| `remote_git_repository_branch` | The default branch of the remote Git repository. | `string` | `"main"` | no |
+| `release_config_name` | The name for the release configuration. | `string` | n/a | yes |
+| `dataform_repository_branch` | The Git branch for release configuration. | `string` | `"main"` | no |
+| `default_database` | The default database for Dataform compilation. | `string` | n/a | yes |
+| `default_schema` | The default schema for Dataform compilation. | `string` | n/a | yes |
+| `assertion_schema` | The schema for Dataform assertions. | `string` | n/a | yes |
+| `workflow_name` | The name of the workflow configuration. | `string` | n/a | yes |
+
+This format uses Markdown tables, making it easy for users to read and copy-paste into their README file.
 
 ## Outputs
 
