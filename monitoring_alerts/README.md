@@ -38,7 +38,7 @@ inputs = {
     "#notification_channel" : "projects/analytics-poc-admin/notificationChannels/8378664934024116658"
   }
   default_user_labels = {
-    cc = "all-alerts-will-have-this-label"
+    #cc = "all-alerts-will-have-this-label"
   } 
 }
 
