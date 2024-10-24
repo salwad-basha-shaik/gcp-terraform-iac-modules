@@ -1,4 +1,5 @@
 locals {
+  # Flatten dataset IAM bindings
   dataset_iam_bindings = flatten([
     for dataset_id in var.dataset_ids : [
       for member in var.iam_members : {
