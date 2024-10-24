@@ -1,4 +1,4 @@
 output "dataset_id" {
-  description = "The Bigquery Dataset which need access"
+  description = "The BigQuery Dataset which needs access"
   value       = var.dataset_ids
 }
