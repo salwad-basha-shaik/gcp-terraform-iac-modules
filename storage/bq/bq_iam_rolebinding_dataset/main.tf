@@ -1,14 +1,16 @@
 locals {
   # Flatten IAM bindings with a unique index for uniqueness
   dataset_iam_bindings = flatten([
-    for dataset_id in var.dataset_ids : [
-      for iam_member in var.iam_members : {
-        project     = var.project  # Include the project for each binding
-        dataset_id  = dataset_id
-        role        = iam_member.role
-        member      = iam_member.member
-        unique_key  = "${dataset_id}-${iam_member.role}-${iam_member.member}-${count.index}" # Unique key
-      }
+    for project in var.projects : [  # Loop through each project
+      for dataset_id in var.dataset_ids : [
+        for idx, iam_member in var.iam_members : {
+          project     = project             # Set the dynamic project ID
+          dataset_id  = dataset_id
+          role        = iam_member.role
+          member      = iam_member.member
+          unique_key  = "${dataset_id}-${iam_member.role}-${iam_member.member}-${idx}"  # Unique key
+        }
+      ]
     ]
   ])
 }
