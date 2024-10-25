@@ -21,7 +21,7 @@ resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam_additive" {
   }
 
   # Ensure var.project is a single project ID string
-  project    = var.project  # Use var.project directly
+  project    = each.value.project  # Use var.project directly
   dataset_id = each.value.dataset_id
   role       = each.value.role
   member     = each.value.member
