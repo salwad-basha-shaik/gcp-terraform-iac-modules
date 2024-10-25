@@ -15,13 +15,13 @@ variable "dataset_id" {
 # special_group: A special group to grant access to.
 
 variable "access" {
-  description = "An array of objects that define dataset access for one or more entities."
-  type        = list(object({
-    role          = string
-    domain        = optional(string)
+  description = "Map of access configurations for BigQuery dataset"
+  type = map(object({
+    role           = string
+    domain         = optional(string)
     group_by_email = optional(string)
     user_by_email  = optional(string)
     special_group  = optional(string)
   }))
-  default = []
+}
 }
