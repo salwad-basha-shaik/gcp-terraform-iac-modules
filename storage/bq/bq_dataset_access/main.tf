@@ -1,3 +1,11 @@
+locals {
+  iam_to_primitive = {
+    "roles/bigquery.dataOwner" : "OWNER"
+    "roles/bigquery.dataEditor" : "WRITER"
+    "roles/bigquery.dataViewer" : "READER"
+  }
+}
+
 resource "google_bigquery_dataset_access" "domain1" {
   # provider   = google-beta
   project    = var.project
