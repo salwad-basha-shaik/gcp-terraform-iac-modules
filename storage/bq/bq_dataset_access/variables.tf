@@ -24,4 +24,4 @@ variable "access" {
     special_group  = optional(string)
   }))
 }
-}
+
