@@ -1,4 +1,4 @@
-variable "project" {
+variable "projects" {
   description = "Project to add the IAM policies/bindings"
   type        = list(string)
 }
