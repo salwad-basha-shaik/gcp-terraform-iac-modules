@@ -3,6 +3,7 @@
 locals {
   # Flatten IAM bindings and add unique index for uniqueness
   dataset_iam_bindings = flatten([
+  for project in var.project : {
     for dataset_id in var.dataset_ids : [
       for idx, iam_member in var.iam_members : {
         dataset_id = dataset_id
@@ -12,6 +13,7 @@ locals {
       }
     ]
   ])
+}
 }
 
 # Resource to create IAM bindings
