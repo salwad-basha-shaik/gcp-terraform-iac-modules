@@ -1,23 +1,33 @@
 locals {
-  # Group IAM bindings by dataset and member to avoid duplicate keys
+  # Create dataset IAM bindings without duplicates
   dataset_iam_bindings = flatten([
-    for dataset in var.dataset_ids : [
-      for iam_member in var.iam_members : [
-        for role in iam_member.role : {
-          dataset_id = dataset
-          role       = role
-          member     = iam_member.member
-        }
-      ]
+    for dataset in local.dataset_roles : [
+      for role in dataset.roles : {
+        dataset_id = dataset.dataset_id
+        role       = role
+        member     = dataset.service_account
+      }
     ]
   ])
+  
+  # Create a unique key for each IAM binding
+  unique_dataset_iam_bindings = [
+    for binding in local.dataset_iam_bindings :
+    {
+      key   = "${binding.dataset_id}-${binding.role}-${binding.member}"
+      value = binding
+    }
+  ]
+
+  # Remove duplicates by grouping by the unique key
+  deduped_dataset_iam_bindings = {
+    for binding in local.unique_dataset_iam_bindings :
+    binding.key => binding.value
+  }
 }
 
 resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam_additive" {
-  # Ensure unique keys by combining dataset_id, role, and member
-  for_each = {
-    for binding in local.dataset_iam_bindings : "${binding.dataset_id}-${binding.role}-${binding.member}" => binding
-  }
+  for_each = local.deduped_dataset_iam_bindings
 
   project    = var.project
   dataset_id = each.value.dataset_id
