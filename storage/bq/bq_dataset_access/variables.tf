@@ -3,15 +3,21 @@ variable "project" {
   type        = string
 }
 
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the BQ Datasets."
-  type = list(object({
-    role   = string
-    member = string
-  }))
-  default = []
-}
+# Format: list(objects)
+# domain: A domain to grant access to.
+# group_by_email: An email address of a Google Group to grant access to.
+# user_by_email:  An email address of a user to grant access to.
+# special_group: A special group to grant access to.
+variable "access" {
+  description = "An array of objects that define dataset access for one or more entities."
+  type        = any
 
+  # At least one owner access is required.
+  default = [{
+    role          = "roles/bigquery.dataOwner"
+    special_group = "projectOwners"
+  }]
+}
 variable "dataset_id" {
   description = "Unique ID for the dataset being provisioned."
   type        = string
