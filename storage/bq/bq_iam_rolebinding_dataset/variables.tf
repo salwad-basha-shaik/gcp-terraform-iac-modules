@@ -1,18 +1,11 @@
-variable "project" {
-  description = "Project to add the IAM policies/bindings"
-  type        = list(string)
-}
+// modules/bq_iam_rolebinding_dataset/variables.tf
 
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the BQ Datasets."
+variable "dataset_access" {
+  description = "List of dataset access configurations including project, dataset_id, roles, and service accounts."
   type = list(object({
-    role   = string
-    member = string
+    project         = string
+    dataset_id     = string
+    roles           = list(string)
+    service_account = string
   }))
-  default = []
-}
-
-variable "dataset_ids" {
-  description = "Unique ID for the dataset being provisioned."
-  type        = list(string)
 }
