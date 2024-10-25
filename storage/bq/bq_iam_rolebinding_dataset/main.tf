@@ -20,9 +20,10 @@ resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam_additive" {
     for binding in local.dataset_iam_bindings : binding.unique_key => binding
   }
 
-  # Assuming var.project is a single value (project ID)
-  project    = var.project  # Ensure this is correctly set to a single project ID
+  # Directly using the project variable as a single value
+  project    = var.project  # Ensure var.project is a single project ID string
   dataset_id = each.value.dataset_id
   role       = each.value.role
   member     = each.value.member
 }
+
