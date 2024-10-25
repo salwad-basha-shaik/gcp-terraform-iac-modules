@@ -1,6 +1,6 @@
 variable "project" {
   description = "Project to add the IAM policies/bindings"
-  type        = string
+  type        = list(string)
 }
 
 variable "iam_members" {
