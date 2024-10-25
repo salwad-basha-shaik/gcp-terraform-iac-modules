@@ -15,12 +15,14 @@ locals {
 }
 
 # Resource to create IAM bindings
+# Resource to create IAM bindings
 resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam_additive" {
   for_each = {
     for binding in local.dataset_iam_bindings : binding.unique_key => binding
   }
 
-  project    = var.project[count.index]
+  # Directly using the project variable. Assuming var.project is a single value or correctly indexed if it's a list.
+  project    = var.project
   dataset_id = each.value.dataset_id
   role       = each.value.role
   member     = each.value.member
