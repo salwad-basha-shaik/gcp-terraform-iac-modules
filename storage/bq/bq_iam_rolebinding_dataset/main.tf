@@ -1,7 +1,7 @@
 locals {
   # Flatten IAM bindings with a unique index for uniqueness
   dataset_iam_bindings = flatten([
-    for project in var.projects : [  # Loop through each project
+    for project in var.project : [  # Loop through each project
       for dataset_id in var.dataset_ids : [
         for idx, iam_member in var.iam_members : {
           project     = project             # Set the dynamic project ID
