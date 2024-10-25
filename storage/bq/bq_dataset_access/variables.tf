@@ -16,11 +16,12 @@ variable "dataset_id" {
 
 variable "access" {
   description = "An array of objects that define dataset access for one or more entities."
-  type        = any
-
-  # At least one owner access is required.
-  default = [{
-    role          = "roles/bigquery.dataOwner"
-    special_group = "projectOwners"
-  }]
+  type        = list(object({
+    role          = string
+    domain        = optional(string)
+    group_by_email = optional(string)
+    user_by_email  = optional(string)
+    special_group  = optional(string)
+  }))
+  default = []
 }
