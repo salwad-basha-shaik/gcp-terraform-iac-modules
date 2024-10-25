@@ -1,18 +1,18 @@
 locals {
   dataset_iam_bindings = flatten([
     for dataset in local.dataset_roles : [
-      for role in dataset.roles : {
+      for idx, role in dataset.roles : {
         dataset_id = dataset.dataset_id
         role       = role
         member     = dataset.service_account
+        unique_key = "${dataset.dataset_id}-${role}-${dataset.service_account}-${idx}" // Adding index for uniqueness
       }
     ]
   ])
 
-  # Creating a map for unique IAM bindings to filter out duplicates
   unique_dataset_iam_bindings = {
     for binding in local.dataset_iam_bindings :
-    "${binding.dataset_id}-${binding.role}-${binding.member}" => binding
+    binding.unique_key => binding
   }
 }
 
