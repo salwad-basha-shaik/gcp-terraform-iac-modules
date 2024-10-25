@@ -6,7 +6,7 @@ locals {
   }
 }
 
-resource "google_bigquery_dataset_access" "datasetaccess" {
+resource "google_bigquery_dataset_access" "access" {
   for_each = var.access
 
   project    = var.project
