@@ -26,28 +26,3 @@ resource "google_bigquery_dataset_iam_member" "bigquery_dataset_iam_additive" {
   role       = each.value.role
   member     = each.value.member
 }
-
-# Variable Definitions
-variable "project" {
-  description = "Project to add the IAM policies/bindings"
-  type        = string  # Ensure this is a single project ID
-}
-
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the BQ Datasets."
-  type = list(object({
-    role   = string
-    member = string
-  }))
-  default = []
-}
-
-variable "dataset_ids" {
-  description = "Unique ID for the dataset being provisioned."
-  type        = list(string)
-}
-
-# Optional Outputs for verification
-output "iam_bindings" {
-  value = google_bigquery_dataset_iam_member.bigquery_dataset_iam_additive
-}
