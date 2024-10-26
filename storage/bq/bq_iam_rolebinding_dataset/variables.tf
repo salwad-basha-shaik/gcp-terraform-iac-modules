@@ -1,10 +1,19 @@
-
-variable "dataset_access" {
-  description = "List of dataset access configurations including project, dataset_id, roles, and service accounts."
-  type = list(object({
-    project         = string
-    dataset_id     = string
-    roles           = list(string)
-    service_account = string
-  }))
+variable "project" {
+  description = "Project to add the IAM policies/bindings"
+  type        = string
 }
+
+variable "iam_members" {
+  description = "The list of IAM members to grant permissions on the BQ Datasets."
+  type = list(object({
+    role   = string
+    member = string
+  }))
+  default = []
+}
+
+variable "dataset_ids" {
+  description = "Unique ID for the dataset being provisioned."
+  type        = list(string)
+}
+
