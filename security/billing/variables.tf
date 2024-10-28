@@ -29,7 +29,7 @@ variable "alert_threshold_percent" {
 variable "notification_channel_display_name" {
   description = "Display name for the notification channel."
   type        = string
-  default     = "Example Notification Channel"
+  default     = "Haas project Notification Channel"
 }
 
 variable "notification_channel_type" {
