@@ -11,7 +11,7 @@ variable "project_id" {
 variable "budget_display_name" {
   description = "Display name for the billing budget."
   type        = string
-  default     = "Example Billing Budget"
+  default     = "Haas Project Billing Budget"
 }
 
 variable "budget_amount" {
