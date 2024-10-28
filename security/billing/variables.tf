@@ -11,13 +11,11 @@ variable "project_id" {
 variable "budget_display_name" {
   description = "Display name for the billing budget."
   type        = string
-  default     = "Haas Project Billing Budget"
 }
 
 variable "budget_amount" {
   description = "The amount set for the budget in USD."
   type        = number
-  default     = 100.0
 }
 
 variable "alert_threshold_percent" {
@@ -29,7 +27,6 @@ variable "alert_threshold_percent" {
 variable "notification_channel_display_name" {
   description = "Display name for the notification channel."
   type        = string
-  default     = "Haas project Notification Channel"
 }
 
 variable "notification_channel_type" {
