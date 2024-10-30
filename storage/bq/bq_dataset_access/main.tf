@@ -1,7 +1,7 @@
 locals {
   updated_roles = {
     for pd in var.project_dataset_list :
-    "${pd.project}-${pd.dataset_ids}-${pd.role}" => pd.role == "write" ? "roles/bigquery.dataEditor" : "roles/bigquery.dataViewer"
+    "${pd.project}-${join("-", pd.dataset_ids)}-${pd.role}" => pd.role == "write" ? "roles/bigquery.dataEditor" : "roles/bigquery.dataViewer"
   }
 }
 
