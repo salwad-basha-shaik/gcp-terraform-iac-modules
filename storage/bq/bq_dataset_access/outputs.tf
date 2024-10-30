@@ -1,3 +1,4 @@
-output "dataset_permissions" {
-  value = google_bigquery_dataset_iam_member.bigquery_dataset_iam_additive
+output "project_list" {
+  description = "List of projects and their details"
+  value       = var.project_list
 }
