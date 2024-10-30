@@ -8,11 +8,6 @@ variable "project_id" {
   type        = string
 }
 
-variable "org_id" {
-  description = "The ID of the Google org"
-  type        = string
-}
-
 variable "budget_display_name" {
   description = "Display name for the billing budget."
   type        = string
