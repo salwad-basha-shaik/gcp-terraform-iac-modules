@@ -4,7 +4,6 @@ resource "google_billing_budget" "budget" {
 
   budget_filter {
     projects = ["projects/${var.project_id}"]
-    resource_ancestors = ["organizations/${var.org_id}"]
   }
 
   amount {
