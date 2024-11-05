@@ -4,13 +4,11 @@ locals {
   # Flatten IAM bindings for each dataset access entry
   dataset_iam_bindings = flatten([
     for access in var.dataset_access : [
-      for role in access.roles : {
         project    = access.project
         dataset_id = access.dataset_id
-        role       = role
+        role       = access.role
         member     = access.service_account
         unique_key = "${access.dataset_id}-${role}-${access.service_account}" # Unique key
-      }
     ]
   ])
 }
