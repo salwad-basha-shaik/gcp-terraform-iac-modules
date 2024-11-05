@@ -4,7 +4,7 @@ variable "dataset_access" {
   type = list(object({
     project         = string
     dataset_id      = string
-    roles           = string
+    role           = string
     service_account = string
   }))
 }
