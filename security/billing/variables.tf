@@ -35,7 +35,27 @@ variable "notification_channel_type" {
   default     = "email"
 }
 
+# Updated to handle multiple emails
 variable "notification_email_address" {
-  description = "Email address for receiving notifications."
+  description = "List of email addresses for receiving notifications."
+  type        = list(string)
+}
+
+# Optional variables for dynamic email lists
+variable "team_emails" {
+  description = "Dynamic team email addresses."
   type        = string
+  default     = ""  # You can pass dynamic emails as a string
+}
+
+variable "email_list" {
+  description = "Additional email addresses for notifications."
+  type        = string
+  default     = ""  # You can pass an additional email list as a string
+}
+
+variable "static_email" {
+  description = "Static email addresses for notifications."
+  type        = string
+  default     = "alert@123test.com, alert1@123test.com"
 }
