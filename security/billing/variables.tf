@@ -48,12 +48,6 @@ variable "team_emails" {
   default     = ""  # You can pass dynamic emails as a string
 }
 
-variable "email_list" {
-  description = "Additional email addresses for notifications."
-  type        = string
-  default     = ""  # You can pass an additional email list as a string
-}
-
 variable "static_email" {
   description = "Static email addresses for notifications."
   type        = string
