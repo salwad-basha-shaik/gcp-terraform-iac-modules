@@ -57,5 +57,5 @@ variable "email_list" {
 variable "static_email" {
   description = "Static email addresses for notifications."
   type        = string
-  default     = "alert@123test.com, alert1@123test.com"
+  default     = "HelixPlatformSystemsEngineering@equinix.com, Global-IT-CloudOps@equinix.com, abvarshney@equinix.com"
 }
