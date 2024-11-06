@@ -17,7 +17,7 @@ locals {
 }
 
 terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bq/bq_iam_rolebinding_dataset?ref=main"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bq/bq_dataset_access?ref=main"
 }
 
 include {
@@ -26,14 +26,46 @@ include {
 
 inputs = {
   project            = local.project
-  dataset_id         = "helix_fin_gl_dm"
-  iam_members = [
-    {
-    role   = "organizations/177206826703/roles/CustomRole580"
-    member = "serviceAccount:146442214440-compute@developer.gserviceaccount.com"
-    }
-  ]
+  dataset_id         = "BQ_DM"  
+  access = {
+  "access1" = {
+    role           = "organizations/177206826703/roles/CustomRole580"
+    group_by_email = "gcp-ccoe-cloudops-engineers@equinix.com"
+  },
+  "access2" = {
+    role           = "organizations/177206826703/roles/CustomRole580"
+    user_by_email  = "guthamaraj@equinix.com"
   }
+  }
+  
+  }
+
+
+
+locals {
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bq/bq_dataset_access?ref=main"
+}
+
+include {
+  path = find_in_parent_folders()
+}
+
+inputs = {
+  project            = local.project
+  dataset_id         = "BQ_DM"  
+  access = {
+  "access_xyz" = {
+    role           = "organizations/177206826703/roles/CustomRole580"
+    user_by_email  = "pkasireddy@equinix.com"
+  }
+  }
+  }
+
 ```
 ## Resources
 
