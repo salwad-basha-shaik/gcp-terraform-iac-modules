@@ -39,19 +39,5 @@ variable "notification_channel_type" {
 variable "notification_email_addresses" {
   type = list(string)
   description = "List of email addresses for monitoring notification."
-  default     = ["abvarshneyy@equinix.com", "abvarshneyyy@equinix.com"]
 }
 
-
-# Optional variables for dynamic email lists
-variable "team_emails" {
-  description = "Dynamic team email addresses."
-  type        = string
-  default     = ""  # You can pass dynamic emails as a string
-}
-
-variable "static_email" {
-  description = "Static email addresses for notifications."
-  type        = string
-  default     = "HelixPlatformSystemsEngineering@equinix.com, Global-IT-CloudOps@equinix.com, abvarshney@equinix.com"
-}
