@@ -26,10 +26,11 @@ resource "google_billing_budget" "budget" {
 }
 
 resource "google_monitoring_notification_channel" "notification_channel" {
-  display_name = var.notification_channel_display_name
+  for_each     = toset(var.notification_email_addresses)
+  display_name = "${var.notification_channel_display_name}-${each.key}"
   type         = var.notification_channel_type
 
   labels = {
-    email_address = join(", ", var.notification_email_address)  # Join the list into a single string
+    email_address = each.key
   }
 }
