@@ -27,10 +27,10 @@ resource "google_billing_budget" "budget" {
 
 resource "google_monitoring_notification_channel" "notification_channel" {
   for_each     = toset(var.notification_email_addresses)
-  display_name = "${var.notification_channel_display_name}-${each.key}"
-  type         = var.notification_channel_type
+  display_name = "${each.value} - Notification Channel"
+  type         = "email"
 
   labels = {
-    email_address = each.key
+    email_address = each.value
   }
 }
