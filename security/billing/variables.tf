@@ -39,6 +39,7 @@ variable "notification_channel_type" {
 variable "notification_email_addresses" {
   type = list(string)
   description = "List of email addresses for monitoring notification."
+  default     = ["abvarshneyy@equinix.com", "abvarshneyyy@equinix.com"]
 }
 
 
