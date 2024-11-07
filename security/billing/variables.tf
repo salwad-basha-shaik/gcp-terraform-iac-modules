@@ -36,10 +36,11 @@ variable "notification_channel_type" {
 }
 
 # Updated to handle multiple emails
-variable "notification_email_address" {
-  description = "List of email addresses for receiving notifications."
-  type        = list(string)
+variable "notification_email_addresses" {
+  type = list(string)
+  description = "List of email addresses for monitoring notification."
 }
+
 
 # Optional variables for dynamic email lists
 variable "team_emails" {
