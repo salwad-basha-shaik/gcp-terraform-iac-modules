@@ -131,7 +131,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             for_each = try(condition_absent.value.aggregations, [])
             content {
               alignment_period     = try(aggregations.value.alignmentPeriod, null)
-              # per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
+              per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
               cross_series_reducer = try(aggregations.value.cross_series_reducer, null)
               group_by_fields      = try(aggregations.value.group_by_fields, [])
             }
