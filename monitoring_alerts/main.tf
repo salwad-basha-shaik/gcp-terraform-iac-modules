@@ -26,115 +26,33 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   )
 
   dynamic "conditions" {
-    for_each = each.value.conditions
+    for_each = try(each.value.conditions, [])
     content {
       display_name = conditions.value.displayName
 
       dynamic "condition_threshold" {
-        #for_each = contains(keys(conditions.value), "conditionThreshold") ? [1] : []
-        #for_each = contains(keys(conditions.value), "conditionThreshold") && conditions.value.conditionThreshold != null ? [1] : []
-        #for_each = contains(keys(conditions.value), "conditionThreshold") && conditions.value.conditionThreshold != null ? [conditions.value.conditionThreshold] : []
-        #for_each = lookup(conditions.value, "conditionThreshold", null) != null ? [conditions.value.conditionThreshold] : []
         for_each = try([conditions.value.conditionThreshold], [])
         content {
           comparison              = try(condition_threshold.value.comparison, local.default_comparison)
           filter                  = try(condition_threshold.value.filter, null)
-          threshold_value         = try(condition_threshold.value.threshold_value, null)
+          threshold_value         = try(condition_threshold.value.thresholdValue, null)
           duration                = try(condition_threshold.value.duration, local.default_duration)
-          denominator_filter      = try(condition_threshold.value.denominator_filter, "")
-          evaluation_missing_data = try(condition_threshold.value.evaluation_missing_data, null)
+          denominator_filter      = try(condition_threshold.value.denominatorFilter, null)
+          evaluation_missing_data = try(condition_threshold.value.evaluationMissingData, null)
 
           dynamic "aggregations" {
             for_each = try(condition_threshold.value.aggregations, [])
             content {
-              alignment_period     = try(aggregations.value.alignment_period, null)
-              per_series_aligner   = try(aggregations.value.per_series_aligner, null)
-              cross_series_reducer = try(aggregations.value.cross_series_reducer, null) == "REDUCE_NONE" ? null : try(aggregations.value.cross_series_reducer, null)
-              group_by_fields      = try(aggregations.value.group_by_fields, [])
-            }
-          }
-
-          dynamic "forecast_options" {
-            for_each = try([condition_threshold.value.forecast_options], [])
-            content {
-              forecast_horizon = forecast_options.value.forecast_horizon
-            }
-          }
-
-          dynamic "denominator_aggregations" {
-            for_each = try(condition_threshold.value.denominator_aggregations, [])
-            content {
-              alignment_period     = try(denominator_aggregations.value.alignment_period, null)
-              per_series_aligner   = try(denominator_aggregations.value.per_series_aligner, null)
-              cross_series_reducer = try(denominator_aggregations.value.cross_series_reducer, null) == "REDUCE_NONE" ? null : try(denominator_aggregations.value.cross_series_reducer, null)
-              group_by_fields      = try(denominator_aggregations.value.group_by_fields, [])
-            }
-          }
-
-          trigger {
-            count   = try(condition_threshold.value.trigger.percent, null) == null ? try(condition_threshold.value.trigger.count, local.default_trigger_count) : null
-            percent = try(condition_threshold.value.trigger.percent, null)
-          }
-        }
-      }
-
-
-      dynamic "condition_monitoring_query_language" {
-        for_each = try([conditions.value.condition_monitoring_query_language], [])
-        content {
-          query                   = try(condition_monitoring_query_language.value.query, "")
-          duration                = try(condition_monitoring_query_language.value.duration, "")
-          evaluation_missing_data = try(condition_monitoring_query_language.value.evaluation_missing_data, null)
-
-          trigger {
-            count   = try(condition_monitoring_query_language.value.trigger.count, local.default_trigger_count)
-            percent = try(condition_monitoring_query_language.value.trigger.percent, null)
-          }
-        }
-      }
-
-      dynamic "condition_matched_log" {
-        for_each = try([conditions.value.condition_matched_log], [])
-        content {
-          filter           = try(condition_matched_log.value.filter, "")
-          label_extractors = try(condition_matched_log.value.label_extractors, null)
-        }
-      }
-
-      dynamic "condition_prometheus_query_language" {
-        for_each = try([conditions.value.condition_prometheus_query_language], [])
-        content {
-          query               = try(condition_prometheus_query_language.value.query, "")
-          duration            = try(condition_prometheus_query_language.value.duration, local.default_duration)
-          evaluation_interval = try(condition_prometheus_query_language.value.evaluation_interval, local.default_evaluation_interval)
-          labels              = try(condition_prometheus_query_language.value.labels, {})
-          rule_group          = try(condition_prometheus_query_language.value.rule_group, "")
-          alert_rule          = try(condition_prometheus_query_language.value.alert_rule, "")
-        }
-      }
-
-      dynamic "condition_absent" {
-        for_each = try([conditions.value.conditionAbsent], [])
-        content {
-          duration = condition_absent.value.duration
-          filter   = try(condition_absent.value.filter, "")
-
-          dynamic "trigger" {
-            for_each = try([condition_absent.value.trigger], [])
-            content {
-              count   = try(trigger.value.count, null)
-              percent = try(trigger.value.percent, null)
-            }
-          }
-
-          dynamic "aggregations" {
-            for_each = try(condition_absent.value.aggregations, [])
-            content {
               alignment_period     = try(aggregations.value.alignmentPeriod, null)
               per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
-              cross_series_reducer = try(aggregations.value.cross_series_reducer, null)
-              group_by_fields      = try(aggregations.value.group_by_fields, [])
+              cross_series_reducer = try(aggregations.value.crossSeriesReducer, null)
+              group_by_fields      = try(aggregations.value.groupByFields, [])
             }
+          }
+
+          trigger {
+            count   = try(condition_threshold.value.trigger.count, local.default_trigger_count)
+            percent = try(condition_threshold.value.trigger.percent, null)
           }
         }
       }
@@ -142,10 +60,10 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   }
 
   alert_strategy {
-    auto_close = try(each.value.alert_strategy.auto_close, local.default_auto_close)
+    auto_close = try(each.value.alertStrategy.autoClose, local.default_auto_close)
 
     dynamic "notification_rate_limit" {
-      for_each = try([each.value.alert_strategy.notification_rate_limit], [each.value.conditions[*].condition_matched_log], [])
+      for_each = try([each.value.alertStrategy.notificationRateLimit], [])
       content {
         period = try(notification_rate_limit.value.period, local.default_auto_close)
       }
@@ -153,7 +71,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   }
 
   documentation {
-    mime_type = try(each.value.documentation.mime_type, "text/markdown")
+    mime_type = try(each.value.documentation.mimeType, "text/markdown")
     content   = try(each.value.documentation.content, " ")
     subject   = try(each.value.documentation.subject, null)
   }
