@@ -45,14 +45,14 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           evaluation_missing_data = try(condition_threshold.value.evaluation_missing_data, null)
 
           dynamic "aggregations" {
-            for_each = try(condition_threshold.value.aggregations, [])
-            content {
-              alignment_period     = try(aggregations.value.alignment_period, null)
-              per_series_aligner   = try(aggregations.value.per_series_aligner, null)
-              cross_series_reducer = try(aggregations.value.cross_series_reducer, null) == "REDUCE_NONE" ? null : try(aggregations.value.cross_series_reducer, null)
-              group_by_fields      = try(aggregations.value.group_by_fields, [])
-            }
-          }
+             for_each = try(condition_threshold.value.aggregations, [])
+               content {
+                  alignment_period   = try(aggregations.value.alignment_period, "60s") # Use "60s" as a fallback alignment period.
+                  per_series_aligner = try(aggregations.value.per_series_aligner, "ALIGN_NEXT_OLDER") # Default aligner.
+                  cross_series_reducer = try(aggregations.value.cross_series_reducer,null) == "REDUCE_NONE" ? null : try(aggregations.value.cross_series_reducer, null)
+                  group_by_fields = try(aggregations.value.group_by_fields, [])
+                }
+              }
 
           dynamic "forecast_options" {
             for_each = try([condition_threshold.value.forecast_options], [])
