@@ -14,7 +14,7 @@ No requirements.
 ## Example for SQL server
 ```hcl
 locals {
-  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
   project          = local.project_vars.locals.project_id
 }
 
@@ -22,35 +22,21 @@ terraform {
   source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=main"
 }
 
-include {
-  path = "${find_in_parent_folders()}"
-}
-
 inputs = {
-    db_name        = "mysql-db-v1"
-    db_machine_type= "db-f1-micro"
-    #db_name          = "my-db-instance"
     project_id       = local.project
+    db_name        = "test-pqsql"
+    db_machine_type = "db-perf-optimized-N-2"
     region           = "us-central1"
-    #db_machine_type  = "db-n1-standard-2"
-    vpc_name         = "ccoe-vpc-test2"
-    database_version = "MYSQL_8_0"
-    deletion_protection = true
+    vpc_id        = "projects/nonprod-shared-l2/global/networks/eqx-nonprod"
+    database_version = "POSTGRES_16"
     availability_type = "ZONAL"
-    database_flags = [
-    {
-      name  = "slow_query_log"
-      value = "ON"
-    },
-    {
-      name  = "long_query_time"
-      value = "10"
-    },
-  ]
+    deletion_protection = false
+    binary_log_enable = false
+
     labels = {
         environment           = "dev"
-        owner                 = "ccoe-equinix-com"
-        application           = "helix_"
+        owner                 = "ccoe"
+        application           = "test"
         costcenter            = "607"
         department            = "ccoe"
         projectname           = local.project
@@ -59,7 +45,7 @@ inputs = {
         cloud-service-name    = "gcp"
         data-classification   = "internal"
         data-owner            = "ccoe"
-        deployment-date       = "2023-08-03"
+        deployment-date       = "2023-01-07"
         software-version      = "not_applicable"
     }
 
