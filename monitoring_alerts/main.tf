@@ -1,5 +1,5 @@
 locals {
-  default_combiner                       = ""
+  default_combiner                       = "OR"
   default_comparison                     = "COMPARISON_GT"
   default_duration                       = "0s"
   default_trigger_count                  = 1
@@ -70,16 +70,9 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     }
   }
 
-  # Handling documentation for both JSON structures
   documentation {
     mime_type = try(each.value.documentation.mimeType, "text/markdown")
-    
-    # Check if content is a JSON string and decode it if necessary
-    content = try(
-      jsondecode(each.value.documentation.content),
-      try(each.value.documentation.content, " ")
-    )
-    
-    subject = try(each.value.documentation.subject, null)
+    content   = try(each.value.documentation.content, " ")
+    subject   = try(each.value.documentation.subject, null)
   }
 }
