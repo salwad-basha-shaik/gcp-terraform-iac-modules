@@ -3,10 +3,21 @@ variable "project" {
   description = "Project ID to create the alerts in"
 }
 
+#variable "policies" {
+#  type        = any
+#  description = "List of the actual alert configs"
+#}
+
+
 variable "policies" {
-  type        = any
+  type = list({
+    name        = string
+    displayName = string
+    # Add other fields that are expected in the alert policy object
+  }))
   description = "List of the actual alert configs"
 }
+
 
 variable "default_user_labels" {
   type        = map(any)
