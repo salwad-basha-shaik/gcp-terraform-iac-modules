@@ -1,5 +1,5 @@
 locals {
-  default_combiner                       = "OR"
+  default_combiner                       = ""
   default_comparison                     = "COMPARISON_GT"
   default_duration                       = "0s"
   default_trigger_count                  = 1
@@ -60,7 +60,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   }
 
   alert_strategy {
-    auto_close = try(each.value.alertStrategy.autoClose, local.default_auto_close)
+    auto_close = try(each.value.alertStrategy.autoClose, local_auto_close)
 
     dynamic "notification_rate_limit" {
       for_each = try([each.value.alertStrategy.notificationRateLimit], [])
@@ -70,9 +70,16 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     }
   }
 
+  # Handling documentation for both JSON structures
   documentation {
     mime_type = try(each.value.documentation.mimeType, "text/markdown")
-    content   = try(each.value.documentation.content, " ")
-    subject   = try(each.value.documentation.subject, null)
+    
+    # Check if content is a JSON string and decode it if necessary
+    content = try(
+      jsondecode(each.value.documentation.content),
+      try(each.value.documentation.content, " ")
+    )
+    
+    subject = try(each.value.documentation.subject, null)
   }
 }
