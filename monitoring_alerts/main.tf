@@ -60,7 +60,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   }
 
   alert_strategy {
-    auto_close = try(each.value.alertStrategy.autoClose, local_auto_close)
+    auto_close = try(each.value.alertStrategy.autoClose, local.default_auto_close)
 
     dynamic "notification_rate_limit" {
       for_each = try([each.value.alertStrategy.notificationRateLimit], [])
