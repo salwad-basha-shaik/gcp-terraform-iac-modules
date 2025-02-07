@@ -10,10 +10,50 @@ variable "project" {
 
 
 variable "policies" {
-  type = list({
+  type = list(object({
     name        = string
     displayName = string
-    # Add other fields that are expected in the alert policy object
+    documentation = object({
+      content   = string
+      mimeType  = string
+      subject   = string
+    })
+    userLabels = map(string)  # Assuming user is a map of strings
+    conditions = list(object({
+      name        = string
+      displayName = string
+      conditionThreshold = object({
+        aggregations = list(object({
+          alignmentPeriod     = string
+          perSeriesAligner    = string
+          crossSeriesReducer  = optional(string)  # Optional if not always present
+        }))
+        comparison              = string
+        duration                = string
+        filter                  = string
+        thresholdValue         = number
+        trigger                = object({
+          count   = number
+          percent = optional(number)  # Optional if not always present
+        })
+      })
+    }))
+    alertStrategy = object({
+      autoClose = string
+      # Add other fields as necessary
+    })
+    combiner = string
+    enabled  = bool
+    notificationChannels = list(string)
+    creationRecord = object({
+      mutateTime = string
+      mutatedBy  = string
+    })
+    mutationRecord = object({
+      mutateTime = string
+      mutatedBy  = string
+    })
+    severity = string
   }))
   description = "List of the actual alert configs"
 }
