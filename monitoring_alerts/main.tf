@@ -16,8 +16,8 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   display_name = each.value.displayName
   enabled      = try(each.value.enabled, true)
   combiner     = try(each.value.combiner, local.default_combiner)
-  user_labels  = merge(var.default_user_labels, try(each.value.user_labels, {}))
-  severity     = try(each.value.severity, "")
+  user  = merge(var.default_user_labels, try(each.value.user_labels, {}))
+ severity     = try(each.value.severity, "")
 
   # Use notification_channels or fallback_notification_channels else []
   notification_channels = try(
@@ -30,12 +30,12 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     content {
       display_name = conditions.value.displayName
 
+      # Handle condition_threshold
       dynamic "condition_threshold" {
         for_each = try([conditions.value.conditionThreshold], [])
         content {
           comparison              = try(condition_threshold.value.comparison, local.default_comparison)
-          filter                  = try(condition_threshold.value.filter, null)
-          threshold_value         = try(condition_threshold.value.thresholdValue, null)
+          filter                  = try(condition_threshold.value.filter, null          threshold_value         = try(condition_threshold.value.thresholdValue, null)
           duration                = try(condition_threshold.value.duration, local.default_duration)
           denominator_filter      = try(condition_threshold.value.denominatorFilter, null)
           evaluation_missing_data = try(condition_threshold.value.evaluationMissingData, null)
@@ -45,7 +45,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             content {
               alignment_period     = try(aggregations.value.alignmentPeriod, null)
               per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
-              cross_series_reducer = try(aggregations.value.crossSeriesReducer, null)
+              cross_reducer = try(aggregations.value.crossSeriesReducer, null)
               group_by_fields      = try(aggregations.value.groupByFields, [])
             }
           }
@@ -53,6 +53,33 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           trigger {
             count   = try(condition_threshold.value.trigger.count, local.default_trigger_count)
             percent = try(condition_threshold.value.trigger.percent, null)
+          }
+        }
+      }
+
+      # Handle condition_absent
+      dynamic "condition_absent" {
+        for_each = try([conditions.value.conditionAbsent], [])
+        content {
+          duration = condition_absent.value.duration
+          filter   = try(condition_absent.value.filter, "")
+
+          dynamic "trigger" {
+            for_each = try([condition_absent.value.trigger], [])
+            content {
+              count   = try(trigger.value.count, null)
+              percent = try(trigger.value.percent, null)
+            }
+          }
+
+          dynamic "aggregations" {
+            for_each = try(condition_absent.value.aggregations, [])
+            content {
+              alignment_period     = try(aggregations.value.alignmentPeriod, null)
+              per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
+              cross_series_reducer = try(aggregations.value.crossSeriesReducer, null)
+              group_by_fields      = try(aggregations.value.groupByFields, [])
+            }
           }
         }
       }
