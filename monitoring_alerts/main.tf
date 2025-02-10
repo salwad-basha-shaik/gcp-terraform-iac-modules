@@ -56,7 +56,10 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           }
         }
       }
-      dynamic "condition_absent" {
+    }
+  }
+
+  dynamic "condition_absent" {
         for_each = try([conditions.value.conditionAbsent], [])
         content {
           duration = condition_absent.value.duration
@@ -75,16 +78,14 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             content {
               alignment_period     = try(aggregations.value.alignmentPeriod, null)
               per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
-              cross_series_reducer = try(aggregations.value.cross_series_reducer, null)
-              group_by_fields      = try(aggregations.value.group_by_fields, [])
+              cross_series_reducer = try(aggregations.value.crossSeriesReducer, null)
+              group_by_fields      = try(aggregations.value.groupByFields, [])
             }
           }
         }
       }
     }
   }
-
-
 
 
   alert_strategy {
