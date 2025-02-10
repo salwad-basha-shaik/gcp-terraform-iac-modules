@@ -56,7 +56,33 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           }
         }
       }
-    }
+
+      dynamic "condition_absent" {
+        for_each = try([conditions.value.conditionAbsent], [])
+        content {
+          duration = condition_absent.value.duration
+          filter   = try(condition_absent.value.filter, "")
+
+          dynamic "trigger" {
+            for_each = try([condition_absent.value.trigger], [])
+            content {
+              count   = try(trigger.value.count, null)
+              percent = try(trigger.value.percent, null)
+            }
+          }
+
+          dynamic "aggregations" {
+            for_each = try(condition_absent.value.aggregations, [])
+            content {
+              alignment_period     = try(aggregations.value.alignmentPeriod, null)
+              per_series_aligner   = try(aggregations.value.perSeriesAligner, null)
+              cross_series_reducer = try(aggregations.value.cross_series_reducer, null)
+              group_by_fields      = try(aggregations.value.group_by_fields, [])
+            }
+          }
+        }
+      }
+   }
   }
 
   alert_strategy {
