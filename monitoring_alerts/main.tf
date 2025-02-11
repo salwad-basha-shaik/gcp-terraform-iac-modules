@@ -56,6 +56,26 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           }
         }
       }
+      dynamic "condition_absent" {
+        for_each = try([conditions.value.conditionAbsent], [])
+          content {
+            # handle condition_absent similar to condition_threshold
+            duration = try(condition_absent.value.duration, null)
+            filter   = try(condition_absent.value.filter, null)
+
+            dynamic "aggregations" {
+               for_each = try(condition_absent.value.aggregations, [])
+               content {
+                 alignment_period   = try(aggregations.value.alignmentPeriod, null)
+                 per_series_aligner  = try(aggregations.value.perSeriesAligner, null)
+            }
+           }
+
+            trigger {
+              count = try(condition_absent.value.trigger.count, local.default_trigger_count)
+          }
+        }
+      }
     }
   }
 
