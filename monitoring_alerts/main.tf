@@ -30,6 +30,21 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     content {
       display_name = conditions.value.displayName
 
+      dynamic "condition_absent" {
+        for_each = try([conditions.value.conditionAbsent], [])
+        content {
+          aggregations {
+            alignment_period   = try(condition_absent.value.aggregations[0].alignmentPeriod, null)
+            per_series_aligner = try(condition_absent.value.aggregations[0].perSeriesAligner, null)
+          }
+          duration = try(condition_absent.value.duration, null)
+          filter   = try(condition_absent.value.filter, null)
+          trigger {
+            count = try(condition_absent.value.trigger.count, local.default_trigger_count)
+          }
+        }
+      }
+
       dynamic "condition_threshold" {
         for_each = try([conditions.value.conditionThreshold], [])
         content {
