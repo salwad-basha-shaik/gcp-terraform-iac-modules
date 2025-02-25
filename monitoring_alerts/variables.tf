@@ -193,7 +193,7 @@ variable "policies" {
                   "comparison": "COMPARISON_GT",
                   "duration": "300s",
                   "evaluationMissingData": "EVALUATION_MISSING_DATA_INACTIVE",
-                  "filter": "resource.type = \"dataflow_job\" AND resource.labels.project_id = \"${var.project_id}\" AND metric.type = \"logging.googleapis.com/user/dataflow_streaming_error_count\"",
+                  "filter": "resource.type = \"dataflow_job\" AND resource.labels.project_id = \"${var.project}\" AND metric.type = \"logging.googleapis.com/user/dataflow_streaming_error_count\"",
                   "thresholdValue": 10,
                   "trigger": {
                       "count": 1
