@@ -97,7 +97,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -173,7 +173,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -212,7 +212,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -288,7 +288,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -419,7 +419,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -505,7 +505,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -597,7 +597,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -712,7 +712,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -824,7 +824,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -864,7 +864,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   },
@@ -904,7 +904,7 @@ variable "policies" {
       },
       "enabled": true,
       "notificationChannels": [
-          "projects/it-helix-platform-prod/notificationChannels/10229949644755386590"
+          
       ],
       "severity": "WARNING"
   }
