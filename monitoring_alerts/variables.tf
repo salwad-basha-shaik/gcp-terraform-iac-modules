@@ -96,9 +96,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_GKE_1"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -172,9 +170,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_GKE_2"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -211,9 +207,7 @@ variable "policies" {
           "subject": "Helix_Monitoring: Dataflow Job Failure - Dataflow"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -287,9 +281,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_Cloud_Function"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -418,9 +410,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_AppEngine"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -504,9 +494,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_BQ"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -596,9 +584,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_GCE"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -711,9 +697,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_Cloud_Composer_2"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -823,9 +807,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_Dataflow"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -863,9 +845,7 @@ variable "policies" {
           "subject": "Helix_Monitoring: Cloud_Composer_DAG_Run_Failed - DagId"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   },
   {
@@ -903,9 +883,7 @@ variable "policies" {
           "subject": "Helix_Monitoring_Policy_PubSub"
       },
       "enabled": true,
-      "notificationChannels": [
-          
-      ],
+      "notificationChannels": [],
       "severity": "WARNING"
   }
 ]
