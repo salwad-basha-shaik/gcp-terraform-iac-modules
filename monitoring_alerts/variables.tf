@@ -208,7 +208,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_Dataflow_Streaming_Job_Failure_Alert",
       "documentation": {
-          "subject": "Helix_Monitoring: Dataflow Job Failure - Dataflow: [${resource.label.job_name}] ProjectId:[${project}]"
+          "subject": "Helix_Monitoring: Dataflow Job Failure - Dataflow"
       },
       "enabled": true,
       "notificationChannels": [
@@ -860,7 +860,7 @@ variable "policies" {
       "documentation": {
           "content": "DAG run failure detected",
           "mimeType": "text/markdown",
-          "subject": "Helix_Monitoring: Cloud_Composer_DAG_Run_Failed - DagId: [${resource.label.workflow_name}] ProjectId:[${project}]"
+          "subject": "Helix_Monitoring: Cloud_Composer_DAG_Run_Failed - DagId"
       },
       "enabled": true,
       "notificationChannels": [
