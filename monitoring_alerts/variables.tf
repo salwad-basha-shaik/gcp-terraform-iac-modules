@@ -91,7 +91,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_GKE_1",
       "documentation": {
-          "content": "",
+          "content": " ",
           "mimeType": "text/markdown",
           "subject": "Helix_Monitoring_Policy_GKE_1"
       },
@@ -165,7 +165,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_GKE_2",
       "documentation": {
-          "content": "",
+          "content": " ",
           "mimeType": "text/markdown",
           "subject": "Helix_Monitoring_Policy_GKE_2"
       },
@@ -405,7 +405,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_AppEngine",
       "documentation": {
-          "content": "",
+          "content": " ",
           "mimeType": "text/markdown",
           "subject": "Helix_Monitoring_Policy_AppEngine"
       },
@@ -579,7 +579,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_GCE",
       "documentation": {
-          "content": "",
+          "content": " ",
           "mimeType": "text/markdown",
           "subject": "Helix_Monitoring_Policy_GCE"
       },
@@ -878,7 +878,7 @@ variable "policies" {
       ],
       "displayName": "Helix_Monitoring_Policy_PubSub",
       "documentation": {
-          "content": "",
+          "content": " ",
           "mimeType": "text/markdown",
           "subject": "Helix_Monitoring_Policy_PubSub"
       },
