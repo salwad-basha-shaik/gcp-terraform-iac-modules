@@ -830,7 +830,7 @@ variable "policies" {
                   "comparison": "COMPARISON_GT",
                   "duration": "900s",
                   "evaluationMissingData": "EVALUATION_MISSING_DATA_NO_OP",
-                  "filter": "resource.type = \"cloud_composer_workflow\" AND resource.labels.workflow_name != one_of(\"helix-platform-composer-prod01.bigquery_exasol_sync\") AND metric.type = \"composer.googleapis.com/workflow/dag/run_duration\" AND metric.labels.status = \"failed\"",
+                  "filter": "resource.type = \"cloud_composer_workflow\" AND metric.type = \"composer.googleapis.com/workflow/dag/run_duration\" AND metric.labels.status = \"failed\"",
                   "trigger": {
                       "count": 1
                   }
