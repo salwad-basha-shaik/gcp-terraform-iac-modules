@@ -8,7 +8,7 @@ resource "google_project" "new_project" {
   labels     = merge(var.labels, { created_by = "iac_tool_ran_by_ccoe_team" })
 }
 
-resource "google_project_iam_member"" "project_iam_member" {
+resource "google_project_iam_member" "project_iam_member" {
   project  = google_project.new_project.project_id
  for_each = var.role_bindings
  role    = each.value.role_name
