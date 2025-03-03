@@ -20,16 +20,6 @@ variable "parent_type" {
   default     = null
 }
 
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the bucket."
-  type = list(object({
-    role   = string
-    member = string
-  }))
-  default = []
-}
-
-
 variable "labels" {
   description = "A set of key/value label pairs to assign to the project."
   type        = map(string)
