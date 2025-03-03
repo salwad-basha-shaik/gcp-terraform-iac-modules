@@ -124,23 +124,23 @@ variable "iam_members" {
   default = [
     {
       role   = "organizations/177206826703/roles/gcp_role_hlx_ge_default_sa_dataflow_service_exec_allenv_access"
-      member = "serviceAccount:service-669863994344@dataflow-service-producer-prod.iam.gserviceaccount.com"
+      member = "serviceAccount:service-${google_project.new_project.number}@dataflow-service-producer-prod.iam.gserviceaccount.com"
     },
     {
       role   = "organizations/177206826703/roles/gcp_role_hlx_ge_gcf_admin_robot_deployment_allenv_access"
-      member = "serviceAccount:service-669863994344@gcf-admin-robot.iam.gserviceaccount.com"
+      member = "serviceAccount:service-${google_project.new_project.number}@gcf-admin-robot.iam.gserviceaccount.com"
     },
     {
       role   = "organizations/177206826703/roles/gcp_role_hlx_ge_serverless_robot_prod_deployment_allenv_access"
-      member = "serviceAccount:service-669863994344@serverless-robot-prod.iam.gserviceaccount.com"
+      member = "serviceAccount:service-${google_project.new_project.number}@serverless-robot-prod.iam.gserviceaccount.com"
     },
     {
       role   = "organizations/177206826703/roles/gcp_role_hlx_ge_composer_accounts_deployment_allenv_access"
-      member = "serviceAccount:service-669863994344@cloudcomposer-accounts.iam.gserviceaccount.com"
+      member = "serviceAccount:service-${google_project.new_project.number}@cloudcomposer-accounts.iam.gserviceaccount.com"
     },
     {
       role   = "organizations/177206826703/roles/gcp_role_hlx_ge_container_eng_robot_deployment_allenv_access"
-      member = "serviceAccount:service-669863994344@container-engine-robot.iam.gserviceaccount.com"
+      member = "serviceAccount:service-${google_project.new_project.number}@container-engine-robot.iam.gserviceaccount.com"
     }
 
  ]
