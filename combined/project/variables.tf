@@ -1,0 +1,61 @@
+variable "parent_folder_id" {
+  description = "ID of the parent folder"
+  type        = string
+  default     = null
+}
+
+variable "project_id" {
+  description = "ID of the project"
+  type        = string
+}
+
+variable "project_name" {
+  description = "Name of the project"
+  type        = string
+}
+
+variable "parent_type" {
+  type        = string
+  description = "Type of the parent resource. One of `organizations` or `folders`."
+  default     = null
+}
+
+variable "role_bindings" {
+  description = "List of role bindings"
+  type        = map(object({
+    role_name = string
+    members   = list(string)
+  }))
+  default = {}
+}
+
+variable "labels" {
+  description = "A set of key/value label pairs to assign to the project."
+  type        = map(string)
+  default     = null
+  validation {
+    condition = contains(keys(var.labels), "costcenter")  && contains(keys(var.labels), "department") && contains(keys(var.labels), "projectcode") && contains(keys(var.labels), "projectname") && contains(keys(var.labels), "environment") && contains(keys(var.labels), "application") && contains(keys(var.labels), "application-role") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version")
+    error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
+  }
+}
+
+variable "use_organization" {
+  description = "Set to true if the project is organized at the organization level, false if in a folder."
+  type        = bool
+  default     = false
+}
+
+variable "org_id" {
+  description = "ID of the Organization"
+  type        = string
+  default     = null
+}
+
+variable "billing_account" {
+  description = "The ID of the billing account to associate this project with"
+  type        = string
+}
+
+variable "services_to_enable" {
+  type = map(string)
+}
