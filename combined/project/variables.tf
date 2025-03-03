@@ -60,7 +60,5 @@ variable "services_to_enable" {
   type = map(string)
 }
 
-variable "service_account_id" {
-  description = "The ID of the Google Cloud service account."
-}
+
 
