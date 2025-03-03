@@ -16,3 +16,13 @@ resource "google_project_service" "example" {
   disable_dependent_services = true
 }
 
+
+
+resource "google_project_iam_member" "project_iam_member" {
+  project = google_project.new_project.project_id
+  for_each = var.project_id != "" ? {  
+    for m in var.iam_members : "${m.role} ${m.member}" => m
+  } : {}
+  role    = each.value.role
+  member  = each.value.member
+}
