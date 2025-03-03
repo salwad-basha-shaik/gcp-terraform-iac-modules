@@ -115,7 +115,7 @@ variable "services_to_enable" {
     service_servicemanagement    = "servicemanagement.googleapis.com"
     service_servicenetworking    = "servicenetworking.googleapis.com"
     service_serviceusage         = "serviceusage.googleapis.com"
-    service_source               = "source.googleapis.com"
+   # service_source               = "source.googleapis.com"
     service_sql_component        = "sql-component.googleapis.com"
     service_sqladmin             = "sqladmin.googleapis.com"
     service_storage_api          = "storage-api.googleapis.com"
