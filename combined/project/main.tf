@@ -17,8 +17,15 @@ resource "google_project_iam_binding" "my_binding" {
 
 resource "google_project_service" "example" {
   for_each = var.services_to_enable
-
+  
   project = google_project.new_project.project_id
   service = each.value
   disable_dependent_services = true
+}
+
+resource "google_service_account_iam_binding" "sa-account-iam" {
+  count              = length(var.iam_bindings)
+  service_account_id = var.service_account_id
+  role               = var.iam_bindings[count.index].role
+  members            = var.iam_bindings[count.index].members
 }
