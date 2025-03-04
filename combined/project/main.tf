@@ -16,19 +16,6 @@ resource "google_project_service" "example" {
   disable_dependent_services = true
 }
 
-
-
-resource "google_project_iam_member" "project_iam_member" {
-  project_number = google_project.new_project.number
-  project = google_project.new_project.project_id
-  for_each = var.project_id != "" ? {  
-    for m in var.iam_members : "${m.role} ${m.member}" => m
-  } : {}
-  role    = each.value.role
-  member  = each.value.member
-}
-
-
 resource "google_project_iam_member" "dataflow_service_exec" {
   project = google_project.new_project.project_id
   role    = "organizations/177206826703/roles/gcp_role_hlx_ge_default_sa_dataflow_service_exec_allenv_access"
