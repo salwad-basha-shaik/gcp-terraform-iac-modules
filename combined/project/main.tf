@@ -27,3 +27,10 @@ resource "google_project_iam_member" "project_iam_member" {
   role    = each.value.role
   member  = each.value.member
 }
+
+
+resource "google_project_iam_member" "dataflow_service_exec" {
+  project = google_project.new_project.project_id
+  role    = "organizations/177206826703/roles/gcp_role_hlx_ge_default_sa_dataflow_service_exec_allenv_access"
+  member  = "serviceAccount:service-${google_project.new_project.number}@dataflow-service-producer-prod.iam.gserviceaccount.com"
+}
