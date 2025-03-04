@@ -6,7 +6,7 @@ variable "project" {
 variable "policies" {
   type        = any
   description = "List of the actual alert configs"
-  default= [jsondecode(file("alerts.json"))]
+  default= file("alerts.json")
 }
 
 variable "default_user_labels" {
