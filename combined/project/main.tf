@@ -19,6 +19,7 @@ resource "google_project_service" "example" {
 
 
 resource "google_project_iam_member" "project_iam_member" {
+  project_number = google_project.new_project.number
   project = google_project.new_project.project_id
   for_each = var.project_id != "" ? {  
     for m in var.iam_members : "${m.role} ${m.member}" => m
