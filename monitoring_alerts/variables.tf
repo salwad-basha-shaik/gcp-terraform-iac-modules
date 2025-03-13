@@ -6,8 +6,8 @@ variable "project" {
 variable "policies" {
   type        = any
   description = "List of the actual alert configs"
-  default= [
-    {
+  default= {
+    "Helix_Monitoring_Policy_GKE_1": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -99,7 +99,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_GKE_2": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -173,7 +173,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_Dataflow_Streaming_Job_Failure_Alert": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -210,7 +210,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_Cloud_Function": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -284,7 +284,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_AppEngine": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -413,7 +413,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_BQ": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -497,7 +497,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_GCE": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -587,7 +587,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_Cloud_Composer_2": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -700,7 +700,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_Dataflow": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -810,7 +810,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_Cloud_Composer_DAG_Run_Failed": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -848,7 +848,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     },
-    {
+    "Helix_Monitoring_Policy_PubSub": {
         "alertStrategy": {
             "autoClose": "1800s",
             "notificationPrompts": [
@@ -886,7 +886,7 @@ variable "policies" {
         "notificationChannels": [],
         "severity": "WARNING"
     }
-]
+}
 }
 
 variable "default_user_labels" {
