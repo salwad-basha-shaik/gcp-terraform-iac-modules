@@ -15,8 +15,22 @@
 ## Example
 
 ```hcl
+locals {
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
 
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//monitoring_alerts/metric?ref=main"
+}
+
+include {
+  path = find_in_parent_folders()
+}
+
+inputs = {
 name        = "dataflow_streaming_error_count"
+project     = local.project
 description = "Log metric to capture dataflow streaming error count"
 filter      = "resource.type=\"dataflow_step\" resource.labels.job_name=~\"(^aws.*|.*live-ingestion.*|.*trend-data-ingestion.*)\" severity=ERROR (textPayload:\"Error message from worker:\" OR textPayload:\"failed to parse event for kafka\")"
 
@@ -24,6 +38,8 @@ metric_descriptor = {
   metric_kind = "DELTA"
   value_type  = "INT64"
   unit = "1"
+}
+
 }
 ```
 ## Resources
