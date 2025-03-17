@@ -1,7 +1,10 @@
 variable "projects" {
-  type        = list(string)
-  description = "List of project IDs to create the alerts in"
+  type = map(object({
+    notification_channels = list(string)
+  }))
+  description = "Map of projects with their notification channels"
 }
+
 
 variable "policies" {
   type        = any
