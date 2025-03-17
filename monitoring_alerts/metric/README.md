@@ -3,96 +3,60 @@
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | ~> 1.0 |
-| <a name="requirement_google"></a> [google](#requirement\_google) | >= 4.0, <6 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 0.13.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | >= 3.0.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_google"></a> [google](#provider\_google) | >= 4.0, <6 |
+| <a name="provider_google"></a> [google](#provider\_google) | >= 3.0.0 |
 
 ## Example
 
 ```hcl
-for Pager duty notification channel:
 
-locals {
-  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
-  project          = local.project_vars.locals.project_id
+name        = "dataflow_streaming_error_count"
+description = "Log metric to capture dataflow streaming error count"
+filter      = "resource.type=\"dataflow_step\" resource.labels.job_name=~\"(^aws.*|.*live-ingestion.*|.*trend-data-ingestion.*)\" severity=ERROR (textPayload:\"Error message from worker:\" OR textPayload:\"failed to parse event for kafka\")"
+
+metric_descriptor = {
+  metric_kind = "DELTA"
+  value_type  = "INT64"
+  unit = "1"
 }
-
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//monitoring_alerts/notification_channel?ref=main"
-}
-
-include {
-  path = find_in_parent_folders()
-}
-
-inputs = {
-  type = "pagerduty"
-  display_name = "Helix Platform PagerDuty Service for UAT"
-  description = "pager duty notification channel."
-  project = local.project
-  sensitive_labels = {
-    service_key = "7fd0beed8aba480bd0ddeeaf8808fbe3"
-  } 
-}
-
-for amp notification channel:
-
-
-locals {
-  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
-  project          = local.project_vars.locals.project_id
-}
-
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//monitoring_alerts/notification_channel?ref=main"
-}
-
-include {
-  path = find_in_parent_folders()
-}
-
-inputs = {
-   type = "webhook_tokenauth"
-   display_name = "AMP"
-   description = "AMP"
-   project = "analytics-poc-admin"
-   labels = {
-      url      = "https://uatenterpriseapi.equinix.com/v1/gcp/gcpIncidentDetails/saveGcpIncidentData"
-   }
-}
-
 ```
 ## Resources
 
 | Name | Type |
 |------|------|
-| [google_monitoring_notification_channel.notification_channel](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/monitoring_notification_channel) | resource |
+| [google_logging_metric.main](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/logging_metric) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_description"></a> [description](#input\_description) | (Optional) An optional human-readable description of this notification channel. This description may provide additional details, beyond the display name, for the channel. This may not exceed 1024 Unicode characters. | `string` | `"Notification managed by the mineiros-io/terraform-google-monitoring-notification-channel Terraform module."` | no |
-| <a name="input_display_name"></a> [display\_name](#input\_display\_name) | (Optional) An optional human-readable name for this notification channel. It is recommended that you specify a non-empty and unique name in order to make it easier to identify the channels in your project, though this is not enforced. The display name is limited to 512 Unicode characters. | `string` | `null` | no |
-| <a name="input_enabled"></a> [enabled](#input\_enabled) | (Optional) Whether notifications are forwarded to the described channel. This makes it possible to disable delivery of notifications to a particular channel without removing the channel from all alerting policies that reference the channel. This is a more convenient approach when the change is temporary and you want to receive notifications from the same set of alerting policies on the channel at some point in the future. | `bool` | `true` | no |
-| <a name="input_labels"></a> [labels](#input\_labels) | (Optional) Configuration fields that define the channel and its behavior. Labels with sensitive data should be configured via the 'sensitive\_labels' block. | `map(string)` | `{}` | no |
-| <a name="input_module_depends_on"></a> [module\_depends\_on](#input\_module\_depends\_on) | (Optional) A list of external resources the module depends on. | `any` | `[]` | no |
-| <a name="input_module_enabled"></a> [module\_enabled](#input\_module\_enabled) | (Optional) Whether to create resources within the module or not. | `bool` | `true` | no |
-| <a name="input_module_timeouts"></a> [module\_timeouts](#input\_module\_timeouts) | (Optional) How long certain operations (per resource type) are allowed to take before being considered to have failed. | `any` | `{}` | no |
-| <a name="input_project"></a> [project](#input\_project) | (Optional) The ID of the project in which the resource belongs. If it is not set, the provider project is used. | `string` | `null` | no |
-| <a name="input_sensitive_labels"></a> [sensitive\_labels](#input\_sensitive\_labels) | (Optional) Different notification type behaviors are configured primarily using the the labels field on this resource. This block contains the labels which contain secrets or passwords so that they can be marked sensitive and hidden from plan output. The name of the field, eg: password, will be the key in the labels map in the api request. Credentials may not be specified in both locations and will cause an error. Changing from one location to a different credential configuration in the config will require an apply to update state. | `any` | `null` | no |
-| <a name="input_type"></a> [type](#input\_type) | (Required) The type of the notification channel. Valid values are `email`, `slack`, `sms`, `webhook_basicauth` and `pagerduty`. | `string` | n/a | yes |
-| <a name="input_user_labels"></a> [user\_labels](#input\_user\_labels) | (Optional) User-supplied key/value data that does not need to conform to the corresponding notification channel schema, unlike the `labels` field. The field can contain up to 64 entries. Each key and value is limited to 63 Unicode characters or 128 bytes, whichever is smaller. Labels and values can contain only lowercase letters, numerals, underscores, and dashes. Keys must begin with a letter. | `map(string)` | `{}` | no |
+| <a name="input_bucket_options"></a> [bucket\_options](#input\_bucket\_options) | Map containing bucketOptions. The bucketOptions are required when the logs-based metric is using a DISTRIBUTION value type and it describes the bucket boundaries used to create a histogram of the extracted values. | `any` | `{}` | no |
+| <a name="input_create_resource"></a> [create\_resource](#input\_create\_resource) | Specify wheter or not to create the resource. | `bool` | `true` | no |
+| <a name="input_description"></a> [description](#input\_description) | A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. | `string` | `null` | no |
+| <a name="input_filter"></a> [filter](#input\_filter) | An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced-filters) which is used to match log entries. | `string` | n/a | yes |
+| <a name="input_label_extractors"></a> [label\_extractors](#input\_label\_extractors) | A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the valueExtractor field. | `map(string)` | `{}` | no |
+| <a name="input_metric_descriptor"></a> [metric\_descriptor](#input\_metric\_descriptor) | Map containing the metric descriptor associated with the logs-based metric. | `any` | `{}` | no |
+| <a name="input_name"></a> [name](#input\_name) | The identifier of this resource. | `string` | n/a | yes |
+| <a name="input_project"></a> [project](#input\_project) | The ID of the project in which the resource belongs. If it is not provided, the provider project is used. | `string` | `null` | no |
+| <a name="input_value_extractor"></a> [value\_extractor](#input\_value\_extractor) | A valueExtractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction - EXTRACT(field) or REGEXP\_EXTRACT(field, regex). The argument are 1. field - The name of the log entry field from which the value is to be extracted. 2. regex - A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. It is an error to specify a regex that does not include exactly one capture group. | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| <a name="output_module_enabled"></a> [module\_enabled](#output\_module\_enabled) | Whether the module is enabled. |
-| <a name="output_notification_channel"></a> [notification\_channel](#output\_notification\_channel) | All attributes of the created `google_monitoring_notification_channel` resource. |
+| <a name="output_bucket_options"></a> [bucket\_options](#output\_bucket\_options) | The bucketOptions of this metric. |
+| <a name="output_description"></a> [description](#output\_description) | The description of this metric. |
+| <a name="output_filter"></a> [filter](#output\_filter) | The advanced logs filter used to match log entries. |
+| <a name="output_id"></a> [id](#output\_id) | The identifier for the resource with format {{name}}. |
+| <a name="output_label_extractors"></a> [label\_extractors](#output\_label\_extractors) | The label extractor of this metric. |
+| <a name="output_metric_descriptor"></a> [metric\_descriptor](#output\_metric\_descriptor) | The metric descriptor associated with the logs-based metric. |
+| <a name="output_name"></a> [name](#output\_name) | The client-assigned metric identifier. |
+| <a name="output_project"></a> [project](#output\_project) | The ID of the project in which the resource belongs. |
+| <a name="output_value_extractor"></a> [value\_extractor](#output\_value\_extractor) | The valueExtractor of this metric. |
 <!-- END_TF_DOCS -->
