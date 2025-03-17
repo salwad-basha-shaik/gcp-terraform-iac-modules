@@ -1,3 +1,5 @@
+# main.tf
+
 locals {
   default_combiner                 = "OR"
   default_comparison               = "COMPARISON_GT"
@@ -6,31 +8,29 @@ locals {
   default_auto_close               = "86400s" # 24h
   default_notification_rate_limit_period = "900s"  # 1h
   default_evaluation_interval      = "30s"
-  fallback_notification_channels = [for nc in var.fallback_notification_channels : try(var.notification_channel_ids[nc], nc)]
+  default_fallback_notification_channels = []
 }
 
 resource "google_monitoring_alert_policy" "alert_policy" {
   for_each = {
-    for project in var.projects :
-    for alert in try(var.policies[project], []) :
-    "${project}-${alert.displayName}" => {
-      project     = project
-      alert       = alert
+    for project_id, project_config in var.projects :
+    for alert_name, alert in var.policies :
+    "${project_id}-${alert_name}" => {
+      project_id           = project_id
+      notification_channels = project_config.notification_channels
+      alert_name           = alert_name
+      alert                = alert
     }
   }
 
-  project             = each.value.project
-  display_name        = each.value.alert.displayName
+  project             = each.value.project_id
+  display_name        = each.value.alert_name
   enabled             = try(each.value.alert.enabled, true)
   combiner            = try(each.value.alert.combiner, local.default_combiner)
   user_labels         = merge(var.default_user_labels, try(each.value.alert.user_labels, {}))
   severity            = try(each.value.alert.severity, "")
 
-  # Use notification_channels or fallback_notification_channels else []
-  notification_channels = try(
-    [for nc in each.value.alert.notification_channels : try(var.notification_channel_ids[nc], nc)],
-    local.fallback_notification_channels,
-  )
+  notification_channels = each.value.notification_channels
 
   dynamic "conditions" {
     for_each = try(each.value.alert.conditions, [])
