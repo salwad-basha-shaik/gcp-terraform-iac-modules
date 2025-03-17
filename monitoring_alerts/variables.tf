@@ -1,6 +1,6 @@
-variable "project" {
-  type        = string
-  description = "Project ID to create the alerts in"
+variable "projects" {
+  type        = list(string)
+  description = "List of project IDs to create the alerts in"
 }
 
 variable "policies" {
