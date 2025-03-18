@@ -6,7 +6,10 @@ variable "projects" {
 }
 
 
-default= [
+variable "policies" {
+  type        = any
+  description = "List of the actual alert configs"
+  default= [
     {
         "alertStrategy": {
             "autoClose": "1800s",
