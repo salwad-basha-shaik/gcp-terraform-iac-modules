@@ -7,8 +7,55 @@ variable "projects" {
 
 
 variable "policies" {
-  type        = any
-  description = "List of the actual alert configs"
+  type = map(object({
+    alertStrategy      = object({
+      autoClose          = string
+      notificationPrompts = list(string)
+    })
+    combiner           = string
+    conditions         = list(object({
+      conditionThreshold = optional(object({
+        aggregations          = list(object({
+          alignmentPeriod = string
+          perSeriesAligner = string
+          crossSeriesReducer = optional(string)
+          groupByFields = optional(list(string))
+        }))
+        comparison            = string
+        duration              = string
+        evaluationMissingData = optional(string)
+        filter                = string
+        thresholdValue        = number
+        trigger               = object({
+          count = number
+        })
+      }))
+      conditionAbsent = optional(object({
+        aggregations = list(object({
+          alignmentPeriod = string
+          perSeriesAligner = string
+          crossSeriesReducer = optional(string)
+          groupByFields = optional(list(string))
+        }))
+        duration = string
+        filter = string
+        trigger = object({
+          count = number
+        })
+      }))
+      displayName         = string
+    }))
+    displayName        = string
+    documentation      = object({
+      content  = optional(string)
+      mimeType = optional(string)
+      subject  = string
+    })
+    enabled            = bool
+    notificationChannels = list(string)
+    severity           = string
+  }))
+  description = "Map of the actual alert configs"
   default= {
     "Helix_Monitoring_Policy_GKE_1": {
         "alertStrategy": {
