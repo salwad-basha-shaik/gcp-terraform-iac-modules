@@ -261,6 +261,7 @@ variable "policies" {
     "severity" : "WARNING"
   }
 }
+}
 
 variable "default_user_labels" {
   type        = map(any)
