@@ -8,18 +8,18 @@ variable "projects" {
 
 variable "policies" {
   type = map(object({
-    alertStrategy      = object({
+    alertStrategy        = object({
       autoClose          = string
       notificationPrompts = list(string)
     })
-    combiner           = string
-    conditions         = list(object({
+    combiner             = string
+    conditions           = list(object({
       conditionThreshold = optional(object({
         aggregations          = list(object({
-          alignmentPeriod = string
-          perSeriesAligner = string
+          alignmentPeriod    = string
+          perSeriesAligner   = string
           crossSeriesReducer = optional(string)
-          groupByFields = optional(list(string))
+          groupByFields      = optional(list(string))
         }))
         comparison            = string
         duration              = string
@@ -30,30 +30,30 @@ variable "policies" {
           count = number
         })
       }))
-      conditionAbsent = optional(object({
-        aggregations = list(object({
-          alignmentPeriod = string
-          perSeriesAligner = string
+      conditionAbsent    = optional(object({
+        aggregations          = list(object({
+          alignmentPeriod    = string
+          perSeriesAligner   = string
           crossSeriesReducer = optional(string)
-          groupByFields = optional(list(string))
+          groupByFields      = optional(list(string))
         }))
-        duration = string
-        filter = string
-        trigger = object({
+        duration              = string
+        filter                = string
+        trigger               = object({
           count = number
         })
       }))
-      displayName         = string
+      displayName          = string
     }))
-    displayName        = string
-    documentation      = object({
+    displayName          = string
+    documentation        = object({
       content  = optional(string)
       mimeType = optional(string)
       subject  = string
     })
-    enabled            = bool
+    enabled              = bool
     notificationChannels = list(string)
-    severity           = string
+    severity             = string
   }))
   description = "Map of the actual alert configs"
   default = {
@@ -137,6 +137,22 @@ variable "policies" {
           }
         },
         "displayName" : "Kubernetes Node - Free inodes"
+      },
+      {
+        "conditionAbsent": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "300s",
+              "perSeriesAligner": "ALIGN_COUNT"
+            }
+          ],
+          "duration": "300s",
+          "filter": "resource.type = \"k8s_node\" AND resource.labels.cluster_name = starts_with(\"helix\") AND metric.type = \"kubernetes.io/node/cpu/allocatable_utilization\"",
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "Kubernetes Node - CPU allocatable utilization absent condition"
       }
     ],
     "displayName" : "Helix_Monitoring_Policy_GKE_1",
