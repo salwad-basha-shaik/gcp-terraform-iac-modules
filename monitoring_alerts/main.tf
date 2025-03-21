@@ -96,7 +96,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     }
     notification_channel_strategy {
       notification_channel_names = concat(each.value.notification_channels, var.fallback_notification_channels)
-      renotify_interval = "PT0S"
+      #renotify_interval = "PT0S"
     }
 
   }
