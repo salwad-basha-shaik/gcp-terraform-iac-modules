@@ -11,7 +11,7 @@ variable "name" {
 }
 
 variable "filter" {
-  description = "An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced-filters) which is used to match log entries."
+  description = "An advanced logs filter which is used to match log entries."
   type        = string
 }
 
