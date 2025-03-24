@@ -1,6 +1,3 @@
-/*
-  Meta variables
-*/
 
 variable "create_resource" {
   description = "Specify wheter or not to create the resource."
@@ -18,10 +15,6 @@ variable "name" {
   description = "The identifier of this resource."
   type        = string
 }
-
-/*
-  Resource variables
-*/
 
 variable "filter" {
   description = "An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced-filters) which is used to match log entries."
