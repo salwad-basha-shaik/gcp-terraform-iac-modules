@@ -1,10 +1,4 @@
 
-variable "create_resource" {
-  description = "Specify wheter or not to create the resource."
-  type        = bool
-  default     = true
-}
-
 variable "project" {
   description = "The ID of the project in which the resource belongs. If it is not provided, the provider project is used."
   type        = string
@@ -45,8 +39,3 @@ variable "metric_descriptor" {
   default     = {}
 }
 
-variable "bucket_options" {
-  description = "Map containing bucketOptions. The bucketOptions are required when the logs-based metric is using a DISTRIBUTION value type and it describes the bucket boundaries used to create a histogram of the extracted values."
-  type        = any
-  default     = {}
-}
