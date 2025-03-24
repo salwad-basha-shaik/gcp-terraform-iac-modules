@@ -3,9 +3,6 @@ resource "google_logging_metric" "main" {
   project          = var.project
   filter           = var.filter
   description      = var.description
-  value_extractor  = var.value_extractor
-  label_extractors = var.label_extractors
-
 
   dynamic "metric_descriptor" {
     for_each = length(keys(var.metric_descriptor)) == 0 ? [] : [var.metric_descriptor]
