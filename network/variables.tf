@@ -32,6 +32,7 @@ variable "subnets" {
     vpc_name    = string
     subnet_name = string
     private_ip_google_access   = optional(string, "false")
+    enable_flow_logs           = optional(bool, true)
     cidr_block  = string
     secondary_ip_ranges = list(object({
       range_name    = string
