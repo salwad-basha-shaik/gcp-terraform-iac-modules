@@ -13,6 +13,7 @@ resource "google_compute_subnetwork" "subnet" {
   name          = each.key
   ip_cidr_range = each.value.cidr_block
   private_ip_google_access   = each.value.private_ip_google_access
+  enable_flow_logs           = each.value.enable_flow_logs
   network = var.vpcs != "" ? google_compute_network.vpc[0].name : each.value.vpc_name
   log_config {
     aggregation_interval = "INTERVAL_5_SEC"
