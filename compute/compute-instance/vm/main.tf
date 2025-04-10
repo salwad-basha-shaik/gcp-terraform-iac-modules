@@ -48,7 +48,8 @@ resource "google_compute_instance" "vm" {
     content {
       network    = config.value.network
       subnetwork = config.value.subnetwork
-      network_ip = try(config.value.addresses.internal, null)
+      #network_ip = try(config.value.addresses.internal, null)
+      network_ip = null
       dynamic "access_config" {
         for_each = config.value.nat ? [""] : []
         content {
@@ -63,6 +64,13 @@ resource "google_compute_instance" "vm" {
     #scopes = var.service_account_scopes
     scopes = ["https://www.googleapis.com/auth/cloud-platform"]
   }
+
+  metadata = {
+    "enable-oslogin" = "true"
+    "enable-osconfig" = "true"
+
+  }
+
 
   dynamic "shielded_instance_config" {
     for_each = var.shielded_config != null ? [var.shielded_config] : []
