@@ -108,7 +108,7 @@ variable "confidential_compute" {
 variable "description" {
   description = "Description of a Compute Instance."
   type        = string
-  default     = "Managed by the compute-vm Terraform module."
+  default     = ""
 }
 variable "enable_display" {
   description = "Enable virtual display on the instances."
