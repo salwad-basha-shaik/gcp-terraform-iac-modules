@@ -34,7 +34,8 @@ variable "vm" {
       data-classification = string
       data-owner  = string
       deployment-date = string
-      software-version = string       
+      software-version = string
+      team-dl = string
     })
     platform = string
     os_type = string
