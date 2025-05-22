@@ -25,6 +25,7 @@ resource "google_sql_database_instance" "default" {
     ip_configuration {
       ipv4_enabled                                  = false
       private_network                               = var.vpc_id
+      allocated_ip_range                            =var.allocated_ip_range
       enable_private_path_for_google_cloud_services = false
     }
 #    dynamic "database_flags" {
