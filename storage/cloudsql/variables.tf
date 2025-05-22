@@ -18,6 +18,12 @@ variable "vpc_id" {
   description = "The ID of the VPC network to use for the SQL instance."
 }
 
+variable "allocated_ip_range" {
+  description = "The allocated IP range to use for the SQL instance. Optional: If not provided, a default or automatic allocation will be used depending on the resource."
+  type        = string
+  default     = null  
+}
+
 variable "labels" {
   description = "user labels"
   type        = map(string)
