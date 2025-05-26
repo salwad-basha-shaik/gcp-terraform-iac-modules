@@ -13,48 +13,7 @@ No requirements.
 
 ## Example for SQL server
 ```hcl
-locals {
-  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
-  project          = local.project_vars.locals.project_id
-}
-
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=main"
-}
-
-include {
-  path = find_in_parent_folders()
-}
-
-
-inputs = {
-  project_id          = local.project
-  db_name             = "db-null-test"
-  db_machine_type     = "db-custom-1-3840"
-  region              = "us-west1"
-  vpc_id              = "projects/nonprod-shared-l2/global/networks/eqx-nonprod"
-  database_version    = "POSTGRES_13"
-  availability_type   = "ZONAL"
-  deletion_protection = false
-  binary_log_enable   = false
-
-  labels = {
-    costcenter   = "607"
-    department   = "it-analytics"
-    projectname  = "helix-taf-asdasd"
-    projectcode  = "helix-taf-asdasd"
-    environment  = "test"
-    application  = "test"
-    application-role = "test"
-    cloud-service-name = "gcp"
-    data-classification = "internal"
-    data-owner  = "helixplatformengineering-equinix-com"
-    deployment-date = "08-01-2025"
-    software-version = "na"
-  }
-}
-
-with allocated ip range:
+With allocated ip range:
 
 locals {
   project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
