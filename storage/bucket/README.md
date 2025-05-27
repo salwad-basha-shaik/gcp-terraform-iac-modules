@@ -14,6 +14,9 @@
 
 ## Examples
 ```hcl
+
+for multi region set lcoation as location   = "us"
+
 locals {
   project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
   project          = local.project_vars.locals.project_id
@@ -52,6 +55,51 @@ inputs = {
     member = "user:userid"
   }]
   }
+
+
+
+for regional set  location as location   = "us-west1"
+
+
+locals {
+  project_vars     = read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+terraform {
+   source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/bucket?ref=main"
+}
+include {
+  path = find_in_parent_folders()
+}
+inputs = {
+  purpose    =  "testmodule2"
+  environment = "dev2"
+  platform = "ccoe"
+  application_name ="app123"
+  project_id = local.project
+  location   = "us-west1"
+  public_access_prevention = "enforced"
+  storage_class= "STANDARD"
+  labels = {
+    owner                 = "test"
+    costcenter            = "607"
+    department            = "ccoe"
+    projectname           = local.project
+    projectcode           = local.project
+    application-role      = "app"
+    cloud-service-name    = "gcp"
+    application = "helix"
+    data-classification   = "internal"
+    data-owner            = "test"
+    deployment-date       = "20-7-23"
+    software-version      = "not_applicable"
+  }
+  iam_members = [{
+    role   = "roles/storage.objectViewer"
+    member = "user:userid"
+  }]
+  }
+
 ```
 ## Resources
 
