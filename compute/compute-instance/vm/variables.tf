@@ -1,10 +1,6 @@
 
 variable "platform" {
   description = "The platform on which the compute resources are running."
-  validation {
-    condition     = length(var.platform) >= 3 && length(var.platform) < 6
-    error_message = "The platform must have a length of 2 or more characters and less than 6 characters."
-  }
 }
 
 variable "os_type" {
@@ -25,10 +21,6 @@ variable "application" {
 
 variable "environment" {
   description = "The environment (e.g., development, production) of the compute instance."
-  validation {
-    condition     = var.environment == "d" || var.environment == "u" || var.environment == "p" || var.environment == "t"
-    error_message = "The environment name must have a length of up to 4 characters."
-  }
 }
 
 variable "attached_disk_defaults" {
