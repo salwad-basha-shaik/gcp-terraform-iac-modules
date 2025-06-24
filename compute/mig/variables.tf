@@ -145,12 +145,13 @@ variable "subnetwork_project" {
   default     = ""
 }
 
+variable service_port {
+  description = "Port the service is listening on."
+  default     = ""
+}
 
-variable "named_ports" {
-  type    = list(object({
-    name = string
-    port = number
-  }))
-  default = []
+variable service_port_name {
+  description = "Name of the port the service is listening on."
+  default     = ""
 }
 
