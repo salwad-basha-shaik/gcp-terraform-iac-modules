@@ -12,7 +12,7 @@ resource "google_compute_region_instance_group_manager" "mig" {
   base_instance_name = "${var.hostname}"
   name         = "${var.hostname}-mig"
   region       = "${var.region}"
-  named_port   = "${var.named_ports}"
+  named_port = "${var.named_ports}"
   target_pools = "${var.target_pools}"
   target_size  = "${var.autoscaling_enabled ? var.min_replicas : var.target_size}"
 
