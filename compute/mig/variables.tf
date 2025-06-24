@@ -145,8 +145,12 @@ variable "subnetwork_project" {
   default     = ""
 }
 
+
 variable "named_ports" {
-  description = "Named name and named port. https://cloud.google.com/load-balancing/docs/backend-service#named_ports"
-  type        = list(string)
-  default     = []
+  type    = list(object({
+    name = string
+    port = number
+  }))
+  default = []
 }
+
