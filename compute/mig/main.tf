@@ -15,12 +15,10 @@ resource "google_compute_region_instance_group_manager" "mig" {
   }
   name         = "${var.hostname}-mig"
   region       = "${var.region}" 
-  dynamic "named_port" {
-    for_each = var.named_ports
-    content {
-      name = named_port.value.name
-      port = named_port.value.port
-    }
+  named_port {
+    name = "${var.service_port_name}"
+    port = "${var.service_port}"
+  }
   target_pools = "${var.target_pools}"
   target_size  = "${var.autoscaling_enabled ? var.min_replicas : var.target_size}"
 
