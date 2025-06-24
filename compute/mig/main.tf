@@ -10,16 +10,10 @@ data "google_compute_zones" "available" {}
 resource "google_compute_region_instance_group_manager" "mig" {
   provider           = "google-beta"
   base_instance_name = "${var.hostname}"
-
-  version = {
-    name              = "${var.hostname}-mig-version-0"
-    instance_template = "${var.instance_template}"
-  }
-
   name         = "${var.hostname}-mig"
   region       = "${var.region}"
-  named_port   = ["${var.named_ports}"]
-  target_pools = ["${var.target_pools}"]
+  named_port   = "${var.named_ports}"
+  target_pools = "${var.target_pools}"
   target_size  = "${var.autoscaling_enabled ? var.min_replicas : var.target_size}"
 
   auto_healing_policies {
@@ -28,7 +22,7 @@ resource "google_compute_region_instance_group_manager" "mig" {
   }
 
   distribution_policy_zones = ["${local.distribution_policy_zones["${length(var.distribution_policy_zones) == 0 ? "default" : "user"}"]}"]
-  update_policy             = ["${var.update_policy}"]
+  #update_policy             = ["${var.update_policy}"]
 
   lifecycle {
     create_before_destroy = "true"
