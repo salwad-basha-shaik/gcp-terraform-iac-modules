@@ -18,13 +18,13 @@ variable "target_size" {
 
 variable "target_pools" {
   description = "The target load balancing pools to assign this group to."
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
 variable "distribution_policy_zones" {
   description = "The distribution policy, i.e. which zone(s) should instances be create in. Default is all zones in given region."
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
@@ -34,7 +34,7 @@ variable "distribution_policy_zones" {
 
 variable "update_policy" {
   description = "The rolling update policy. https://www.terraform.io/docs/providers/google/r/compute_region_instance_group_manager.html#rolling_update_policy"
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
@@ -112,19 +112,19 @@ variable "cooldown_period" {
 
 variable "autoscaling_cpu" {
   description = "Autoscaling, cpu utilization policy block as single element array. https://www.terraform.io/docs/providers/google/r/compute_autoscaler.html#cpu_utilization"
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
 variable "autoscaling_metric" {
   description = "Autoscaling, metric policy block as single element array. https://www.terraform.io/docs/providers/google/r/compute_autoscaler.html#metric"
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
 variable "autoscaling_lb" {
   description = "Autoscaling, load balancing utilization policy block as single element array. https://www.terraform.io/docs/providers/google/r/compute_autoscaler.html#load_balancing_utilization"
-  type        = "list"
+  type        = list(string)
   default     = []
 }
 
@@ -147,6 +147,6 @@ variable "subnetwork_project" {
 
 variable "named_ports" {
   description = "Named name and named port. https://cloud.google.com/load-balancing/docs/backend-service#named_ports"
-  type        = "list"
+  type        = list(string)
   default     = []
 }
