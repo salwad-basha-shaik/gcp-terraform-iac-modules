@@ -20,6 +20,18 @@ variable "edition" {
   default     = "ENTERPRISE"
 }
 
+variable "zone" {
+  type        = string
+  description = "The zone for the Cloud SQL instance, it should be something like: `us-central1-a`, `us-east1-c`."
+  default     = null
+}
+
+variable "secondary_zone" {
+  type        = string
+  description = "The preferred zone for the replica instance, it should be something like: `us-central1-a`, `us-east1-c`."
+  default     = null
+}
+
 variable "vpc_id" {
   description = "The ID of the VPC network to use for the SQL instance."
 }
