@@ -44,7 +44,7 @@ resource "google_sql_database_instance" "default" {
     dynamic "backup_configuration" {
       for_each = local.is_secondary_instance ? [] : [var.backup_configuration]
       content {
-        enabled                        = local.backups_enabled
+        enabled                        = true
         start_time                     = lookup(backup_configuration.value, "start_time", null)
         location                       = lookup(backup_configuration.value, "location", null)
         point_in_time_recovery_enabled = local.point_in_time_recovery_enabled
