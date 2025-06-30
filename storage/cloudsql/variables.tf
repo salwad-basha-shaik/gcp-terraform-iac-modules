@@ -14,6 +14,12 @@ variable "db_machine_type" {
   description = "The machine type for the SQL instance."
 }
 
+variable "edition" {
+  description = "The edition of the Cloud SQL instance, can be ENTERPRISE or ENTERPRISE_PLUS."
+  type        = string
+  default     = "ENTERPRISE"
+}
+
 variable "vpc_id" {
   description = "The ID of the VPC network to use for the SQL instance."
 }
