@@ -115,6 +115,12 @@ variable "deny_maintenance_period" {
   default = []
 }
 
+variable "deletion_protection_enabled" {
+  description = "Enables protection of an Cloud SQL instance from accidental deletion across all surfaces (API, gcloud, Cloud Console and Terraform)."
+  type        = bool
+  default     = false
+}
+
 #variable "database_flags" {
 #  description = "A map of database flags with their names and values"
 #  type        = list(object({
