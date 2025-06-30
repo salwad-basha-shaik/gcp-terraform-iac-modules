@@ -16,11 +16,11 @@ resource "google_project_service" "example" {
   disable_dependent_services = true
 }
 
-#resource "google_project_iam_member" "dataflow_service_exec" {
- # project = google_project.new_project.project_id
-#  role    = "organizations/177206826703/roles/gcp_role_hlx_ge_default_sa_dataflow_service_exec_allenv_access"
-#  member  = "serviceAccount:service-${google_project.new_project.number}@dataflow-service-producer-prod.iam.gserviceaccount.com"
-#}
+resource "google_project_iam_member" "dataflow_service_exec" {
+  project = google_project.new_project.project_id
+  role    = "organizations/177206826703/roles/gcp_role_hlx_ge_default_sa_dataflow_service_exec_allenv_access"
+  member  = "serviceAccount:service-${google_project.new_project.number}@dataflow-service-producer-prod.iam.gserviceaccount.com"
+}
 
 resource "google_project_iam_member" "gcf-admin-robot" {
   project = google_project.new_project.project_id
