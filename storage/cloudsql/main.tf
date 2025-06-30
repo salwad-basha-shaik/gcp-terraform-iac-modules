@@ -1,3 +1,15 @@
+
+locals {
+
+  // HA method using REGIONAL availability_type requires point in time recovery to be enabled
+  point_in_time_recovery_enabled = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "point_in_time_recovery_enabled", true) : lookup(var.backup_configuration, "point_in_time_recovery_enabled", false)
+  backups_enabled                = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "enabled", true) : lookup(var.backup_configuration, "enabled", false)
+  retained_backups = lookup(var.backup_configuration, "retained_backups", null)
+  retention_unit   = lookup(var.backup_configuration, "retention_unit", null)
+}
+
+
+
 resource "random_string" "root_password" {
   length           = 16
   override_special = "%*()-_=+[]{}?"
@@ -29,17 +41,29 @@ resource "google_sql_database_instance" "default" {
       allocated_ip_range                            =var.allocated_ip_range
       enable_private_path_for_google_cloud_services = false
     }
-#    dynamic "database_flags" {
-#      for_each = var.database_flags
-#      content {
-#        name  = database_flags.value.name
-#        value = database_flags.value.value
-#      }
-#    }
-    backup_configuration {
-      enabled = true
-      binary_log_enabled = var.binary_log_enable
+    dynamic "backup_configuration" {
+      for_each = local.is_secondary_instance ? [] : [var.backup_configuration]
+      content {
+        enabled                        = local.backups_enabled
+        start_time                     = lookup(backup_configuration.value, "start_time", null)
+        location                       = lookup(backup_configuration.value, "location", null)
+        point_in_time_recovery_enabled = local.point_in_time_recovery_enabled
+        transaction_log_retention_days = lookup(backup_configuration.value, "transaction_log_retention_days", null)
+
+        dynamic "backup_retention_settings" {
+          for_each = local.retained_backups != null || local.retention_unit != null ? [var.backup_configuration] : []
+          content {
+            retained_backups = local.retained_backups
+            retention_unit   = local.retention_unit
+          }
+        }
+      }
     }
+
+    #backup_configuration {
+    #  enabled = true
+    #  binary_log_enabled = var.binary_log_enable
+   # }
   }
   root_password = random_string.root_password.result
 }
