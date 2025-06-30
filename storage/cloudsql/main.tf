@@ -60,7 +60,7 @@ resource "google_sql_database_instance" "default" {
       }
     }
     dynamic "deny_maintenance_period" {
-      for_each = local.is_secondary_instance ? [] : var.deny_maintenance_period
+      for_each =  var.deny_maintenance_period
       content {
         end_date   = lookup(deny_maintenance_period.value, "end_date", null)
         start_date = lookup(deny_maintenance_period.value, "start_date", null)
@@ -69,7 +69,7 @@ resource "google_sql_database_instance" "default" {
     }
 
     dynamic "maintenance_window" {
-      for_each = local.is_secondary_instance ? [] : ["maintenance_window"]
+      for_each = ["maintenance_window"]
       content {
         day          = var.maintenance_window_day
         hour         = var.maintenance_window_hour
