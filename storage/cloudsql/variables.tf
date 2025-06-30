@@ -87,18 +87,21 @@ variable "backup_configuration" {
 variable "maintenance_window_day" {
   description = "The day of week (1-7) for the Cloud SQL instance maintenance."
   type        = number
+  default     = null
   #default     = 1
 }
 
 variable "maintenance_window_hour" {
   description = "The hour of day (0-23) maintenance window for the Cloud SQL instance maintenance."
   type        = number
+  default     = null
   #default     = 23
 }
 
 variable "maintenance_window_update_track" {
   description = "The update track of maintenance window for the Cloud SQL instance maintenance.Can be either `canary` or `stable`."
   type        = string
+  default     = ""
   #default     = "canary"
 }
 
