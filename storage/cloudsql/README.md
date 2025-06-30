@@ -13,7 +13,7 @@ No requirements.
 
 ## Example for SQL server
 ```hcl
-With allocated ip range:
+With allocated ip range for cloud sql enterprise:
 
 locals {
   project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
@@ -21,7 +21,7 @@ locals {
 }
 
 terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=main"
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=sql_2"
 }
 
 include {
@@ -31,31 +31,78 @@ include {
 
 inputs = {
   project_id          = local.project
-  db_name             = "db-mvue-poc"
+  db_name             = "db-test-123"
   db_machine_type     = "db-custom-1-3840"
   region              = "us-west1"
   vpc_id              = "projects/nonprod-shared-l2/global/networks/eqx-nonprod"
   allocated_ip_range = "ds-mvue-poc-postgresql"
   database_version    = "POSTGRES_13"
   availability_type   = "ZONAL"
-  deletion_protection = false
-  binary_log_enable   = false
+  deletion_protection = true
+  #binary_log_enable   = false
 
   labels = {
     costcenter   = "607"
-    department   = "it-analytics"
+    department   = "ccoe"
     projectname  = local.project
     projectcode  = local.project
     environment  = "dev"
-    application  = "mvue"
+    application  = "test"
     application-role = ""
     cloud-service-name = "gcp"
     data-classification = "internal"
-    data-owner  = "rosjohn"
-    deployment-date = "15-01-2025"
+    data-owner  = "dsubbaian"
+    deployment-date = "30-06-2025"
     software-version = "na"
   }
 }
+
+
+for cloud sql enterprise plus:
+
+locals {
+  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
+  project          = local.project_vars.locals.project_id
+}
+
+terraform {
+  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//storage/cloudsql?ref=sql_2"
+}
+
+include {
+  path = find_in_parent_folders()
+}
+
+
+inputs = {
+  project_id          = local.project
+  db_name             = "db-test-sql-plus"
+  edition = "ENTERPRISE_PLUS"
+  db_machine_type     = "db-perf-optimized-N-2"
+  region              = "us-west1"
+  vpc_id              = "projects/nonprod-shared-l2/global/networks/eqx-nonprod"
+  allocated_ip_range = "ds-mvue-poc-postgresql"
+  database_version    = "POSTGRES_13"
+  availability_type   = "ZONAL"
+  deletion_protection = true
+  #binary_log_enable   = false
+
+  labels = {
+    costcenter   = "607"
+    department   = "ccoe"
+    projectname  = local.project
+    projectcode  = local.project
+    environment  = "dev"
+    application  = "test"
+    application-role = ""
+    cloud-service-name = "gcp"
+    data-classification = "internal"
+    data-owner  = "dsubbaian"
+    deployment-date = "30-06-2025"
+    software-version = "na"
+  }
+}
+
 
 
 
