@@ -34,6 +34,7 @@ resource "google_sql_database_instance" "default" {
     tier = var.db_machine_type
     edition             = var.edition
     availability_type = var.availability_type
+    deletion_protection_enabled  = var.deletion_protection_enabled
     user_labels = var.labels
     ip_configuration {
       ipv4_enabled                                  = false
