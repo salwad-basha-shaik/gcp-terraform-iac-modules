@@ -13,7 +13,6 @@ resource "google_sql_user" "root" {
 resource "google_sql_database_instance" "default" {
   name                = var.db_name
   project             = var.project_id
-  edition             = var.edition
   region              = var.region
   database_version    = var.database_version
   deletion_protection = var.deletion_protection
@@ -21,6 +20,7 @@ resource "google_sql_database_instance" "default" {
 
   settings {
     tier = var.db_machine_type
+    edition             = var.edition
     availability_type = var.availability_type
     user_labels = var.labels
     ip_configuration {
