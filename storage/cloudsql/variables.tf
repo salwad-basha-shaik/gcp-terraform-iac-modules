@@ -73,10 +73,10 @@ variable "binary_log_enable" {
 variable "backup_configuration" {
   description = "The backup_configuration settings subblock for the database setings"
   type = object({
-    enabled                        = optional(bool, false)
+    enabled                        = optional(bool, true)
     start_time                     = optional(string)
     location                       = optional(string)
-    point_in_time_recovery_enabled = optional(bool, false)
+    point_in_time_recovery_enabled = optional(bool, true)
     transaction_log_retention_days = optional(string)
     retained_backups               = optional(number)
     retention_unit                 = optional(string)
@@ -87,19 +87,19 @@ variable "backup_configuration" {
 variable "maintenance_window_day" {
   description = "The day of week (1-7) for the Cloud SQL instance maintenance."
   type        = number
-  default     = 1
+  #default     = 1
 }
 
 variable "maintenance_window_hour" {
   description = "The hour of day (0-23) maintenance window for the Cloud SQL instance maintenance."
   type        = number
-  default     = 23
+  #default     = 23
 }
 
 variable "maintenance_window_update_track" {
   description = "The update track of maintenance window for the Cloud SQL instance maintenance.Can be either `canary` or `stable`."
   type        = string
-  default     = "canary"
+  #default     = "canary"
 }
 
 variable "deny_maintenance_period" {
