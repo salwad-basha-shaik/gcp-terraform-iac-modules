@@ -42,7 +42,7 @@ resource "google_sql_database_instance" "default" {
       enable_private_path_for_google_cloud_services = false
     }
     dynamic "backup_configuration" {
-      for_each = local.is_secondary_instance ? [] : [var.backup_configuration]
+      for_each = [var.backup_configuration]
       content {
         enabled                        = true
         start_time                     = lookup(backup_configuration.value, "start_time", null)
