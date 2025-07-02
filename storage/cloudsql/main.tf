@@ -1,13 +1,14 @@
-
 locals {
-
   // HA method using REGIONAL availability_type requires point in time recovery to be enabled
-  point_in_time_recovery_enabled = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "point_in_time_recovery_enabled", true) : lookup(var.backup_configuration, "point_in_time_recovery_enabled", false)
-  backups_enabled                = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "enabled", true) : lookup(var.backup_configuration, "enabled", false)
+  // Determine point_in_time_recovery_enabled for PostgreSQL and SQL Server
+  point_in_time_recovery_enabled_pg_sql = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "point_in_time_recovery_enabled", true) : lookup(var.backup_configuration, "point_in_time_recovery_enabled", false)
+
   // Determine binary_log_enabled for MySQL
   binary_log_enabled_mysql              = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "binary_log_enabled", true) : lookup(var.backup_configuration, "binary_log_enabled", false)
+
+  backups_enabled = var.availability_type == "REGIONAL" ? lookup(var.backup_configuration, "enabled", true) : lookup(var.backup_configuration, "enabled", false)
   retained_backups = lookup(var.backup_configuration, "retained_backups", null)
-  retention_unit   = lookup(var.backup_configuration, "retention_unit", null)
+  retention_unit = lookup(var.backup_configuration, "retention_unit", null)
 }
 
 
@@ -53,10 +54,10 @@ resource "google_sql_database_instance" "default" {
         location     = lookup(backup_configuration.value, "location", null)
 
         // Conditionally set point_in_time_recovery_enabled or binary_log_enabled
-        # PostgreSQL and SQL Server
-        point_in_time_recovery_enabled = substr(var.database_version, 0, 8) == "POSTGRES" || substr(var.database_version, 0, 8) == "SQLSERVE" ? local.point_in_time_recovery_enabled_pg_sql : null
-        # MySQL
-        binary_log_enabled             = substr(var.database_version, 0, 5) == "MYSQL" ? local.binary_log_enabled_mysql : null
+        // PostgreSQL and SQL Server
+        point_in_time_recovery_enabled = (substr(var.database_version, 0, 8) == "POSTGRES" || substr(var.database_version, 0, 8) == "SQLSERVE") ? local.point_in_time_recovery_enabled_pg_sql : null
+        // MySQL
+        binary_log_enabled             = (substr(var.database_version, 0, 5) == "MYSQL") ? local.binary_log_enabled_mysql : null
 
         transaction_log_retention_days = lookup(backup_configuration.value, "transaction_log_retention_days", null)
 
