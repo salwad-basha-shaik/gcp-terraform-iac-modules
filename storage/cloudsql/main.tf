@@ -42,14 +42,20 @@ resource "google_sql_database_instance" "default" {
       allocated_ip_range                            =var.allocated_ip_range
       enable_private_path_for_google_cloud_services = false
     }
+
     dynamic "backup_configuration" {
       for_each = [var.backup_configuration]
       content {
-        enabled                        = true
-        start_time                     = lookup(backup_configuration.value, "start_time", null)
-        location                       = lookup(backup_configuration.value, "location", null)
-        point_in_time_recovery_enabled = true
-        #point_in_time_recovery_enabled = local.point_in_time_recovery_enabled
+        enabled      = true
+        start_time   = lookup(backup_configuration.value, "start_time", null)
+        location     = lookup(backup_configuration.value, "location", null)
+
+        // Conditionally set point_in_time_recovery_enabled or binary_log_enabled
+        # PostgreSQL and SQL Server
+        point_in_time_recovery_enabled = substr(var.database_version, 0, 8) == "POSTGRES" || substr(var.database_version, 0, 8) == "SQLSERVE" ? local.point_in_time_recovery_enabled_pg_sql : null
+        # MySQL
+        binary_log_enabled             = substr(var.database_version, 0, 5) == "MYSQL" ? local.binary_log_enabled_mysql : null
+
         transaction_log_retention_days = lookup(backup_configuration.value, "transaction_log_retention_days", null)
 
         dynamic "backup_retention_settings" {
@@ -61,6 +67,7 @@ resource "google_sql_database_instance" "default" {
         }
       }
     }
+
     dynamic "deny_maintenance_period" {
       for_each =  var.deny_maintenance_period
       content {
