@@ -17,7 +17,7 @@ variable "db_machine_type" {
 variable "edition" {
   description = "The edition of the Cloud SQL instance, can be ENTERPRISE or ENTERPRISE_PLUS."
   type        = string
-  default     = "ENTERPRISE"
+  #default     = "ENTERPRISE"
 }
 
 variable "zone" {
