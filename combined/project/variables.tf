@@ -48,8 +48,8 @@ variable "billing_account" {
 }
 
 variable "services_to_enable" {
-  type = map(string)
-  default = null
+  type = any
+  #default = null
 }
 
 
