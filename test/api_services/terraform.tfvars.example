@@ -1,0 +1,44 @@
+# Example terraform.tfvars file for testing API Services module
+# Copy this file to terraform.tfvars and update with your values
+
+# Required: Your GCP Project ID
+project_id = "your-project-id-here"
+
+# Optional: Override default region
+region = "us-central1"
+
+# Optional: Override default services to enable
+services_to_enable = {
+  # Core compute services
+  compute    = "compute.googleapis.com"
+  container  = "container.googleapis.com"
+  
+  # Storage services
+  storage    = "storage.googleapis.com"
+  bigquery   = "bigquery.googleapis.com"
+  cloudsql   = "sqladmin.googleapis.com"
+  
+  # Serverless services
+  functions  = "cloudfunctions.googleapis.com"
+  run        = "run.googleapis.com"
+  
+  # Networking
+  dns        = "dns.googleapis.com"
+  
+  # IAM
+  iam        = "iam.googleapis.com"
+  
+  # Resource management
+  cloudresourcemanager = "cloudresourcemanager.googleapis.com"
+}
+
+# Optional: Configure service management behavior
+disable_dependent_services = true
+disable_on_destroy         = false
+
+# Optional: Configure timeouts
+timeouts = {
+  create = "10m"
+  update = "10m"
+  delete = "10m"
+}
