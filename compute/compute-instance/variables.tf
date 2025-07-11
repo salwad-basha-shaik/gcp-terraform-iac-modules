@@ -25,9 +25,10 @@ variable "vm" {
       owner = string
       environment = string
       costcenter   = string
-      department   = string
-      projectname  = string
-      projectcode  = string
+      platform   = string
+      #department   = string
+      #projectname  = string
+     # projectcode  = string
       application  = string
       application-role = string
       cloud-service-name = string
