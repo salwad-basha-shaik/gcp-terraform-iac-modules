@@ -134,7 +134,7 @@ variable "labels" {
     deployment-date = string
     software-version = string
     owner = string
-    managed-by = string
+    management = string
     team-dl = string
   })
   #validation {
