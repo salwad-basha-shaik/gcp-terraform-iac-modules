@@ -30,7 +30,7 @@ variable "vm" {
       #projectname  = string
      # projectcode  = string
       application  = string
-      application-role = string
+      #application-role = string
       cloud-service-name = string
       data-classification = string
       data-owner  = string
