@@ -91,6 +91,7 @@ variable "enable_services" {
 }
 
 
+# Monitoring Alert Policies
 variable "monitoring_alert_policies" {
   description = "Map of monitoring alert policy configurations to create for the project."
   type = map(object({
@@ -98,26 +99,33 @@ variable "monitoring_alert_policies" {
     combiner              = string # "OR", "AND", "AND_WITH_NULL_VALUED_RESULTS"
     conditions            = list(object({
       display_name        = string
-      # filter              = string # <--- REMOVE THIS LINE
+      filter_template     = string # This will contain a placeholder for project_id (e.g., "{{PROJECT_ID}}")
       duration            = string # e.g., "60s", "300s"
-      comparison          = string
+      comparison          = string # e.g., "COMPARISON_GT" (greater than), "COMPARISON_LT" (less than)
       threshold           = number
       aggregations        = optional(list(object({
-        alignment_period   = string
-        per_series_aligner = string
-        group_by_fields    = optional(list(string), [])
+        alignment_period   = string # e.g., "60s"
+        per_series_aligner = string # e.g., "ALIGN_RATE", "ALIGN_MEAN"
+        group_by_fields    = optional(list(string), []) # e.g., ["resource.instance_id"]
       })), [])
       trigger             = optional(list(object({
         count             = optional(number)
         percent           = optional(number)
       })), [])
     }))
-    notification_channels = optional(list(string), [])
+    notification_channels = optional(list(string), []) # List of Monitoring Notification Channel IDs
     documentation         = optional(list(object({
       content             = string
       mime_type           = optional(string, "text/markdown")
     })), [])
     enabled               = optional(bool, true)
   }))
-  default = {}
+  default = {} # Default to an empty map
+}
+
+# Notification Channel ID (example - you'll provide its value)
+variable "email_notification_channel_id" {
+  description = "The ID of a pre-existing email notification channel for alerts. E.g., projects/YOUR_PROJECT_ID/notificationChannels/123456789"
+  type        = string
+  # No default here, as it should be provided by the user if policies use it.
 }
