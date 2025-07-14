@@ -20,6 +20,35 @@ variable "parent_type" {
   default     = null
 }
 
+variable "environment" {
+  description = "The environment in which the resource is deployed."
+  type        = string
+  validation {
+    condition     = length(var.environment) <= 4
+    error_message = "The environment must be a string with a maximum length of 4 characters.."
+  }
+}
+
+variable "platform" {
+  description = "The platform of the application"
+  type        = string
+
+  validation {
+    condition     = length(var.platform) >= 2 && length(var.platform) <= 15
+    error_message = "Platform must be between 2 and 15 characters long."
+  }
+}
+
+variable "application_name" {
+  description = "The name of the application"
+  type        = string
+
+  validation {
+    condition     = length(var.application_name) <= 15
+    error_message = "Application name must be 15 characters or fewer."
+  }
+}
+
 variable "role_bindings" {
   description = "List of role bindings"
   type        = map(object({
