@@ -90,7 +90,8 @@ variable "enable_services" {
   default     = [] # Default to an empty list, so no APIs are enabled if not specified
 }
 
-# Monitoring Alert Policies
+# variables.tf (only the monitoring_alert_policies variable needs adjustment)
+
 variable "monitoring_alert_policies" {
   description = "Map of monitoring alert policy configurations to create for the project."
   type = map(object({
@@ -98,33 +99,29 @@ variable "monitoring_alert_policies" {
     combiner              = string # "OR", "AND", "AND_WITH_NULL_VALUED_RESULTS"
     conditions            = list(object({
       display_name        = string
-      filter              = string # Monitoring filter, e.g., "metric.type=\"compute.googleapis.com/instance/cpu/utilization\" resource.type=\"gce_instance\""
+      filter              = string # Monitoring filter
       duration            = string # e.g., "60s", "300s"
-      comparison          = string # e.g., "COMPARISON_GT" (greater than), "COMPARISON_LT" (less than)
-      threshold           = number
+      # Moved comparison and threshold into a nested object to match trigger_value
+      trigger_value_config = object({ # New nested object for trigger_value
+        comparison        = string # e.g., "COMPARISON_GT", "COMPARISON_LT"
+        threshold         = number
+      })
       aggregations        = optional(list(object({
-        alignment_period   = string # e.g., "60s"
-        per_series_aligner = string # e.g., "ALIGN_RATE", "ALIGN_MEAN"
-        group_by_fields    = optional(list(string), []) # e.g., ["resource.instance_id"]
+        alignment_period   = string
+        per_series_aligner = string
+        group_by_fields    = optional(list(string), [])
       })), [])
       trigger             = optional(list(object({
         count             = optional(number)
         percent           = optional(number)
       })), [])
     }))
-    notification_channels = optional(list(string), []) # List of Monitoring Notification Channel IDs
+    notification_channels = optional(list(string), [])
     documentation         = optional(list(object({
       content             = string
       mime_type           = optional(string, "text/markdown")
     })), [])
     enabled               = optional(bool, true)
   }))
-  default = {} # Default to an empty map
-}
-
-# Notification Channel ID (example - you'll provide its value)
-variable "email_notification_channel_id" {
-  description = "The ID of a pre-existing email notification channel for alerts. E.g., projects/YOUR_PROJECT_ID/notificationChannels/123456789"
-  type        = string
-  # No default here, as it should be provided by the user if policies use it.
+  default = {}
 }

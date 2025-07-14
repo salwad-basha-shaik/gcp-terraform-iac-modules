@@ -52,7 +52,7 @@ resource "google_project_service" "project_apis" {
 resource "google_monitoring_alert_policy" "project_alert_policies" {
   for_each = var.monitoring_alert_policies # Iterate over the map of alert policy definitions
 
-  project  = google_project.new_project.project_id
+  project      = google_project.new_project.project_id
   display_name = each.value.display_name
   combiner     = each.value.combiner
 
@@ -61,14 +61,20 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
     for_each = each.value.conditions
     content {
       display_name = conditions.value.display_name
-      
+
       # Condition Threshold for metric-based alerts
       condition_threshold {
-        filter     = conditions.value.filter
-        duration   = conditions.value.duration
-        comparison = conditions.value.comparison
-        threshold  = conditions.value.threshold
-        
+        filter   = conditions.value.filter
+        duration = conditions.value.duration
+
+        # --- THIS IS THE CORRECTED PART ---
+        # threshold and comparison must be inside trigger_value block
+        trigger_value {
+          comparison = conditions.value.comparison
+          threshold  = conditions.value.threshold
+        }
+        # --- END CORRECTED PART ---
+
         # Optional: Aggregations for processing metric data (e.g., mean CPU over 5 min)
         dynamic "aggregations" {
           for_each = lookup(conditions.value, "aggregations", [])
@@ -78,12 +84,15 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
             group_by_fields    = lookup(aggregations.value, "group_by_fields", null)
           }
         }
-        
+
         # Optional: Trigger for percentage-based alerts (e.g., % of healthy instances)
+        # This 'trigger' block here is for the overall alert policy's conditions,
+        # often used with absent conditions or percent-of-total calculations.
+        # It's distinct from 'trigger_value' for the threshold.
         dynamic "trigger" {
           for_each = lookup(conditions.value, "trigger", [])
           content {
-            count = lookup(trigger.value, "count", null)
+            count   = lookup(trigger.value, "count", null)
             percent = lookup(trigger.value, "percent", null)
           }
         }
@@ -101,7 +110,7 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
   dynamic "documentation" {
     for_each = try(each.value.documentation, [])
     content {
-      content = documentation.value.content
+      content   = documentation.value.content
       mime_type = lookup(documentation.value, "mime_type", "text/markdown")
     }
   }
