@@ -52,7 +52,7 @@ resource "google_project_service" "project_apis" {
 resource "google_monitoring_alert_policy" "project_alert_policies" {
   for_each = var.monitoring_alert_policies # Iterate over the map of alert policy definitions
 
-  project      = local.project_id # Reference the newly created project
+  project  = google_project.new_project.project_id
   display_name = each.value.display_name
   combiner     = each.value.combiner
 
