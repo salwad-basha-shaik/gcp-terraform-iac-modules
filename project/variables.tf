@@ -90,7 +90,6 @@ variable "enable_services" {
   default     = [] # Default to an empty list, so no APIs are enabled if not specified
 }
 
-# variables.tf (only the monitoring_alert_policies variable needs adjustment)
 
 variable "monitoring_alert_policies" {
   description = "Map of monitoring alert policy configurations to create for the project."
@@ -101,11 +100,8 @@ variable "monitoring_alert_policies" {
       display_name        = string
       filter              = string # Monitoring filter
       duration            = string # e.g., "60s", "300s"
-      # Moved comparison and threshold into a nested object to match trigger_value
-      trigger_value_config = object({ # New nested object for trigger_value
-        comparison        = string # e.g., "COMPARISON_GT", "COMPARISON_LT"
-        threshold         = number
-      })
+      comparison          = string # <-- Directly under conditions.value
+      threshold           = number # <-- Directly under conditions.value
       aggregations        = optional(list(object({
         alignment_period   = string
         per_series_aligner = string
@@ -116,12 +112,7 @@ variable "monitoring_alert_policies" {
         percent           = optional(number)
       })), [])
     }))
-    notification_channels = optional(list(string), [])
-    documentation         = optional(list(object({
-      content             = string
-      mime_type           = optional(string, "text/markdown")
-    })), [])
-    enabled               = optional(bool, true)
+    # ... rest of the monitoring_alert_policies variable ...
   }))
   default = {}
 }

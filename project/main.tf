@@ -64,16 +64,10 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
 
       # Condition Threshold for metric-based alerts
       condition_threshold {
-        filter   = conditions.value.filter
-        duration = conditions.value.duration
-
-        # --- THIS IS THE CORRECTED PART ---
-        # threshold and comparison must be inside trigger_value block
-        trigger_value {
-          comparison = conditions.value.comparison
-          threshold  = conditions.value.threshold
-        }
-        # --- END CORRECTED PART ---
+        filter     = conditions.value.filter
+        duration   = conditions.value.duration
+        comparison = conditions.value.comparison # <-- Moved back here
+        threshold  = conditions.value.threshold  # <-- Moved back here
 
         # Optional: Aggregations for processing metric data (e.g., mean CPU over 5 min)
         dynamic "aggregations" {
@@ -85,10 +79,9 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
           }
         }
 
-        # Optional: Trigger for percentage-based alerts (e.g., % of healthy instances)
-        # This 'trigger' block here is for the overall alert policy's conditions,
-        # often used with absent conditions or percent-of-total calculations.
-        # It's distinct from 'trigger_value' for the threshold.
+        # The 'trigger' block here is for the overall alert policy's conditions
+        # when dealing with "percentage of good" or "count" based triggers,
+        # not the threshold value.
         dynamic "trigger" {
           for_each = lookup(conditions.value, "trigger", [])
           content {
