@@ -98,10 +98,10 @@ variable "monitoring_alert_policies" {
     combiner              = string # "OR", "AND", "AND_WITH_NULL_VALUED_RESULTS"
     conditions            = list(object({
       display_name        = string
-      filter              = string # Monitoring filter
+      # filter              = string # <--- REMOVE THIS LINE
       duration            = string # e.g., "60s", "300s"
-      comparison          = string # <-- Directly under conditions.value
-      threshold           = number # <-- Directly under conditions.value
+      comparison          = string
+      threshold           = number
       aggregations        = optional(list(object({
         alignment_period   = string
         per_series_aligner = string
@@ -112,7 +112,12 @@ variable "monitoring_alert_policies" {
         percent           = optional(number)
       })), [])
     }))
-    # ... rest of the monitoring_alert_policies variable ...
+    notification_channels = optional(list(string), [])
+    documentation         = optional(list(object({
+      content             = string
+      mime_type           = optional(string, "text/markdown")
+    })), [])
+    enabled               = optional(bool, true)
   }))
   default = {}
 }
