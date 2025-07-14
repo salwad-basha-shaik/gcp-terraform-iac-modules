@@ -50,27 +50,24 @@ resource "google_project_service" "project_apis" {
 # Google Cloud Monitoring Alert Policies
 # --------------------------------------------------------------
 resource "google_monitoring_alert_policy" "project_alert_policies" {
-  for_each = var.monitoring_alert_policies # Iterate over the map of alert policy definitions
+  for_each = var.monitoring_alert_policies
 
-  project  = google_project.new_project.project_id
+  project      = google_project.new_project.project_id
   display_name = each.value.display_name
   combiner     = each.value.combiner
 
-  # Dynamic block for conditions, allowing multiple conditions per policy
   dynamic "conditions" {
     for_each = each.value.conditions
     content {
       display_name = conditions.value.display_name
 
-      # Condition Threshold for metric-based alerts
       condition_threshold {
-        # Construct the filter string by replacing the placeholder with local.project_id
-        filter     = replace(conditions.value.filter_template, "{{PROJECT_ID}}", local.project_id) # <-- Corrected filter usage
+        filter     = replace(conditions.value.filter_template, "{{PROJECT_ID}}", local.project_id)
         duration   = conditions.value.duration
         comparison = conditions.value.comparison
-        threshold  = conditions.value.threshold
+        # THIS IS THE CORRECTED LINE:
+        threshold_value = conditions.value.threshold # <--- CHANGED FROM 'threshold' TO 'threshold_value'
 
-        # Optional: Aggregations for processing metric data (e.g., mean CPU over 5 min)
         dynamic "aggregations" {
           for_each = lookup(conditions.value, "aggregations", [])
           content {
@@ -80,7 +77,6 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
           }
         }
 
-        # Optional: Trigger for percentage-based alerts (e.g., % of healthy instances)
         dynamic "trigger" {
           for_each = lookup(conditions.value, "trigger", [])
           content {
@@ -89,16 +85,14 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
           }
         }
       }
-      # You can add other condition types like 'condition_absent' here if needed
-      # condition_absent {}
     }
   }
 
-  # Optional: Notification Channels where alerts are sent (e.g., email, PagerDuty)
-  # These require the full resource ID of existing notification channels.
-  notification_channels = try(each.value.notification_channels, [])
+  notification_channels = [
+    for channel_template in try(each.value.notification_channels, []) :
+    replace(channel_template, "{{EMAIL_CHANNEL_ID}}", var.email_notification_channel_id)
+  ]
 
-  # Optional: Documentation to include in the alert notification
   dynamic "documentation" {
     for_each = try(each.value.documentation, [])
     content {
@@ -107,5 +101,5 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
     }
   }
 
-  enabled = try(each.value.enabled, true) # Policy enabled by default
+  enabled = try(each.value.enabled, true)
 }
