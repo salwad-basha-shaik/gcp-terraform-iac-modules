@@ -83,3 +83,9 @@ variable "billing_account" {
   description = "The ID of the billing account to associate this project with"
   type        = string
 }
+
+variable "enable_services" {
+  description = "A list of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])"
+  type        = list(string)
+  default     = [] # Default to an empty list, so no APIs are enabled if not specified
+}

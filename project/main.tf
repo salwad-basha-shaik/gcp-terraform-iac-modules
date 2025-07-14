@@ -20,3 +20,14 @@ resource "google_project_iam_binding" "project_binding" {
  role    = each.value.role_name
  members = each.value.members
 }
+
+resource "google_project_service" "project_apis" {
+  for_each = toset(var.enable_services) # Iterate over the list of service names
+
+  project = google_project.new_project.project_id
+  service = each.key
+  
+  # Set to false to prevent Terraform from attempting to disable the API on 'terraform destroy'
+  # which can lead to issues if other resources depend on the API.
+  disable_on_destroy = false 
+}
