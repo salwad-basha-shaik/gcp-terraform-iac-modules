@@ -45,20 +45,18 @@ resource "google_project_service" "project_apis" {
   disable_on_destroy = false
 }
 
-# --------------------------------------------------------------
+ --------------------------------------------------------------
 # Google Cloud Monitoring Notification Channels
 # --------------------------------------------------------------
 resource "google_monitoring_notification_channel" "email_notification_channels" {
-  for_each = toset(var.email_notification_recipient) # Iterates over list of email addresses
+  for_each = toset(var.email_notification_recipient)
 
   project      = local.project_id
-  display_name = "${var.email_notification_display_name} - ${each.key}" # Appends recipient to display name
+  display_name = "${var.email_notification_display_name} - ${each.key}"
   type         = "email"
   labels = {
-    "email_address" = each.key # 'each.key' is the individual email address
+    "email_address" = each.key
   }
-
-  # REMOVED: sensitivity = "NONE" # This argument is not supported
 
   enabled     = true
 
@@ -68,30 +66,27 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 }
 
 # --------------------------------------------------------------
-# Local variables for transforming alert policy definitions
-# (ADD/UPDATE THIS LOCALS BLOCK)
+# Local variables for the entire module
+# THIS IS THE CRITICAL CORRECTION
 # --------------------------------------------------------------
 locals {
-  # (Keep your project_id local here, it's already defined)
-  project  = local.project_id
+  # >>>>>> THIS LINE MUST BE HERE AND CORRECTLY DEFINED <<<<<<
+  # It defines the project_id local variable based on the google_project resource.
+  project      = local.project_id
 
   # Dynamically determine the list of notification channel IDs from the created resources
-  # This list contains actual GCP resource IDs, not templates
-  all_email_notification_channel_ids = google_monitoring_notification_channels.email_notification_channels.*.id
+  # This line REFERENCES the resource block defined just above this locals block.
+  all_email_notification_channel_ids = google_monitoring_notification_channel.email_notification_channels.*.id
 
   # Transform the raw alert policies from variables into a format
-  # This involves replacing the EMAIL_CHANNEL_ID placeholder with the actual list of IDs
   transformed_monitoring_alert_policies = {
     for policy_key, policy_value in var.monitoring_alert_policies : policy_key => {
       display_name = policy_value.display_name
       combiner     = policy_value.combiner
-      conditions   = policy_value.conditions # Conditions are passed as-is; {{PROJECT_ID}} handled below
+      conditions   = policy_value.conditions
       documentation = policy_value.documentation
       enabled       = policy_value.enabled
       
-      # Here, replace the placeholder for each channel string if it exists
-      # If the original notification_channels list contains "{{EMAIL_CHANNEL_ID}}",
-      # it will be replaced by the entire list of actual channel IDs.
       notification_channels = flatten([
         for channel_ref_template in try(policy_value.notification_channels, []) :
         channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
