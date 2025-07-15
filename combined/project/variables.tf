@@ -48,70 +48,71 @@ variable "billing_account" {
 }
 
 variable "services_to_enable" {
-  type        = list(string)
-  default     = [
-        "analyticshub.googleapis.com",
-        "apigee.googleapis.com",
-        "appengine.googleapis.com",
-        "appengineflex.googleapis.com",
-        "appenginereporting.googleapis.com",
-        "artifactregistry.googleapis.com",
-        "autoscaling.googleapis.com",
-        "bigquery.googleapis.com",
-        "bigqueryconnection.googleapis.com",
-        "bigquerydatapolicy.googleapis.com",
-        "bigquerydatatransfer.googleapis.com",
-        "bigquerymigration.googleapis.com",
-        "bigqueryreservation.googleapis.com",
-        "bigquerystorage.googleapis.com",
-        "cloudaicompanion.googleapis.com",
-        "cloudapis.googleapis.com",
-        "cloudasset.googleapis.com",
-        "cloudbuild.googleapis.com",
-        "cloudfunctions.googleapis.com",
-        "cloudprofiler.googleapis.com",
-        "cloudresourcemanager.googleapis.com",
-        "cloudscheduler.googleapis.com",
-        "cloudtrace.googleapis.com",
-        "composer.googleapis.com",
-        "compute.googleapis.com",
-        "container.googleapis.com",
-        "containeranalysis.googleapis.com",
-        "containerfilesystem.googleapis.com",
-        "containerregistry.googleapis.com",
-        "containerscanning.googleapis.com",
-        "dataflow.googleapis.com",
-        "dataform.googleapis.com",
-        "datapipelines.googleapis.com",
-        "dataplex.googleapis.com",
-        "datastore.googleapis.com",
-        "deploymentmanager.googleapis.com",
-        "dns.googleapis.com",
-        "eventarc.googleapis.com",
-        "gkebackup.googleapis.com",
-        "iam.googleapis.com",
-        "iamcredentials.googleapis.com",
-        "iap.googleapis.com",
-        "logging.googleapis.com",
-        "monitoring.googleapis.com",
-        "networkconnectivity.googleapis.com",
-        "networkmanagement.googleapis.com",
-        "osconfig.googleapis.com",
-        "oslogin.googleapis.com",
-        "pubsub.googleapis.com",
-        "recommender.googleapis.com",
-        "run.googleapis.com",
-        "secretmanager.googleapis.com",
-        "servicemanagement.googleapis.com",
-        "servicenetworking.googleapis.com",
-        "serviceusage.googleapis.com",
-        "sql-component.googleapis.com",
-        "sqladmin.googleapis.com",
-        "storage-api.googleapis.com",
-        "storage-component.googleapis.com",
-        "storage.googleapis.com",
-        "vpcaccess.googleapis.com"
-    ]
+  type = map(string)
+  default = {
+    service_analyticshub         = "analyticshub.googleapis.com"
+    service_apigee               = "apigee.googleapis.com"
+    service_appengine            = "appengine.googleapis.com"
+    service_appengineflex        = "appengineflex.googleapis.com"
+    service_appenginereporting   = "appenginereporting.googleapis.com"
+    service_artifactregistry     = "artifactregistry.googleapis.com"
+    service_autoscaling          = "autoscaling.googleapis.com"
+    service_bigquery             = "bigquery.googleapis.com"
+    service_bigqueryconnection   = "bigqueryconnection.googleapis.com"
+    service_bigquerydatapolicy   = "bigquerydatapolicy.googleapis.com"
+    service_bigquerydatatransfer = "bigquerydatatransfer.googleapis.com"
+    service_bigquerymigration    = "bigquerymigration.googleapis.com"
+    service_bigqueryreservation  = "bigqueryreservation.googleapis.com"
+    service_bigquerystorage      = "bigquerystorage.googleapis.com"
+    service_cloudaicompanion     = "cloudaicompanion.googleapis.com"
+    service_cloudapis            = "cloudapis.googleapis.com"
+    service_cloudasset           = "cloudasset.googleapis.com"
+    service_cloudbuild           = "cloudbuild.googleapis.com"
+    service_cloudfunctions       = "cloudfunctions.googleapis.com"
+    service_cloudprofiler        = "cloudprofiler.googleapis.com"
+    service_cloudresourcemanager = "cloudresourcemanager.googleapis.com"
+    service_cloudscheduler       = "cloudscheduler.googleapis.com"
+    service_cloudtrace           = "cloudtrace.googleapis.com"
+    service_composer             = "composer.googleapis.com"
+    service_compute              = "compute.googleapis.com"
+    service_container            = "container.googleapis.com"
+    service_containeranalysis    = "containeranalysis.googleapis.com"
+    service_containerfilesystem  = "containerfilesystem.googleapis.com"
+    service_containerregistry    = "containerregistry.googleapis.com"
+    service_containerscanning    = "containerscanning.googleapis.com"
+    service_dataflow             = "dataflow.googleapis.com"
+    service_dataform             = "dataform.googleapis.com"
+    service_datapipelines        = "datapipelines.googleapis.com"
+    service_dataplex             = "dataplex.googleapis.com"
+    service_datastore            = "datastore.googleapis.com"
+    service_deploymentmanager    = "deploymentmanager.googleapis.com"
+    service_dns                  = "dns.googleapis.com"
+    service_eventarc             = "eventarc.googleapis.com"
+    service_gkebackup            = "gkebackup.googleapis.com"
+    service_iam                  = "iam.googleapis.com"
+    service_iamcredentials       = "iamcredentials.googleapis.com"
+    service_iap                  = "iap.googleapis.com"
+    service_logging              = "logging.googleapis.com"
+    service_monitoring           = "monitoring.googleapis.com"
+    service_networkconnectivity  = "networkconnectivity.googleapis.com"
+    service_networkmanagement    = "networkmanagement.googleapis.com"
+    service_osconfig             = "osconfig.googleapis.com"
+    service_oslogin              = "oslogin.googleapis.com"
+    service_pubsub               = "pubsub.googleapis.com"
+    service_recommender          = "recommender.googleapis.com"
+    service_run                  = "run.googleapis.com"
+    service_secretmanager        = "secretmanager.googleapis.com"
+    service_servicemanagement    = "servicemanagement.googleapis.com"
+    service_servicenetworking    = "servicenetworking.googleapis.com"
+    service_serviceusage         = "serviceusage.googleapis.com"
+   # service_source               = "source.googleapis.com"
+    service_sql_component        = "sql-component.googleapis.com"
+    service_sqladmin             = "sqladmin.googleapis.com"
+    service_storage_api          = "storage-api.googleapis.com"
+    service_storage_component    = "storage-component.googleapis.com"
+    service_storage              = "storage.googleapis.com"
+    service_vpcaccess            = "vpcaccess.googleapis.com"
+  }
 }
 
 
