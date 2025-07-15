@@ -45,7 +45,7 @@ resource "google_project_service" "project_apis" {
   disable_on_destroy = false
 }
 
- --------------------------------------------------------------
+# --------------------------------------------------------------
 # Google Cloud Monitoring Notification Channels
 # --------------------------------------------------------------
 resource "google_monitoring_notification_channel" "email_notification_channels" {
