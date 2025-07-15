@@ -1,5 +1,4 @@
-# main.tf (Your current, consolidated Terraform configuration for the project)
-
+# main.tf 
 # --------------------------------------------------------------
 # Google Cloud Project Creation
 # --------------------------------------------------------------
