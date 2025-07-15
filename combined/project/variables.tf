@@ -48,8 +48,8 @@ variable "billing_account" {
 }
 
 variable "services_to_enable" {
-  type = any
-  #default = null
+  type        = list(string)
+  default     = []
 }
 
 
