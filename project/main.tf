@@ -73,7 +73,7 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 # --------------------------------------------------------------
 locals {
   # (Keep your project_id local here, it's already defined)
-  project_id = google_project.new_project.project_id # Ensure this is present and correct
+  project  = local.project_id
 
   # Dynamically determine the list of notification channel IDs from the created resources
   # This list contains actual GCP resource IDs, not templates
