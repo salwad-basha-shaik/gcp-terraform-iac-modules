@@ -6,15 +6,9 @@
 resource "google_project" "new_project" {
   name        = var.project_name
   project_id  = var.project_id
-
-  # Conditional attachment to Organization or Folder
-  # NOTE: folder_id here expects just the numeric ID, e.g., "869193926441"
   org_id      = var.use_organization ? var.org_id : null
   folder_id   = var.use_organization ? null : "${var.parent_type}/${var.parent_folder_id}" # Corrected folder_id format for folders/ID
-
   billing_account = var.billing_account
-
-  # Merge provided labels with common/derived labels
   labels = merge(var.labels, {
     project_id        = var.project_id
     environment       = var.environment
@@ -48,13 +42,9 @@ resource "google_project_iam_binding" "project_binding" {
 # Enable Google Cloud APIs for the Project
 # --------------------------------------------------------------
 resource "google_project_service" "project_apis" {
-  for_each = toset(var.enable_services) # Iterate over the list of service names
-
+  for_each = toset(var.enable_services)
   project = local.project_id # Reference the newly created project
   service = each.key
-
-  # Set to false to prevent Terraform from attempting to disable the API on 'terraform destroy'
-  # which can lead to issues if other resources depend on the API.
   disable_on_destroy = false
 }
 
