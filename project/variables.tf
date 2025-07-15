@@ -114,9 +114,14 @@ variable "monitoring_alert_policies" {
   default = {} # Default to an empty map
 }
 
-# Notification Channel ID (example - you'll provide its value)
-variable "email_notification_channel_id" {
-  description = "The ID of a pre-existing email notification channel for alerts. E.g., projects/YOUR_PROJECT_ID/notificationChannels/123456789"
+variable "email_notification_recipient" {
+  description = "A list of email addresses to receive notifications for alerts."
+  type        = list(string)
+  default     = [] # Set a default empty list if no recipients are needed by default
+}
+
+variable "email_notification_display_name" {
+  description = "The display name for the email notification channels."
   type        = string
-  # No default here, as it should be provided by the user if policies use it.
+  default     = "Terraform Managed Alerts"
 }
