@@ -1,4 +1,4 @@
-# main.tf 
+# main.tf (Your current, consolidated Terraform configuration for the project)
 
 # --------------------------------------------------------------
 # Google Cloud Project Creation
@@ -23,9 +23,11 @@ resource "google_project" "new_project" {
 locals {
   project_id = google_project.new_project.project_id
 
-  # Dynamically determine the ID of the single notification channel
-  # THIS IS SIMPLIFIED: directly reference the single resource's ID
-  all_email_notification_channel_ids = [google_monitoring_notification_channel.email_notification_channel.id]
+  # Dynamically determine the list of notification channel IDs from the created resources
+  # Using a 'for' loop for more robustness when extracting IDs from for_each resources
+  all_email_notification_channel_ids = [
+    for k, v in google_monitoring_notification_channel.email_notification_channels : v.id
+  ]
 
   # Transform the raw alert policies from variables into a format
   transformed_monitoring_alert_policies = {
@@ -36,7 +38,7 @@ locals {
       documentation = policy_value.documentation
       enabled       = policy_value.enabled
       
-      # Here, replace the placeholder with the single actual channel ID
+      # Here, replace the placeholder with the list of actual channel IDs
       notification_channels = flatten([
         for channel_ref_template in try(policy_value.notification_channels, []) :
         channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
@@ -67,14 +69,16 @@ resource "google_project_service" "project_apis" {
 }
 
 # --------------------------------------------------------------
-# Google Cloud Monitoring Notification Channel 
+# Google Cloud Monitoring Notification Channels (BACK TO MULTIPLE CHANNELS)
 # --------------------------------------------------------------
-resource "google_monitoring_notification_channel" "email_notification_channel" { # RESOURCE NAME IS NOW SINGULAR
+resource "google_monitoring_notification_channel" "email_notification_channels" { # RESOURCE NAME IS BACK TO PLURAL
+  for_each = toset(var.email_notification_recipient) # BACK TO USING for_each
+
   project      = local.project_id
-  display_name = var.email_notification_display_name
+  display_name = "${var.email_notification_display_name} - ${each.key}" # Appends recipient to display name
   type         = "email"
   labels = {
-    "email_address" = var.email_notification_recipient # Directly use the single email
+    "email_address" = each.key # 'each.key' is the individual email address
   }
 
   enabled     = true
@@ -85,8 +89,7 @@ resource "google_monitoring_notification_channel" "email_notification_channel" {
 }
 
 # --------------------------------------------------------------
-# Google Cloud Monitoring Alert Policies (UPDATE THIS BLOCK)
-# Now uses the transformed policies from locals
+# Google Cloud Monitoring Alert Policies
 # --------------------------------------------------------------
 resource "google_monitoring_alert_policy" "project_alert_policies" {
   for_each = local.transformed_monitoring_alert_policies
