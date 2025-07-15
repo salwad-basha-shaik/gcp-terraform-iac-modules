@@ -46,8 +46,7 @@ resource "google_project_service" "project_apis" {
 }
 
 # --------------------------------------------------------------
-# Google Cloud Monitoring Notification Channels (ADD THIS BLOCK FOR MULTIPLE RECIPIENTS)
-# This was defined earlier, but seems to be missing from your full main.tf
+# Google Cloud Monitoring Notification Channels
 # --------------------------------------------------------------
 resource "google_monitoring_notification_channel" "email_notification_channels" {
   for_each = toset(var.email_notification_recipient) # Iterates over list of email addresses
@@ -59,7 +58,8 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
     "email_address" = each.key # 'each.key' is the individual email address
   }
 
-  sensitivity = "NONE"
+  # REMOVED: sensitivity = "NONE" # This argument is not supported
+
   enabled     = true
 
   depends_on = [
