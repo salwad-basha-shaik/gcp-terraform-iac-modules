@@ -39,15 +39,6 @@ variable "platform" {
   }
 }
 
-variable "application_name" {
-  description = "The name of the application"
-  type        = string
-
-  validation {
-    condition     = length(var.application_name) <= 15
-    error_message = "Application name must be 15 characters or fewer."
-  }
-}
 variable "role_bindings" {
   description = "List of role bindings"
   type        = map(object({
