@@ -1,8 +1,5 @@
-# main.tf (Your current, consolidated Terraform configuration for the project)
+# main.tf
 
-# --------------------------------------------------------------
-# Google Cloud Project Creation
-# --------------------------------------------------------------
 resource "google_project" "new_project" {
   name            = var.project_name
   project_id      = var.project_id
@@ -18,64 +15,13 @@ resource "google_project" "new_project" {
 }
 
 # --------------------------------------------------------------
-# Define a local variable for the project ID for easier referencing
+# Define ALL local variables in a single locals block
 # --------------------------------------------------------------
 locals {
+  # This is the correct and only definition for local.project_id
   project_id = google_project.new_project.project_id
-}
-
-# --------------------------------------------------------------
-# IAM Role Bindings for the Project
-# --------------------------------------------------------------
-resource "google_project_iam_binding" "project_binding" {
-  project  = local.project_id
-  for_each = var.role_bindings
-
-  role     = each.value.role_name
-  members  = each.value.members
-}
-
-# --------------------------------------------------------------
-# Enable Google Cloud APIs for the Project
-# --------------------------------------------------------------
-resource "google_project_service" "project_apis" {
-  for_each = toset(var.enable_services)
-  project = local.project_id
-  service = each.key
-  disable_on_destroy = false
-}
-
-# --------------------------------------------------------------
-# Google Cloud Monitoring Notification Channels
-# --------------------------------------------------------------
-resource "google_monitoring_notification_channel" "email_notification_channels" {
-  for_each = toset(var.email_notification_recipient)
-
-  project      = local.project_id
-  display_name = "${var.email_notification_display_name} - ${each.key}"
-  type         = "email"
-  labels = {
-    "email_address" = each.key
-  }
-
-  enabled     = true
-
-  depends_on = [
-    google_project_service.project_apis["monitoring.googleapis.com"]
-  ]
-}
-
-# --------------------------------------------------------------
-# Local variables for the entire module
-# THIS IS THE CRITICAL CORRECTION
-# --------------------------------------------------------------
-locals {
-  # >>>>>> THIS LINE MUST BE HERE AND CORRECTLY DEFINED <<<<<<
-  # It defines the project_id local variable based on the google_project resource.
-  project      = local.project_id
 
   # Dynamically determine the list of notification channel IDs from the created resources
-  # This line REFERENCES the resource block defined just above this locals block.
   all_email_notification_channel_ids = google_monitoring_notification_channel.email_notification_channels.*.id
 
   # Transform the raw alert policies from variables into a format
@@ -95,12 +41,52 @@ locals {
   }
 }
 
+# --------------------------------------
+# IAM Role Bindings for the Project 
+# --------------------------------------
+resource "google_project_iam_binding" "project_binding" {
+  project  = local.project_id
+  for_each = var.role_bindings
+
+  role     = each.value.role_name
+  members  = each.value.members
+}
+
 # --------------------------------------------------------------
-# Google Cloud Monitoring Alert Policies (UPDATE THIS BLOCK)
-# Now uses the transformed policies from locals
+# Enable Google Cloud APIs for the Project (NO CHANGES HERE)
+# --------------------------------------------------------------
+resource "google_project_service" "project_apis" {
+  for_each = toset(var.enable_services)
+  project = local.project_id
+  service = each.key
+  disable_on_destroy = false
+}
+
+# --------------------------------------------------------------
+# Google Cloud Monitoring Notification Channels (NO CHANGES HERE)
+# --------------------------------------------------------------
+resource "google_monitoring_notification_channel" "email_notification_channels" {
+  for_each = toset(var.email_notification_recipient)
+
+  project      = local.project_id # This now correctly refers to the single local.project_id
+  display_name = "${var.email_notification_display_name} - ${each.key}"
+  type         = "email"
+  labels = {
+    "email_address" = each.key
+  }
+
+  enabled     = true
+
+  depends_on = [
+    google_project_service.project_apis["monitoring.googleapis.com"]
+  ]
+}
+
+# --------------------------------------------------------------
+# Google Cloud Monitoring Alert Policies (NO CHANGES HERE)
 # --------------------------------------------------------------
 resource "google_monitoring_alert_policy" "project_alert_policies" {
-  for_each = local.transformed_monitoring_alert_policies # NOW USING THE TRANSFORMED LOCAL
+  for_each = local.transformed_monitoring_alert_policies
 
   project      = local.project_id
   display_name = each.value.display_name
@@ -112,7 +98,6 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
       display_name = conditions.value.display_name
 
       condition_threshold {
-        # Construct the filter string by replacing the placeholder with local.project_id
         filter          = replace(conditions.value.filter_template, "{{PROJECT_ID}}", local.project_id)
         duration        = conditions.value.duration
         comparison      = conditions.value.comparison
@@ -138,7 +123,6 @@ resource "google_monitoring_alert_policy" "project_alert_policies" {
     }
   }
 
-  # These notification_channels are now the final, resolved list of IDs from the local
   notification_channels = each.value.notification_channels
 
   dynamic "documentation" {
