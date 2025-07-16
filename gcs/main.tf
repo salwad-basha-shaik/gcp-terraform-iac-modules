@@ -98,3 +98,4 @@ resource "google_storage_bucket_iam_binding" "bindings" {
   bucket = google_storage_bucket.bucket.name
   role   = each.value.role
   members = each.value.members
+}
