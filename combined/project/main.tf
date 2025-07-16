@@ -9,7 +9,7 @@ resource "google_project" "new_project" {
 }
 
 resource "google_project_service" "example" {
-  for_each = var.services_to_enable
+  for_each = toset(var.services_to_enable)
   
   project = google_project.new_project.project_id
   service = each.value
