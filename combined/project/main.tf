@@ -97,7 +97,7 @@ resource "google_project_iam_member" "container-engine-robot-svc" {
   member = "serviceAccount:service-${google_project.new_project.number}@container-engine-robot.iam.gserviceaccount.com"
 }
 
-resource "google_project_iam_member" "compute-engine-account" {
+resource "google_project_iam_member" "compute-engine-account-svc" {
   project = google_project.new_project.project_id
   depends_on = [time_sleep.wait_60_seconds]
   role   = ["roles/iam.serviceAccountUser", "roles/iam.serviceAccountTokenCreator"]
