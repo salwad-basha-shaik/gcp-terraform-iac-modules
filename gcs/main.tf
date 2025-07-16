@@ -5,7 +5,6 @@ resource "google_storage_bucket" "bucket" {
   storage_class               = var.storage_class
   uniform_bucket_level_access = var.bucket_policy_only
   labels                      = merge(var.labels, {
-    project_id        = var.project_id
     environment       = var.environment
     platform          = var.platform
     created_by = "iac_tool_ran_by_ccoe_team"
