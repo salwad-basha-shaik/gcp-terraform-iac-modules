@@ -1,3 +1,9 @@
+variable "bucket_name" {
+  type        = string
+  description = "The name of the GCS bucket"
+}
+
+
 variable "purpose" {
   description = "The purpose of the resource."
   type        = string
