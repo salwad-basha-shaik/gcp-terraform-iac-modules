@@ -102,7 +102,7 @@ resource "google_project_iam_member" "container-engine-robot-svc" {
 }
 
 resource "google_project_iam_member" "compute-engine-account-svc" {
-  project = google_project.new_project.project_id
+  project = var.svc_project_id
   depends_on = [time_sleep.wait_60_seconds]
   for_each = toset([
     "roles/iam.serviceAccountUser",
