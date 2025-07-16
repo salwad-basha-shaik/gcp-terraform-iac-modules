@@ -32,16 +32,6 @@ variable "platform" {
   }
 }
 
-variable "application_name" {
-  description = "The name of the application"
-  type        = string
-
-  validation {
-    condition     = length(var.application_name) <= 15
-    error_message = "Application name must be 15 characters or fewer."
-  }
-}
-
 variable "project_id" {
   description = "The ID of the project to create the bucket in."
   type        = string

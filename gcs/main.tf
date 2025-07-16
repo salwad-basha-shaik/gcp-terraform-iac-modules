@@ -100,11 +100,3 @@ resource "google_storage_bucket_iam_member" "members" {
   role   = each.value.role
   member = each.value.member
 }
-
-output "bucket_name" {
-  value = google_storage_bucket.bucket.name
-}
-
-output "bucket_url" {
-  value = "gs://${google_storage_bucket.bucket.name}"
-}
