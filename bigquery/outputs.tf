@@ -7,5 +7,5 @@ output "dataset_name" {
 }
 
 output "table_names" {
-  value = google_bigquery_table.table.*.table_id
+  value = [for t in google_bigquery_table.table : t.table_id]
 }
