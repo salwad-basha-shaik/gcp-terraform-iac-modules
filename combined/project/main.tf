@@ -58,7 +58,7 @@ resource "google_project_iam_member" "container-engine-robot" {
 resource "google_project_iam_member" "compute-engine-account" {
   project = google_project.new_project.project_id
   depends_on = [time_sleep.wait_60_seconds]
-  role   = "roles/iam.serviceAccountUser"
+  role   = ["roles/iam.serviceAccountUser", "roles/iam.serviceAccountTokenCreator"]
   member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
 }
 
@@ -100,7 +100,7 @@ resource "google_project_iam_member" "container-engine-robot-svc" {
 resource "google_project_iam_member" "compute-engine-account" {
   project = google_project.new_project.project_id
   depends_on = [time_sleep.wait_60_seconds]
-  role   = "roles/iam.serviceAccountUser"
+  role   = ["roles/iam.serviceAccountUser", "roles/iam.serviceAccountTokenCreator"]
   member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
 }
 
