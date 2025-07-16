@@ -89,14 +89,12 @@ resource "google_storage_bucket" "bucket" {
   }
 }
 
-resource "google_storage_bucket_iam_member" "members" {
-  depends_on = [google_storage_bucket.bucket]
 
+resource "google_storage_bucket_iam_binding" "bindings" {
   for_each = {
-    for m in var.iam_members : "${m.role} ${m.member}" => m
+    for binding in var.iam_bindings : binding.role => binding
   }
 
   bucket = google_storage_bucket.bucket.name
   role   = each.value.role
-  member = each.value.member
-}
+  members = each.value.members

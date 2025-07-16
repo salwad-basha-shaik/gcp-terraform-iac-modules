@@ -76,14 +76,14 @@ variable "force_destroy" {
   default     = false
 }
 
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the bucket."
+
+variable "iam_bindings" {
   type = list(object({
-    role   = string
-    member = string
+    role    = string
+    members = list(string)
   }))
-  default = []
 }
+
 
 variable "retention_policy" {
   description = "Configuration of the bucket's data retention policy for how long objects in the bucket should be retained."
