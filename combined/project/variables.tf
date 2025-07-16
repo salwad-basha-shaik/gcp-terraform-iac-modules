@@ -51,8 +51,8 @@ variable "services_to_enable" {
   type = list(string)
   default = []
 }
-variable "project_name" {
-  description = "Name of the project"
+variable "svc_project_id" {
+  description = "Id of the SVC project"
   type        = string
 }
 
