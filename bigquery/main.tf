@@ -28,7 +28,7 @@ locals {
   }
 }
 
-resource "google_bigquery_dataset" "main" {
+resource "google_bigquery_dataset" "dataset" {
   dataset_id                      = var.dataset_id
   friendly_name                   = var.dataset_name
   description                     = var.description
@@ -67,9 +67,9 @@ resource "google_bigquery_dataset" "main" {
   }
 }
 
-resource "google_bigquery_table" "main" {
+resource "google_bigquery_table" "table" {
   for_each                 = local.tables
-  dataset_id               = google_bigquery_dataset.main.dataset_id
+  dataset_id               = google_bigquery_dataset.dataset.dataset_id
   friendly_name            = each.value["table_name"] != null ? each.value["table_name"] : each.key
   table_id                 = each.key
   description              = each.value["description"]
@@ -104,14 +104,14 @@ resource "google_bigquery_table" "main" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "view" {
   for_each            = local.views
-  dataset_id          = google_bigquery_dataset.main.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -126,14 +126,14 @@ resource "google_bigquery_table" "view" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "materialized_view" {
   for_each            = local.materialized_views
-  dataset_id          = google_bigquery_dataset.main.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -174,14 +174,14 @@ resource "google_bigquery_table" "materialized_view" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_table" "external_table" {
   for_each            = local.external_tables
-  dataset_id          = google_bigquery_dataset.main.dataset_id
+  dataset_id          = google_bigquery_dataset.dataset.dataset_id
   friendly_name       = each.key
   table_id            = each.key
   description         = each.value["description"]
@@ -231,14 +231,14 @@ resource "google_bigquery_table" "external_table" {
 
   lifecycle {
     ignore_changes = [
-      encryption_configuration # managed by google_bigquery_dataset.main.default_encryption_configuration
+      encryption_configuration # managed by google_bigquery_dataset.dataset.default_encryption_configuration
     ]
   }
 }
 
 resource "google_bigquery_routine" "routine" {
   for_each        = local.routines
-  dataset_id      = google_bigquery_dataset.main.dataset_id
+  dataset_id      = google_bigquery_dataset.dataset.dataset_id
   routine_id      = each.key
   description     = each.value["description"]
   routine_type    = each.value["routine_type"]
