@@ -7,7 +7,6 @@ resource "google_storage_bucket" "bucket" {
   labels                      = merge(var.labels, {
     project_id        = var.project_id
     environment       = var.environment
-    application_name  = var.application_name
     platform          = var.platform
     created_by = "iac_tool_ran_by_ccoe_team"
   })
