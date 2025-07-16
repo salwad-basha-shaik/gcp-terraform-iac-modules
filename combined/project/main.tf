@@ -55,6 +55,12 @@ resource "google_project_iam_member" "container-engine-robot" {
   member = "serviceAccount:service-${google_project.new_project.number}@container-engine-robot.iam.gserviceaccount.com"
 }
 
+resource "google_project_iam_member" "compute-engine-account" {
+  project = google_project.new_project.project_id
+  depends_on = [time_sleep.wait_60_seconds]
+  role   = "roles/iam.serviceAccountUser"
+  member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
+}
 
 resource "google_project_iam_member" "dataflow_service_exec_svc" {
   project = var.svc_project_id
@@ -89,6 +95,13 @@ resource "google_project_iam_member" "container-engine-robot-svc" {
   depends_on = [time_sleep.wait_60_seconds]
   role   = "organizations/177206826703/roles/gcp_role_hlx_ge_container_eng_robot_deployment_allenv_access"
   member = "serviceAccount:service-${google_project.new_project.number}@container-engine-robot.iam.gserviceaccount.com"
+}
+
+resource "google_project_iam_member" "compute-engine-account" {
+  project = google_project.new_project.project_id
+  depends_on = [time_sleep.wait_60_seconds]
+  role   = "roles/iam.serviceAccountUser"
+  member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
 }
 
 
