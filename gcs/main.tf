@@ -1,3 +1,8 @@
+
+# --------------------------------------------------------------
+# Google Cloud Bucket Creation
+# --------------------------------------------------------------
+
 resource "google_storage_bucket" "bucket" {
   name                        = var.bucket_name
   project                     = var.project_id
@@ -88,6 +93,9 @@ resource "google_storage_bucket" "bucket" {
   }
 }
 
+# --------------------------------------------------------------
+# IAM Role Bindings for the Bucket
+# --------------------------------------------------------------
 
 resource "google_storage_bucket_iam_binding" "bindings" {
   for_each = {
