@@ -112,3 +112,38 @@ resource "google_project_iam_member" "compute-engine-account-svc" {
   member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
 }
 
+resource "google_monitoring_notification_channel" "notification_channel" {
+  count = var.module_enabled ? 1 : 0
+
+  project = var.project
+  display_name = var.notification_channel_display_name != null ? var.notification_channel_display_name : "${upper(var.type)} Notification Channel"
+
+  description = var.notification_channel_description
+  type        = var.type
+  enabled     = var.enabled
+
+  labels      = var.labels
+  user_labels = var.user_labels
+
+  dynamic "sensitive_labels" {
+    for_each = var.sensitive_labels != null ? [var.sensitive_labels] : []
+
+    content {
+      auth_token  = try(sensitive_labels.value.auth_token, null)
+      password    = try(sensitive_labels.value.password, null)
+      service_key = try(sensitive_labels.value.service_key, null)
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = try([var.module_timeouts.google_monitoring_notification_channel], [])
+
+    content {
+      create = try(timeouts.value.create, null)
+      update = try(timeouts.value.update, null)
+      delete = try(timeouts.value.delete, null)
+    }
+  }
+
+  depends_on = [var.module_depends_on]
+}
