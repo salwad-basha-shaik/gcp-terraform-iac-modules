@@ -138,3 +138,25 @@ variable "module_depends_on" {
   description = "(Optional) A list of external resources the module depends on."
   default     = []
 }
+
+variable "metrics" {
+  description = "A map of objects, where each object defines a Google Cloud Logging metric."
+  type = map(object({
+    name        = string
+    project     = string
+    filter      = string
+    description = optional(string)
+    metric_descriptor = optional(object({
+      unit         = optional(string)
+      value_type   = string # e.g., "INT64", "DOUBLE", "BOOL", "STRING", "DISTRIBUTION"
+      metric_kind  = string # e.g., "GAUGE", "DELTA", "CUMULATIVE"
+      display_name = optional(string)
+      labels = optional(list(object({
+        key         = string
+        description = optional(string)
+        value_type  = optional(string) # e.g., "STRING", "BOOL", "INT64"
+      })), []) # Default to empty list if labels are not provided
+    }))
+  }))
+  default = {} 
+}
