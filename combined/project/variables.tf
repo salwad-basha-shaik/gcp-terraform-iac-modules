@@ -143,7 +143,7 @@ variable "metrics" {
   description = "A map of objects, where each object defines a Google Cloud Logging metric."
   type = map(object({
     name        = string
-    project     = string
+    project     = optional(string)
     filter      = string
     description = optional(string)
     metric_descriptor = optional(object({
