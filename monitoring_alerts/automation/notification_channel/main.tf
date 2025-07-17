@@ -2,9 +2,6 @@ resource "google_monitoring_notification_channel" "notification_channel" {
   count = var.module_enabled ? 1 : 0
 
   project = var.project
-
-  # NOTE: We explicitly set the display_name if none is provided since otherwise
-  # GCP will set it a to a specific labels value depending on the chosen type.
   display_name = var.notification_channel_display_name != null ? var.notification_channel_display_name : "${upper(var.type)} Notification Channel"
 
   description = var.notification_channel_description
