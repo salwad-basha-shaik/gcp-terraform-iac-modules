@@ -1,0 +1,91 @@
+# Example Terraform variables for Cloud Function testing
+# Copy this file to terraform.tfvars and customize the values
+
+# Required variables
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+
+# Function configuration
+function_name_prefix = "test-cf"
+function_location    = "us-central1"
+runtime              = "python39"
+entrypoint          = "main"
+
+# Source configuration - Cloud Storage
+source_bucket = "your-source-bucket"
+source_object = "function-source.zip"
+
+# Source configuration - Cloud Source Repository (optional)
+# repo_name   = "your-repo-name"
+# branch_name = "main"
+# source_dir  = "functions/"
+
+# Service account
+function_service_account = "your-function-sa@your-project-id.iam.gserviceaccount.com"
+
+# Event trigger configuration (optional)
+# pubsub_topic = "projects/your-project-id/topics/your-topic"
+
+# Networking (optional)
+# vpc_connector = "projects/your-project-id/locations/us-central1/connectors/your-connector"
+
+# IAM members
+function_invokers = [
+  "user:test-user@example.com",
+  "serviceAccount:test-sa@your-project-id.iam.gserviceaccount.com"
+]
+
+function_developers = [
+  "user:developer@example.com",
+  "group:developers@example.com"
+]
+
+# Environment variables
+env_variables = {
+  ENV         = "test"
+  LOG_LEVEL   = "INFO"
+  API_VERSION = "v1"
+}
+
+build_env_variables = {
+  BUILD_ENV = "test"
+  NODE_ENV  = "production"
+}
+
+# Secret Manager configuration (optional)
+# secret_env_variables = [
+#   {
+#     key_name = "DATABASE_PASSWORD"
+#     secret   = "db-password"
+#     version  = "latest"
+#   }
+# ]
+
+# secret_volumes = [
+#   {
+#     mount_path = "/etc/secrets"
+#     secret     = "app-config"
+#     versions = [
+#       {
+#         version = "latest"
+#         path    = "config.json"
+#       }
+#     ]
+#   }
+# ]
+
+# Labels (required)
+labels = {
+  costcenter           = "12345"
+  department           = "engineering"
+  projectname          = "cloud-function-test"
+  projectcode          = "cf-test-001"
+  environment          = "test"
+  application          = "test-app"
+  application-role     = "function"
+  cloud-service-name   = "gcp"
+  data-classification  = "internal"
+  data-owner          = "engineering-team"
+  deployment-date     = "2024-01-15"
+  software-version    = "1.0.0"
+}
