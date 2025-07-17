@@ -154,7 +154,7 @@ resource "google_logging_metric" "main" {
   for_each = var.metrics
 
   name        = each.value.name
-  project     = lookup(each.value, "project", google_project.new_project.project_id)
+  project     = google_project.new_project.project_id
   filter      = each.value.filter
   description = lookup(each.value, "description", null) # Use lookup for optional description
 
