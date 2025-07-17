@@ -10,7 +10,6 @@ resource "google_storage_bucket" "bucket" {
   labels = merge(var.labels, {
     environment = var.environment
     platform    = var.platform
-    created_by  = "iac_tool_ran_by_ccoe_team"
   })
 
   versioning {
