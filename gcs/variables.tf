@@ -4,15 +4,6 @@ variable "bucket_name" {
 }
 
 
-variable "purpose" {
-  description = "The purpose of the resource."
-  type        = string
-  validation {
-    condition     = length(var.purpose) <= 20
-    error_message = "The purpose must be a string with a maximum length of 20 characters."
-  }
-}
-
 variable "environment" {
   description = "The environment in which the resource is deployed."
   type        = string
