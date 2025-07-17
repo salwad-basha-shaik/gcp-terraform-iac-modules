@@ -148,37 +148,3 @@ resource "google_monitoring_notification_channel" "notification_channel" {
 
   depends_on = [var.module_depends_on]
 }
-
-
-
-resource "google_logging_metric" "main" {
-  for_each = var.metrics
-
-  name        = each.value.name
-  project     = google_project.new_project.project_id
-  filter      = each.value.filter
-  description = lookup(each.value, "description", null) # Use lookup for optional description
-
-  dynamic "metric_descriptor" {
-    # Only create metric_descriptor block if it's provided in the variable
-    for_each = length(keys(lookup(each.value, "metric_descriptor", {}))) == 0 ? [] : [each.value.metric_descriptor]
-
-    content {
-      unit         = lookup(metric_descriptor.value, "unit", null)
-      value_type   = metric_descriptor.value.value_type
-      metric_kind  = metric_descriptor.value.metric_kind
-      display_name = lookup(metric_descriptor.value, "display_name", "")
-
-      dynamic "labels" {
-        # Only create labels block if labels are provided within the metric_descriptor
-        for_each = lookup(metric_descriptor.value, "labels", [])
-
-        content {
-          key         = labels.value.key
-          description = lookup(labels.value, "description", null)
-          value_type  = lookup(labels.value, "value_type", null)
-        }
-      }
-    }
-  }
-}
