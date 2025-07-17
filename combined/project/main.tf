@@ -31,7 +31,7 @@ resource "google_monitoring_notification_channel" "notification_channel" {
   type        = var.type
   enabled     = var.enabled
   labels      = var.nc_labels
-  labels = var.user_labels
+  user_labels = var.user_labels
 
   dynamic "sensitive_labels" {
     for_each = var.sensitive_labels != null ? [var.sensitive_labels] : []
