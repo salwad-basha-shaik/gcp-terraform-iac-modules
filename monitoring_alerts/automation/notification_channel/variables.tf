@@ -11,13 +11,13 @@ variable "project" {
   default     = null
 }
 
-variable "display_name" {
+variable "notification_channel_display_name" {
   type        = string
   description = "(Optional) An optional human-readable name for this notification channel. It is recommended that you specify a non-empty and unique name in order to make it easier to identify the channels in your project, though this is not enforced. The display name is limited to 512 Unicode characters."
   default     = null
 }
 
-variable "description" {
+variable "notification_channel_description" {
   type        = string
   description = "(Optional) An optional human-readable description of this notification channel. This description may provide additional details, beyond the display name, for the channel. This may not exceed 1024 Unicode characters."
   default     = "Notification managed by the mineiros-io/terraform-google-monitoring-notification-channel Terraform module."
@@ -78,4 +78,26 @@ variable "module_depends_on" {
   type        = any
   description = "(Optional) A list of external resources the module depends on."
   default     = []
+}
+
+variable "metrics" {
+  description = "A map of objects, where each object defines a Google Cloud Logging metric."
+  type = map(object({
+    name        = string
+    project     = string
+    filter      = string
+    description = optional(string)
+    metric_descriptor = optional(object({
+      unit         = optional(string)
+      value_type   = string # e.g., "INT64", "DOUBLE", "BOOL", "STRING", "DISTRIBUTION"
+      metric_kind  = string # e.g., "GAUGE", "DELTA", "CUMULATIVE"
+      display_name = optional(string)
+      labels = optional(list(object({
+        key         = string
+        description = optional(string)
+        value_type  = optional(string) # e.g., "STRING", "BOOL", "INT64"
+      })), []) # Default to empty list if labels are not provided
+    }))
+  }))
+  default = {} 
 }
