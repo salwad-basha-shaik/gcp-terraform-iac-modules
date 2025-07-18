@@ -3,18 +3,23 @@ variable "project_id" {
   type        = string
 }
 
+locals {
+  account_id_pattern = "^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$"
+}
+
 variable "account_id" {
   description = <<EOT
 The account id that should be used to generate the service account email address (unique within project).
 Format: SA-<APP_GROUP>-<APPNAME>-<USECASE>-<CALLER_SEQ>-<ENV>
-Example: sa-hlx-appnam-usecas-cal01-env
-No. of Characters: 2 - 3 - 6 - 6 - 4 - 4
+Example: sa-hlx-app-use-c1-env
+No. of Characters (max): 2 - 3 - 6 - 6 - 4 - 4
+Each segment can be less than or equal to its max length.
 EOT
   type        = string
 
   validation {
-    condition     = can(regex("^sa-[a-z0-9]{3}-[a-z0-9]{3,6}-[a-z0-9]{3,6}-[a-z0-9]{2,4}-[a-z0-9]{3,4}$", lower(var.account_id)))
-    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cl01-env) with each segment having up to its max allowed characters. Max chars: 2 - 3 - 6 - 6 - 4 - 4"
+    condition     = can(regex(local.account_id_pattern, lower(var.account_id)))
+    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-app-use-c1-env) with each segment having up to its max allowed characters. No. of Char (max): 2 - 3 - 6 - 6 - 4 - 4"
   }
 }
 
