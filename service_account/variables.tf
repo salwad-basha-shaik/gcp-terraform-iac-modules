@@ -14,7 +14,7 @@ EOT
 
   validation {
     condition     = can(regex("^sa-[a-z0-9]{2,3}-[a-z0-9]{6}-[a-z0-9]{6}-[a-z0-9]{5}-[a-z0-9]{4}$", lower(var.account_id)))
-    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cal01-env)."
+    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cal01-env) with No. of Characters: 2 - 3 - 6 - 6 - 5 - 4."
   }
 }
 
