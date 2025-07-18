@@ -18,12 +18,8 @@ bindings:
 
 ```hcl
 locals {
-  bindings = yamldecode(file("${path_relative_from_include()}/iam_bindings.yaml"))["bindings"]
+  bindings = yamldecode(file("${get_terragrunt_dir()}/iam_bindings.yaml")).bindings
 }
 
-module "iam_policy" {
-  source     = "./iam_project_binding"
-  project_id = "your-gcp-project-id"
-  bindings   = local.bindings
-}
+inputs = include.root.locals.iac_config_for_deployment
 ```
