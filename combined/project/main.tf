@@ -115,7 +115,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     ]) : "${pair.project_id}-${pair.alert_name}" => pair
   }
 
-  project             = google_project.new_project.project_id
+  project             = each.value.project_id
   display_name        = each.value.alert.displayName
   enabled             = try(each.value.alert.enabled, true)
   combiner            = try(each.value.alert.combiner, local.default_combiner)
