@@ -69,10 +69,6 @@ variable "storage_billing_model" {
 variable "project_id" {
   description = "Project where the dataset and table are created"
   type        = string
-  validation {
-    condition = length(trim(var.project_id, " ")) > 0
-    error_message = "project_id must not be null or empty."
-  }
 }
 
 variable "encryption_key" {
