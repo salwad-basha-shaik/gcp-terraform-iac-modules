@@ -27,13 +27,13 @@ description: My Service Account-test
 
 ## Inputs
 
-| Name          | Description                                                                 | Type   | Default |
-|---------------|-----------------------------------------------------------------------------|--------|---------|
-| project_id    | The GCP project ID where the service account will be created               | string | n/a     |
-| account_id    | The account id that should be used to generate the service account email   | string | n/a     |
-| display_name   | The display name for the service account                                    | string | ""      |
-| description    | The description for the service account                                     | string | ""      |
-| disabled      | Whether to disable the service account. Defaults to false (enabled)        | bool   | false   |
+| Name         | Description                                                        | Type   | Default | Required  |
+|--------------|--------------------------------------------------------------------|--------|---------|-----------|
+| project_id   | The GCP project ID where the service account will be created       | string | n/a     | Yes       |
+| account_id   | The account id that should be used to generate the service account email | string | n/a     | Yes       |
+| display_name | The display name for the service account                           | string | ""      | No        |
+| description  | The description for the service account                            | string | ""      | No        |
+| disabled     | Whether to disable the service account. Defaults to false (enabled)| bool   | false   | No        |
 
 ## Outputs
 
