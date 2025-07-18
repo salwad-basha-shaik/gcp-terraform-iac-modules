@@ -17,11 +17,13 @@ module "service_account" {
 }
 ```
 
-## Yaml Format
+## YAML Example
 
+```yaml
 account_id: my-service-account-test
 display_name: My Service Account-test
 description: My Service Account-test
+```
 
 ## Inputs
 
