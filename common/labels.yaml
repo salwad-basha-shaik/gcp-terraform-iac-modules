@@ -1,14 +1,17 @@
-# modules/common/labels.yaml
-mandatory_labels_keys:
-  - department
-  - costcenter
-  - projectcode
-  - projectname
-  - application-role
-  - cloud-service-name
-  - data-classification
-  - data-owner
-  - deployment-date
-  - software-version
-  - environment
-  - application
+# common/labels.yaml
+mandatory_labels_keys: [
+  "application-role",
+  "cloud-service-name",
+  "costcenter",
+  "data-classification",
+  "data-owner",
+  "department",
+  "deployment-date",
+  "environment",
+  "helix-product",
+  "helix-product-line",
+  "projectcode",
+  "projectname",
+  "software-version",
+  "team-emails"
+]
