@@ -8,13 +8,13 @@ variable "account_id" {
 The account id that should be used to generate the service account email address (unique within project).
 Format: SA-<APP_GROUP>-<APPNAME>-<USECASE>-<CALLER_SEQ>-<ENV>
 Example: sa-hlx-appnam-usecas-cal01-env
-No. of Characters: 2-3 - 6 - 6 - 5 - 4
+No. of Characters: 2-3 - 6 - 6 - 4 - 4
 EOT
   type        = string
 
   validation {
-    condition     = can(regex("^sa-[a-z0-9]{3}-[a-z0-9]{6}-[a-z0-9]{6}-[a-z0-9]{5}-[a-z0-9]{4}$", lower(var.account_id)))
-    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cal01-env) with No. of Characters: 2 - 3 - 6 - 6 - 5 - 4."
+    condition     = can(regex("^sa-[a-z0-9]{3}-[a-z0-9]{6}-[a-z0-9]{6}-[a-z0-9]{4}-[a-z0-9]{4}$", lower(var.account_id)))
+    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cl01-env) with No. of Characters: 2 - 3 - 6 - 6 - 5 - 4."
   }
 }
 
