@@ -13,8 +13,8 @@ EOT
   type        = string
 
   validation {
-    condition     = can(regex("^sa-[a-z0-9]{3}-[a-z0-9]{6}-[a-z0-9]{6}-[a-z0-9]{4}-[a-z0-9]{4}$", lower(var.account_id)))
-    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cl01-env) with No. of Characters: 2 - 3 - 6 - 6 - 5 - 4."
+    condition     = can(regex("^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$", lower(var.account_id)))
+    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-appnam-usecas-cl01-env) with each segment having up to its max allowed characters."
   }
 }
 
