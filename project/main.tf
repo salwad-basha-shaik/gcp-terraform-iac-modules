@@ -9,10 +9,7 @@ resource "google_project" "new_project" {
   folder_id       = var.use_organization ? null : "${var.parent_type}/${var.parent_folder_id}"
   billing_account = var.billing_account
   labels = merge(var.labels, {
-    project_id      = var.project_id
     environment     = var.environment
-    platform        = var.platform
-    created_by      = "iac_tool_ran_by_ccoe_team"
   })
 }
 
