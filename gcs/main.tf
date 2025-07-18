@@ -14,7 +14,6 @@ resource "google_storage_bucket" "bucket" {
 
   labels = merge(var.labels, {
     environment = var.environment
-    platform    = var.platform
   })
 
   versioning {
