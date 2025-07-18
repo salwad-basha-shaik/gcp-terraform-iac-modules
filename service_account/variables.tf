@@ -3,10 +3,6 @@ variable "project_id" {
   type        = string
 }
 
-locals {
-  account_id_pattern = "^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$"
-}
-
 variable "account_id" {
   description = <<EOT
 The account id that should be used to generate the service account email address (unique within project).
