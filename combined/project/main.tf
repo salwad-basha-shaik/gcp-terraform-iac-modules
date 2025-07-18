@@ -98,7 +98,7 @@ locals {
   default_auto_close                     = "86400s" # 24h
   default_notification_rate_limit_period = "900s"   # 1h
   default_evaluation_interval            = "30s"
-  fallback_notification_channels         = [for nc in var.fallback_notification_channels : try(var.notification_channel_ids[nc], nc)]
+  #fallback_notification_channels         = [for nc in var.fallback_notification_channels : try(var.notification_channel_ids[nc], nc)]
 }
 
 resource "google_monitoring_alert_policy" "alert_policy" {
@@ -112,9 +112,14 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   severity     = try(each.value.severity, "")
 
   # Use notification_channels or fallback_notification_channels else []
-  notification_channels = try(
-    [for nc in each.value.notification_channels : try(var.notification_channel_ids[nc], nc)],
-    local.fallback_notification_channels,
+  #notification_channels = try(
+    #[for nc in each.value.notification_channels : try(var.notification_channel_ids[nc], nc)],
+    #local.fallback_notification_channels,
+  #)
+  notification_channels = (
+    length(try(each.value.notification_channels, [])) > 0 ?
+    [for nc in each.value.notification_channels : try(var.notification_channel_ids[nc], nc)] :
+    (var.module_enabled ? [google_monitoring_notification_channel.notification_channel[0].id] : [])
   )
 
   dynamic "conditions" {
