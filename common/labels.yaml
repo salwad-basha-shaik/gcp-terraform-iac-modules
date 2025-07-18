@@ -1,0 +1,14 @@
+# modules/common/labels.yaml
+mandatory_labels_keys:
+  - department
+  - costcenter
+  - projectcode
+  - projectname
+  - application-role
+  - cloud-service-name
+  - data-classification
+  - data-owner
+  - deployment-date
+  - software-version
+  - environment
+  - application
