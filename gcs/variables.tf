@@ -26,9 +26,9 @@ variable "storage_class" {
 
 # Define locals directly in this variables.tf file (alongside variable blocks)
 locals {
-  # NOTE: The path '../../common/labels.yaml' is relative to THIS module's directory.
+  # NOTE: The path '../common/labels.yaml' is relative to THIS module's directory.
   # This path is still fragile if your directory structure changes.
-  all_labels_from_yaml  = yamldecode(file("../../common/labels.yaml"))
+  all_labels_from_yaml  = yamldecode(file("../common/labels.yaml"))
   mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
 }
 
