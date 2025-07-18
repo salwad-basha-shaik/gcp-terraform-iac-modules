@@ -23,7 +23,7 @@ resource "time_sleep" "wait_120_seconds" {
 resource "google_monitoring_notification_channel" "notification_channel" {
   count = var.module_enabled ? 1 : 0
 
-  project = var.project
+  project = google_project.new_project.project_id
   display_name = var.notification_channel_display_name != null ? var.notification_channel_display_name : "${upper(var.type)} Notification Channel"
 
   description = var.notification_channel_description
@@ -104,7 +104,7 @@ locals {
 resource "google_monitoring_alert_policy" "alert_policy" {
   for_each = { for alert in var.policies : alert.displayName => alert }
 
-  project      = var.project
+  project      = google_project.new_project.project_id
   display_name = each.value.displayName
   enabled      = try(each.value.enabled, true)
   combiner     = try(each.value.combiner, local.default_combiner)
