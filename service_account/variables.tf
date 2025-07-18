@@ -13,10 +13,15 @@ locals {
   account_id_pattern = "^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$"
 }
 
+variable "account_id_pattern" {
+  type    = string
+  default = "^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$"
+}
+
 variable "account_id" {
   type = string
   validation {
-    condition     = can(regex(local.account_id_pattern, lower(var.account_id)))
+    condition     = can(regex(var.account_id_pattern, lower(var.account_id)))
     error_message = "Invalid account_id format"
   }
 }
