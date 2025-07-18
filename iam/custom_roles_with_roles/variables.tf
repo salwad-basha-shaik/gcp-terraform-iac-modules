@@ -18,6 +18,7 @@ variable "base_roles" {
 variable "permissions" {
   type        = list(string)
   description = "IAM permissions assigned to Custom Role."
+  default     = []
 }
 
 variable "excluded_permissions" {
