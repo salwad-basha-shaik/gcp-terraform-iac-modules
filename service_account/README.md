@@ -17,6 +17,12 @@ module "service_account" {
 }
 ```
 
+## Yaml Format
+
+account_id: my-service-account-test
+display_name: My Service Account-test
+description: My Service Account-test
+
 ## Inputs
 
 | Name          | Description                                                                 | Type   | Default |
