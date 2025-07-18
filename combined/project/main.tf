@@ -109,7 +109,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   enabled      = try(each.value.enabled, true)
   combiner     = try(each.value.combiner, local.default_combiner)
   user_labels  = merge(var.default_user_labels, try(each.value.user_labels, {}))
-  severity     = try(each.value.severity, "")
+  #severity     = try(each.value.severity, "")
 
   # Use notification_channels or fallback_notification_channels else []
   #notification_channels = try(
@@ -190,6 +190,6 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   documentation {
     mime_type = try(each.value.documentation.mimeType, "text/markdown")
     content   = try(each.value.documentation.content, " ")
-    subject   = try(each.value.documentation.subject, null)
+    #subject   = try(each.value.documentation.subject, null)
   }
 }
