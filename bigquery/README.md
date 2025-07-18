@@ -35,7 +35,6 @@ Refer to `variables.tf` for a complete list of input variables and their descrip
 This module will return the following outputs:
 
 - `dataset_id`: The ID of the created dataset.
-- `table_names`: A list of names of the created tables.
 
 Refer to `outputs.tf` for more details on the outputs.
 
