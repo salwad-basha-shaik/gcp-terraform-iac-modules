@@ -1,37 +1,44 @@
-/**
- * Copyright 2022 Google LLC
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 variable "project_id" {
   description = "Project ID where Cloud Composer Environment is created."
   type        = string
 }
 
-variable "composer_env_name" {
-  description = "Name of Cloud Composer Environment"
+variable "environment" {
+  description = "Platform environment name, used to create unique composer environment name."
   type        = string
+}
+
+variable "composer_id" {
+  description = "Unique identifier for the composer environment."
+  type        = string
+}
+
+locals {
+  
 }
 
 variable "region" {
   description = "Region where the Cloud Composer Environment is created."
   type        = string
-  default     = "us-central1"
+  default     = "us-west1"
+
+  validation {
+      condition     = contains(["us-west1"], var.region)
+      error_message = "Invalid region. Allowed regions are: us-west1"
+    }
+
 }
 
 variable "labels" {
   type        = map(string)
+  validation {
+    condition = alltrue([
+      contains(keys(var.labels), "application"),
+      contains(keys(var.labels), "costcenter"),
+      contains(keys(var.labels), "owner")
+      ])
+      error_message = "The 'labels' map must include 'application', 'costcenter', 'owner'."
+    }
   description = "The resource labels (a map of key/value pairs) to be applied to the Cloud Composer."
   default     = {}
 }
@@ -45,7 +52,7 @@ variable "tags" {
 variable "enable_ip_masq_agent" {
   description = "Deploys 'ip-masq-agent' daemon set in the GKE cluster and defines nonMasqueradeCIDRs equals to pod IP range so IP masquerading is used for all destination addresses, except between pods traffic."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "network" {
@@ -70,12 +77,6 @@ variable "subnetwork_region" {
   default     = ""
 }
 
-variable "composer_service_account" {
-  description = "Service Account for running Cloud Composer."
-  type        = string
-  default     = null
-}
-
 variable "pod_ip_allocation_range_name" {
   description = "The name of the subnet secondary range, used to allocate IP addresses for the pods."
   type        = string
@@ -91,7 +92,23 @@ variable "service_ip_allocation_range_name" {
 variable "airflow_config_overrides" {
   type        = map(string)
   description = "Airflow configuration properties to override. Property keys contain the section and property names, separated by a hyphen, for example \"core-dags_are_paused_at_creation\"."
-  default     = {}
+  
+  default = {
+      smtp-smtp_ssl                   = "False"
+      smtp-smtp_starttls              = "False"
+      smtp-smtp_port                  = "25"
+      smtp-smtp_retry_limit           = "5"
+      smtp-smtp_host                  = "sv2maillb.corp.equinix.com"
+      core-dag_file_processor_timeout = "3600"
+      core-dagbag_import_timeout      = "3000"
+      email-email_backend             = "airflow.utils.email.send_email_smtp"
+      secrets-backend                 = "airflow.providers.google.cloud.secrets.secret_manager.CloudSecretManagerBackend"
+      secrets-backend_kwargs          = "{\"connections_prefix\": \"airflow-connections\", \"variables_prefix\": \"airflow-variables\", \"config_prefix\": \"airflow-config\", \"sep\": \"-\"}"
+      celery-worker_concurrency       = "16"
+      celery-operation_timeout        = "240"
+      scheduler-parsing_processes     = "4"
+    }
+
 }
 
 variable "env_variables" {
@@ -103,19 +120,26 @@ variable "env_variables" {
 variable "image_version" {
   type        = string
   description = "The version of the aiflow running in the cloud composer environment."
-  default     = "composer-2.10.2-airflow-2.10.2"
+  default     = "composer-2.9.10-airflow-2.9.3"
 }
 
 variable "pypi_packages" {
   type        = map(string)
   description = " Custom Python Package Index (PyPI) packages to be installed in the environment. Keys refer to the lowercase package name (e.g. \"numpy\")."
-  default     = {}
+  
+  default = {
+      apache-airflow-providers-http       = "==4.5.0"
+      google-cloud-bigquery-storage       = "==2.32.0"
+      tableauserverclient                 = "==0.33"
+      apache-airflow-providers-pagerduty  = "==3.8.1"
+    }
+
 }
 
 variable "use_private_environment" {
   description = "Create a private environment."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "cloud_composer_connection_subnetwork" {
@@ -139,7 +163,7 @@ variable "master_ipv4_cidr" {
 variable "enable_private_endpoint" {
   description = "Configure private access to the cluster endpoint. If true, access to the public endpoint of the GKE cluster is denied"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "enable_privately_used_public_ips" {
@@ -157,7 +181,7 @@ variable "cloud_composer_network_ipv4_cidr_block" {
 variable "maintenance_start_time" {
   description = "Time window specified for daily or recurring maintenance operations in RFC3339 format"
   type        = string
-  default     = "05:00"
+  default     = null
 }
 
 variable "maintenance_end_time" {
@@ -175,7 +199,7 @@ variable "maintenance_recurrence" {
 variable "environment_size" {
   type        = string
   description = "The environment size controls the performance parameters of the managed Cloud Composer infrastructure that includes the Airflow database. Values for environment size are: `ENVIRONMENT_SIZE_SMALL`, `ENVIRONMENT_SIZE_MEDIUM`, and `ENVIRONMENT_SIZE_LARGE`."
-  default     = "ENVIRONMENT_SIZE_MEDIUM"
+  default     = "ENVIRONMENT_SIZE_SMALL"
 }
 
 variable "scheduler" {
@@ -186,9 +210,9 @@ variable "scheduler" {
     count      = number
   })
   default = {
-    cpu        = 2
-    memory_gb  = 7.5
-    storage_gb = 5
+    cpu        = 4
+    memory_gb  = 8
+    storage_gb = 2
     count      = 2
   }
   description = "Configuration for resources used by Airflow schedulers."
@@ -201,9 +225,9 @@ variable "web_server" {
     storage_gb = number
   })
   default = {
-    cpu        = 2
-    memory_gb  = 7.5
-    storage_gb = 5
+    cpu        = 1
+    memory_gb  = 4
+    storage_gb = 1
   }
   description = "Configuration for resources used by Airflow web server."
 }
@@ -217,11 +241,11 @@ variable "worker" {
     max_count  = number
   })
   default = {
-    cpu        = 2
-    memory_gb  = 7.5
-    storage_gb = 5
+    cpu        = 8
+    memory_gb  = 16
+    storage_gb = 2
     min_count  = 2
-    max_count  = 6
+    max_count  = 4
   }
   description = "Configuration for resources used by Airflow workers."
 }
@@ -271,13 +295,13 @@ variable "storage_bucket" {
 variable "resilience_mode" {
   description = "Cloud Composer 2.1.15 or newer only. The resilience mode states whether high resilience is enabled for the environment or not. Values for resilience mode are `HIGH_RESILIENCE` for high resilience and `STANDARD_RESILIENCE` for standard resilience"
   type        = string
-  default     = null
+  default     = "STANDARD_RESILIENCE"
 }
 
 variable "cloud_data_lineage_integration" {
   description = "Whether or not Dataplex data lineage integration is enabled. Cloud Composer environments in versions composer-2.1.2-airflow-..* and newer)"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "web_server_network_access_control" {
@@ -298,5 +322,5 @@ variable "kms_key_name" {
 variable "task_logs_retention_storage_mode" {
   description = "The mode of storage for Airflow workers task logs. Values for storage mode are CLOUD_LOGGING_ONLY to only store logs in cloud logging and CLOUD_LOGGING_AND_CLOUD_STORAGE to store logs in cloud logging and cloud storage. Cloud Composer 2.0.23 or newer only"
   type        = string
-  default     = null
+  default     = "CLOUD_LOGGING_AND_CLOUD_STORAGE"
 }

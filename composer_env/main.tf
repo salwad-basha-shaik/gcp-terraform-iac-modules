@@ -1,23 +1,17 @@
-/**
- * Copyright 2022 Google LLC
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 locals {
+  composer_env_name = format("helix-platform-composer-%s%s", var.environment, var.composer_id)
   network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
   subnetwork_region  = var.subnetwork_region != "" ? var.subnetwork_region : var.region
-  cloud_composer_sa  = format("service-%s@cloudcomposer-accounts.iam.gserviceaccount.com", data.google_project.project.number)
+  cloud_composer_sa  = format("%s-compute@developer.gserviceaccount.com", data.google_project.project.number)
+  deployment_date = formatdate("YYYY-MM-DD'T'hh:mm:ss'Z'", timestamp())
+
+  email_from = format(
+    "%s|%s <helix_gcp_cloud_composer_%s%s@equinix.com>",
+    var.project_id,
+    local.composer_env_name,
+    var.environment,
+    var.composer_id
+  )
 
   master_authorized_networks_config = length(var.master_authorized_networks) == 0 ? [] : [{
     cidr_blocks : var.master_authorized_networks
@@ -25,12 +19,20 @@ locals {
 }
 
 resource "google_composer_environment" "composer_env" {
-  provider = google-beta
+  provider = google
 
   project = var.project_id
-  name    = var.composer_env_name
+  name    = local.composer_env_name
   region  = var.region
-  labels  = var.labels
+  labels  = merge (
+    var.labels,
+    {
+      "deployment_date" = local.deployment_date,
+      "environment"     = var.environment,
+      "project-code"    = data.google_project.project.number,
+      "project-name"    = var.project_id
+    }
+  )
 
   dynamic "storage_config" {
     for_each = var.storage_bucket != null ? ["storage_config"] : []
@@ -47,7 +49,7 @@ resource "google_composer_environment" "composer_env" {
     node_config {
       network              = "projects/${local.network_project_id}/global/networks/${var.network}"
       subnetwork           = "projects/${local.network_project_id}/regions/${local.subnetwork_region}/subnetworks/${var.subnetwork}"
-      service_account      = var.composer_service_account
+      service_account      = local.cloud_composer_sa
       tags                 = var.tags
       enable_ip_masq_agent = var.enable_ip_masq_agent
 
@@ -63,7 +65,13 @@ resource "google_composer_environment" "composer_env" {
     dynamic "software_config" {
       for_each = [
         {
-          airflow_config_overrides = var.airflow_config_overrides
+          airflow_config_overrides = merge(
+            var.airflow_config_overrides,
+            {
+              smtp-smtp_mail_from  = local.email_from
+              email-from_email     = local.email_from
+            }
+          )
           pypi_packages            = var.pypi_packages
           env_variables            = var.env_variables
           image_version            = var.image_version
