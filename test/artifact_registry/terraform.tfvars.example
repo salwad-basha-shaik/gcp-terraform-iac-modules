@@ -1,0 +1,28 @@
+# Example Terraform variables for Cloud Function testing
+# Copy this file to terraform.tfvars and customize the values
+
+# Required
+project_id              = "your-gcp-project-id"
+location                = "us-central1"
+repository_name         = "example-artifact-repo"
+repository_format       = "DOCKER"
+repository_mode         = "STANDARD_REPOSITORY"
+repository_description  = "An example Artifact Registry repository"
+
+# Optional
+kms_key_name = null  # or "projects/your-project/locations/us/keyRings/your-ring/cryptoKeys/your-key"
+
+labels = {
+  costcenter            = "607"
+  department            = "ccoe"
+  projectname           = "example-project"
+  projectcode           = "example-project"
+  environment           = "dev"
+  application           = "helix"
+  application-role      = "app"
+  cloud-service-name    = "gcp"
+  data-classification   = "internal"
+  data-owner            = "your.name@example.com"
+  deployment-date       = "2025-07-21"
+  software-version      = "1.0.0"
+}
