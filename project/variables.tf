@@ -132,3 +132,9 @@ variable "mandatory_labels_keys" {
   type        = list(string)
   default     = [] # Provide a default to make it optional if not always passed
 }
+
+variable "monitoring_alert_policies" {
+  description = "A list of monitoring alert policy names to include."
+  type        = list(string)
+  default     = []
+}

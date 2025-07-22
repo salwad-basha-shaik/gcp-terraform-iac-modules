@@ -6,8 +6,10 @@
 resource "google_project" "new_project" {
   name            = var.project_name
   project_id      = var.project_id
+  # Use org_id if 'use_organization' is true, otherwise use folder_id logic
   org_id          = var.use_organization ? var.org_id : null
-  folder_id       = var.use_organization ? null : "${var.parent_type}/${var.parent_folder_id}"
+  # If not using organization, use folder_id derived from parent_type and parent_folder_id
+  folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
   billing_account = var.billing_account
   labels = merge(var.labels, {
     environment = var.environment
@@ -25,22 +27,47 @@ locals {
     for k, v in google_monitoring_notification_channel.email_notification_channels : v.id
   ]
 
-  # Transform the raw alert policies from variables into a format
-  # suitable for the child monitoring_alert_policy module.
-  # This local is crucial for injecting the actual notification channel IDs.
+  # --- NEW LOCALS FOR DYNAMIC MONITORING POLICY LOADING (within Terraform) ---
+  # Define the path to your YAML policy definition files relative to this module.
+  # From 'modules/project/' (path.module) go up one level (..) to 'modules/',
+  # then down into 'monitoring_policy/gcp_monitoring_alert_policies/'.
+  _policies_dir_path_tf = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
+
+  # Get all available policy filenames in the directory (e.g., "gce-instance-stopped-alert.yaml")
+  _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
+
+  # Filter filenames based on 'monitoring_alert_policies_to_include' variable (from project.yaml)
+  # This matches the names in your project.yaml list to the actual file names.
+  _selected_policy_filenames = [
+    for filename in local._all_available_policy_filenames : filename
+    if contains(var.monitoring_alert_policies_to_include, basename(filename, ".yaml"))
+  ]
+
+  # Read and parse the content of selected YAML files into a raw map
+  _parsed_raw_policies = {
+    for filename in local._selected_policy_filenames :
+    basename(filename, ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
+  }
+
+  # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE ---
+  # This section processes the raw parsed YAML into the final structure,
+  # including replacing the {{EMAIL_CHANNEL_ID}} placeholder.
+  # Source is now '_parsed_raw_policies' instead of 'var.monitoring_alert_policies'
   transformed_monitoring_alert_policies_for_child = {
-    for policy_key, policy_value in var.monitoring_alert_policies : policy_key => {
+    for policy_key, policy_value in local._parsed_raw_policies : policy_key => {
       display_name = policy_value.display_name
       combiner     = policy_value.combiner
       conditions   = policy_value.conditions
-      documentation = policy_value.documentation
-      enabled       = policy_value.enabled
+      documentation = try(policy_value.documentation, null) # Use try() for optional fields
+      enabled       = try(policy_value.enabled, true)       # Default enabled to true if not specified
 
       # Replace the placeholder with the list of actual channel IDs from this module's resources
       notification_channels = flatten([
         for channel_ref_template in try(policy_value.notification_channels, []) :
         channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
       ])
+      # Add other fields as needed by your monitoring_policy module's variables.tf
+      # e.g., user_labels = try(policy_value.user_labels, {})
     }
   }
 }
@@ -53,6 +80,13 @@ resource "google_project_service" "project_apis" {
   project  = local.project_id
   service  = each.key
   disable_on_destroy = false
+  # Add dependencies to ensure project creation and linking complete first
+  depends_on = [
+    google_project.new_project
+    # If you have separate resources for folder/org linking, add them here
+    # e.g., google_folder_iam_member.folder_parent_link
+    # e.g., google_project_organization_policy.organization_parent_link
+  ]
 }
 
 # --------------------------------------------------------------
@@ -84,6 +118,7 @@ module "gcp_alert_policies" {
   source = "../monitoring_policy"
 
   project_id                = local.project_id
+  # Pass the newly processed policies here
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
   # Pass labels and mandatory_labels_keys directly from this module's inputs
