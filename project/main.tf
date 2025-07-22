@@ -20,54 +20,63 @@ resource "google_project" "new_project" {
 locals {
   project_id = google_project.new_project.project_id
 
-  # Dynamically determine the list of notification channel IDs from the created resources
   all_email_notification_channel_ids = [
     for k, v in google_monitoring_notification_channel.email_notification_channels : v.id
   ]
 
-  # --- NEW LOCALS FOR DYNAMIC MONITORING POLICY LOADING (within Terraform) ---
-  # Define the path to your YAML policy definition files relative to this module.
-  # From 'modules/project/' (path.module) go up one level (..) to 'modules/',
-  # then down into 'monitoring_policy/gcp_monitoring_alert_policies/'.
+  # --- Policy Loading: No change here, still loads all base policies from files ---
   _policies_dir_path_tf = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
-
-  # Get all available policy filenames in the directory (e.g., "gce-instance-stopped-alert.yaml")
   _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
 
-  # Filter filenames based on 'monitoring_alert_policies' variable (from project.yaml)
-  # This matches the names in your project.yaml list to the actual file names.
-  _selected_policy_filenames = [
-    for filename in local._all_available_policy_filenames : filename
-    # CORRECTED: Use basename(filename) first, then trimsuffix for the extension.
-    if contains(var.monitoring_alert_policies, trimsuffix(basename(filename), ".yaml"))
-  ]
-
-  # Read and parse the content of selected YAML files into a raw map
+  # _parsed_raw_policies now contains a map of all base policy definitions from your YAML files
   _parsed_raw_policies = {
-    for filename in local._selected_policy_filenames :
-    # CORRECTED: Use basename(filename) first, then trimsuffix for the extension.
+    for filename in local._all_available_policy_filenames :
     trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
-  # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE ---
-  # This section processes the raw parsed YAML into the final structure,
-  # including replacing the {{EMAIL_CHANNEL_ID}} placeholder.
-  # Source is now '_parsed_raw_policies' instead of 'var.monitoring_alert_policies'
-  transformed_monitoring_alert_policies_for_child = {
-    for policy_key, policy_value in local._parsed_raw_policies : policy_key => {
-      display_name = policy_value.display_name
-      combiner     = policy_value.combiner
-      conditions   = policy_value.conditions
-      documentation = try(policy_value.documentation, null) # Use try() for optional fields
-      enabled       = try(policy_value.enabled, true)       # Default enabled to true if not specified
 
-      # Replace the placeholder with the list of actual channel IDs from this module's resources
+  # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE (WITH OVERRIDES) ---
+  # Iterate over the list of policies from project.yaml (which now includes overrides)
+  transformed_monitoring_alert_policies_for_child = {
+    for policy_config in var.monitoring_alert_policies : policy_config.name => {
+      # Get the base policy definition from the parsed YAML files
+      base_policy = local._parsed_raw_policies[policy_config.name]
+
+      # Apply top-level overrides (e.g., 'enabled')
+      # If 'enabled' is present in project.yaml, use it. Otherwise, use base_policy's enabled, or default to true.
+      display_name          = try(policy_config.display_name, local.base_policy.display_name)
+      combiner              = try(policy_config.combiner, local.base_policy.combiner)
+      enabled               = try(policy_config.enabled, local.base_policy.enabled, true) # Default to true if not in base or override
+
+      documentation         = try(local.base_policy.documentation, null) # Typically no override here
+
+      # Process notification channels, replacing placeholder
       notification_channels = flatten([
-        for channel_ref_template in try(policy_value.notification_channels, []) :
+        for channel_ref_template in try(local.base_policy.notification_channels, []) :
         channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
       ])
-      # Add other fields as needed by your monitoring_policy module's variables.tf
-      # e.g., user_labels = try(policy_value.user_labels, {})
+
+      # Process conditions, applying condition-specific overrides
+      conditions = [
+        for base_condition in local.base_policy.conditions :
+        # Find if there's an override for this specific condition (matching by display_name)
+        # If no override found, 'local_condition_override' will be an empty map
+        merge(
+          base_condition, # Start with the full base condition
+          { # Merge properties of the condition_threshold specifically
+            condition_threshold = merge(
+              base_condition.condition_threshold, # Base condition_threshold
+              try(
+                { for ov in policy_config.condition_overrides : ov.display_name => ov }[base_condition.display_name],
+                {} # If no override found, merge an empty map
+              )
+            )
+          }
+        )
+      ]
+      
+      # Add other top-level fields from base_policy if they exist and no direct override is given
+      # user_labels = try(policy_config.user_labels, local.base_policy.user_labels, {})
     }
   }
 }

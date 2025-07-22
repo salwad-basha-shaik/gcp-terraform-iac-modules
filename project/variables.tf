@@ -101,7 +101,21 @@ variable "mandatory_labels_keys" {
 }
 
 variable "monitoring_alert_policies" {
-  description = "A list of monitoring alert policy names to include."
-  type        = list(string)
-  default     = []
+  description = "A list of monitoring alert policy configurations, with optional overrides for specific deployments."
+  type = list(object({
+    name = string # The unique name of the policy (matches filename)
+    enabled = optional(bool) # Optional override for top-level enabled field
+    
+    # Optional list of overrides for specific conditions within this policy
+    condition_overrides = optional(list(object({
+      display_name = string # Unique identifier for the condition to override
+      # Add other fields here that are directly within 'condition_threshold'
+      duration          = optional(string)
+      comparison        = optional(string)
+      threshold_value   = optional(number)
+      # ... other condition_threshold fields as needed ...
+    })), [])
+    # You could add other top-level policy overrides here if needed (e.g., combiner)
+  }))
+  default = []
 }
