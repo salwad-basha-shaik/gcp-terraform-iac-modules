@@ -6,7 +6,7 @@ conditions:
     filter_template: "metric.type=\"compute.googleapis.com/instance/uptime\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metadata.user_labels.\"state\"=(\"terminated\" OR \"stopped\")"
     duration: "0s"
     comparison: "COMPARISON_LE"
-    threshold_value: 0 # <--- CORRECTED: Changed 'threshold' to 'threshold_value'
+    threshold: 0 # <--- CORRECTED: Changed 'threshold' to 'threshold_value'
     aggregations:
       - alignment_period: "60s"
         per_series_aligner: "ALIGN_RATE"
