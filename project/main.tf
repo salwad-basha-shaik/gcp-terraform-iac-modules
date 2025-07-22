@@ -24,29 +24,33 @@ locals {
     for k, v in google_monitoring_notification_channel.email_notification_channels : v.id
   ]
 
-  # --- Policy Loading: No change here, still loads all base policies from files ---
+  # --- Policy Loading ---
   _policies_dir_path_tf = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
   _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
 
-  # _parsed_raw_policies now contains a map of all base policy definitions from your YAML files
-  _parsed_raw_policies = {
+  # This map holds all parsed base policy definitions, keyed by their filename (without .yaml)
+  _parsed_raw_policies_by_name = {
     for filename in local._all_available_policy_filenames :
     trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
+  }
+
+  # --- NEW LOCAL: Pre-calculate the base policy data for each policy specified in project.yaml ---
+  # This makes 'base_policy_data' accessible without causing undeclared resource errors.
+  _base_policy_data_by_config_name = {
+    for policy_config in var.monitoring_alert_policies : policy_config.name =>
+    try(local._parsed_raw_policies_by_name[policy_config.name], {})
   }
 
 
   # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE (WITH OVERRIDES) ---
   # Iterate over the list of policies from project.yaml (which now includes overrides)
   transformed_monitoring_alert_policies_for_child = {
-    for policy_config in var.monitoring_alert_policies : policy_config.name => {
-      # Retrieve the base policy definition from the parsed YAML files for this specific policy.
-      # This temporary variable '_base_policy_data' is accessible for the rest of this map entry's definition.
-      # Use try() here to handle cases where a policy name from project.yaml might not have a corresponding .yaml file,
-      # defaulting to an empty map if not found.
-      _base_policy_data = try(local._parsed_raw_policies[policy_config.name], {})
+    # First, convert the list 'var.monitoring_alert_policies' into a map for easier lookup by 'name'
+    for policy_name, policy_config in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => {
+      # Get the base policy definition from the pre-calculated map
+      _base_policy_data = local._base_policy_data_by_config_name[policy_name]
 
-      # Apply top-level overrides (e.g., 'enabled')
-      # If 'display_name' is present in project.yaml's 'policy_config', use it. Otherwise, use base_policy_data's.
+      # Apply top-level overrides (e.g., 'enabled', 'display_name', 'combiner')
       display_name          = try(policy_config.display_name, _base_policy_data.display_name)
       combiner              = try(policy_config.combiner, _base_policy_data.combiner)
       enabled               = try(policy_config.enabled, _base_policy_data.enabled, true) # Default to true if not in base or override
