@@ -1,17 +1,19 @@
-# gce-instance-stopped-alert.yaml
+# gce-instance-stopped-alert.yaml (CORRECTED VERSION)
 display_name: "GCE Instance Stopped/Deleted Alert"
 combiner: "OR"
 conditions:
   - display_name: "Instance State is Terminated or Stopped"
-    filter_template: "metric.type=\"compute.googleapis.com/instance/uptime\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metadata.user_labels.\"state\"=(\"terminated\" OR \"stopped\")"
-    duration: "0s"
-    comparison: "COMPARISON_LE"
-    threshold: 0 # <--- CORRECTED: Changed 'threshold' to 'threshold_value'
-    aggregations:
-      - alignment_period: "60s"
-        per_series_aligner: "ALIGN_RATE"
-        group_by_fields:
-          - "resource.instance_id"
+    # ADD THE condition_threshold BLOCK HERE:
+    condition_threshold:
+      filter: "metric.type=\"compute.googleapis.com/instance/uptime\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metadata.user_labels.\"state\"=(\"terminated\" OR \"stopped\")"
+      duration: "0s"
+      comparison: "COMPARISON_LE"
+      threshold_value: 0 # IMPORTANT: This should be 'threshold_value', nested inside 'condition_threshold'
+      aggregations:
+        - alignment_period: "60s"
+          per_series_aligner: "ALIGN_RATE"
+          group_by_fields:
+            - "resource.instance_id"
 notification_channels:
   - "{{EMAIL_CHANNEL_ID}}"
 documentation:
