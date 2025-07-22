@@ -36,49 +36,58 @@ locals {
 
 
   # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE (WITH OVERRIDES) ---
-  # Iterate over the list of policies from project.yaml (which now includes overrides)
   transformed_monitoring_alert_policies_for_child = {
     # First, convert the list 'var.monitoring_alert_policies' into a map for easier lookup by 'name'.
-    # This also prepares 'policy_name' (the key) and 'policy_config' (the override object).
-    for policy_name, policy_config in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => (
-      # Retrieve the base policy data directly using the policy_name.
-      # Use try() to gracefully handle cases where a policy name from project.yaml might not
-      # have a corresponding .yaml file, defaulting to an empty map {}.
-      # This ensures _base_policy_data is a value, not an assignment within the final map.
+    # policy_name is the key (e.g., "gce-instance-stopped-alert")
+    # policy_config_override is the override object from var.monitoring_alert_policies for that policy.
+    for policy_name, policy_config_override in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => (
+      # Get the base policy definition from the parsed YAML files.
+      # If no base policy YAML exists for this name, default to an empty map.
+      # This 'base_policy_data' will serve as the default values.
+      base_policy_data = try(local._parsed_raw_policies_by_name[policy_name], {})
+
+      # Now, merge base_policy_data with the override data from project.yaml (policy_config_override).
+      # IMPORTANT: The second argument to merge wins on conflict.
+      # This means fields present in the second argument (our explicit overrides)
+      # will take precedence over fields from the first argument (base_policy_data).
       merge(
-        # Start with the full base policy data (or an empty map if not found)
-        try(local._parsed_raw_policies_by_name[policy_name], {}),
-        # Then, apply overrides from 'policy_config' (from project.yaml)
+        base_policy_data, # Start with the base policy's full data (defaults)
         {
-          # Top-level fields: override if policy_config has them, otherwise keep base.
-          # We explicitly use 'try' for each field, always checking policy_config first,
-          # then the base data, then a default where applicable.
-          display_name = try(policy_config.display_name, try(local._parsed_raw_policies_by_name[policy_name].display_name, null))
-          combiner     = try(policy_config.combiner, try(local._parsed_raw_policies_by_name[policy_name].combiner, null))
-          enabled      = try(policy_config.enabled, try(local._parsed_raw_policies_by_name[policy_name].enabled, true), true) # Default to true if neither override nor base specifies it
+          # Apply top-level overrides.
+          # If policy_config_override.display_name is non-null, it wins. Otherwise, base_policy_data.display_name is kept.
+          display_name = policy_config_override.display_name
+          combiner     = policy_config_override.combiner
+          enabled      = policy_config_override.enabled
+          documentation = policy_config_override.documentation
 
-          documentation = try(policy_config.documentation, try(local._parsed_raw_policies_by_name[policy_name].documentation, null)) # Override or base, then null
+          # Notification channels:
+          # If 'notification_channels' is explicitly provided in project.yaml, use it.
+          # Otherwise, take the base channels and apply the email channel ID replacement logic.
+          notification_channels = try(
+            policy_config_override.notification_channels, # Use override if present
+            flatten([ # Otherwise, process base channels
+              for channel_ref_template in try(base_policy_data.notification_channels, []) :
+              channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
+            ])
+          )
 
-          # Notification channels: Replace placeholder using base policy's channels
-          # (Overrides for channels are not directly handled here, assuming they are always {{EMAIL_CHANNEL_ID}})
-          notification_channels = flatten([
-            for channel_ref_template in try(local._parsed_raw_policies_by_name[policy_name].notification_channels, []) :
-            channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
-          ])
-
-          # Conditions: This is the most complex part for deep merging.
-          # Iterate over the base conditions, and for each, apply matching overrides.
+          # Conditions: This requires iterating through base conditions and applying overrides individually.
           conditions = [
-            for base_condition in try(local._parsed_raw_policies_by_name[policy_name].conditions, []) :
+            for base_condition in try(base_policy_data.conditions, []) :
             merge(
               base_condition, # Start with the full base condition object
-              { # Apply specific overrides within the 'condition_threshold' block
+              {
+                # Apply specific overrides within the 'condition_threshold' block.
+                # Find the matching override for this specific base_condition by its display_name.
+                # If an override exists for this condition (e.g., 'threshold_value', 'duration'), merge it onto
+                # the base_condition.condition_threshold.
                 condition_threshold = merge(
-                  try(base_condition.condition_threshold, {}), # Start with base 'condition_threshold' (or empty map if not exists)
-                  # Find if there's a matching override for this specific condition by 'display_name'.
-                  # If found, use its fields for merging. Otherwise, merge an empty map.
+                  try(base_condition.condition_threshold, {}), # Start with base condition_threshold (or empty map if missing)
                   try(
-                    { for ov in policy_config.condition_overrides : ov.display_name => ov }[base_condition.display_name],
+                    # This creates a map of overrides keyed by display_name, then looks up the current base_condition's display_name.
+                    # If found, it provides the override object (e.g., {display_name="...", threshold_value=5, duration="30s"}).
+                    # Otherwise, it provides an empty map, so no changes are applied.
+                    { for ov in policy_config_override.condition_overrides : ov.display_name => ov }[base_condition.display_name],
                     {}
                   )
                 )
