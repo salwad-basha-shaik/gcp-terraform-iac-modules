@@ -6,9 +6,7 @@
 resource "google_project" "new_project" {
   name            = var.project_name
   project_id      = var.project_id
-  # Use org_id if 'use_organization' is true, otherwise use folder_id logic
   org_id          = var.use_organization ? var.org_id : null
-  # If not using organization, use folder_id derived from parent_type and parent_folder_id
   folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
   billing_account = var.billing_account
   labels = merge(var.labels, {
@@ -40,13 +38,15 @@ locals {
   # This matches the names in your project.yaml list to the actual file names.
   _selected_policy_filenames = [
     for filename in local._all_available_policy_filenames : filename
-    if contains(var.monitoring_alert_policies, basename(filename, ".yaml"))
+    # CORRECTED: Use basename(filename) first, then trimsuffix for the extension.
+    if contains(var.monitoring_alert_policies, trimsuffix(basename(filename), ".yaml"))
   ]
 
   # Read and parse the content of selected YAML files into a raw map
   _parsed_raw_policies = {
     for filename in local._selected_policy_filenames :
-    basename(filename, ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
+    # CORRECTED: Use basename(filename) first, then trimsuffix for the extension.
+    trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
   # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE ---
@@ -80,12 +80,8 @@ resource "google_project_service" "project_apis" {
   project  = local.project_id
   service  = each.key
   disable_on_destroy = false
-  # Add dependencies to ensure project creation and linking complete first
   depends_on = [
     google_project.new_project
-    # If you have separate resources for folder/org linking, add them here
-    # e.g., google_folder_iam_member.folder_parent_link
-    # e.g., google_project_organization_policy.organization_parent_link
   ]
 }
 
@@ -113,20 +109,14 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 # Call the Google Cloud Monitoring Alert Policy Module
 # --------------------------------------------------------------
 module "gcp_alert_policies" {
-  # The source path is relative to the 'project' module's directory.
-  # Assuming 'monitoring_policy' is a sibling directory to 'project'
   source = "../monitoring_policy"
 
   project_id                = local.project_id
-  # Pass the newly processed policies here
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
-  # Pass labels and mandatory_labels_keys directly from this module's inputs
   labels                = var.labels
   mandatory_labels_keys = var.mandatory_labels_keys
 
-  # Ensure the monitoring API is enabled before creating policies.
-  # This is crucial for the alert policy resource to work.
   depends_on = [
     google_project_service.project_apis["monitoring.googleapis.com"]
   ]
