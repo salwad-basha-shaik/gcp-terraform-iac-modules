@@ -38,52 +38,63 @@ locals {
   # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE (WITH OVERRIDES) ---
   transformed_monitoring_alert_policies_for_child = {
     # Convert the list 'var.monitoring_alert_policies' into a map for easier lookup by 'name'.
-    for policy_name, policy_config_override in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => {
-      # Define base_policy_data as a local variable for this iteration.
-      # If no base policy YAML exists for this name, default to an empty map.
-      base_policy_data = try(local._parsed_raw_policies_by_name[policy_name], {})
-
-      # Explicitly choose between override and base for each required field.
-      # This ensures a non-null value is always provided for required fields,
-      # prioritizing the override from project.yaml.
-      display_name  = try(policy_config_override.display_name, base_policy_data.display_name)
-      combiner      = try(policy_config_override.combiner, base_policy_data.combiner)
-      enabled       = try(policy_config_override.enabled, base_policy_data.enabled, true) # Default to true if not in override or base
-      documentation = try(policy_config_override.documentation, base_policy_data.documentation, null)
-
-      # Notification channels:
-      # If 'notification_channels' is explicitly provided in project.yaml, use it.
-      # Otherwise, take the base channels and apply the email channel ID replacement logic.
-      notification_channels = try(
-        policy_config_override.notification_channels, # Use override if present
-        flatten([
-          for channel_ref_template in try(base_policy_data.notification_channels, []) :
-          channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
-        ])
+    # policy_name is the key (e.g., "gce-instance-stopped-alert")
+    # policy_config_override_raw is the override object from var.monitoring_alert_policies for that policy.
+    for policy_name, policy_config_override_raw in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => (
+      # Create a composite 'policy_data' object for each iteration.
+      # This object will contain both the raw overrides and the base policy data,
+      # making all necessary information accessible within the current scope.
+      policy_data = merge(
+        policy_config_override_raw, # Start with the raw override config (from project.yaml)
+        {
+          # Add the base policy data under a special key '_base'.
+          # This allows us to access default values if not overridden.
+          _base = try(local._parsed_raw_policies_by_name[policy_name], {})
+        }
       )
 
-      # Conditions: This requires iterating through base conditions and applying overrides individually.
-      conditions = [
-        # Get conditions from base policy data (using try for safety if 'conditions' block is missing)
-        for base_condition in try(base_policy_data.conditions, []) :
-        merge(
-          base_condition, # Start with the full base condition object
-          {
-            # Apply specific overrides within the 'condition_threshold' block.
-            condition_threshold = merge(
-              try(base_condition.condition_threshold, {}), # Start with base condition_threshold (or empty map if missing)
-              try(
-                # Find the specific override for this condition by its display_name.
-                # Use try() around policy_config_override.condition_overrides to handle cases where 'condition_overrides'
-                # might not be present at all in policy_config_override.
-                { for ov in try(policy_config_override.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
-                {}
-              )
-            )
-          }
+      # Now, construct the final policy object using the 'policy_data' composite.
+      {
+        # For each attribute, try to get it from the override first (policy_data.attribute).
+        # If not present in the override, fall back to the base data (policy_data._base.attribute).
+        display_name  = try(policy_data.display_name, policy_data._base.display_name)
+        combiner      = try(policy_data.combiner, policy_data._base.combiner)
+        enabled       = try(policy_data.enabled, policy_data._base.enabled, true) # Default to true if not in override or base
+        documentation = try(policy_data.documentation, policy_data._base.documentation, null)
+
+        # Notification channels:
+        # If 'notification_channels' is explicitly provided in project.yaml (policy_data.notification_channels), use it.
+        # Otherwise, take the base channels (policy_data._base.notification_channels) and apply the email channel ID replacement logic.
+        notification_channels = try(
+          policy_data.notification_channels, # Use override if present
+          flatten([
+            for channel_ref_template in try(policy_data._base.notification_channels, []) : # Access from _base here
+            channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
+          ])
         )
-      ]
-    } # Close the map for each policy_name
+
+        # Conditions: Iterate through base conditions and apply overrides individually.
+        conditions = [
+          # Get conditions from base policy data (using try for safety if 'conditions' block is missing)
+          for base_condition in try(policy_data._base.conditions, []) : # Access from _base here
+          merge(
+            base_condition, # Start with the full base condition object
+            {
+              # Apply specific overrides within the 'condition_threshold' block.
+              condition_threshold = merge(
+                try(base_condition.condition_threshold, {}), # Start with base condition_threshold (or empty map if missing)
+                try(
+                  # Find the specific override for this condition by its display_name.
+                  # Access condition_overrides from the policy_data (which includes raw overrides).
+                  { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
+                  {}
+                )
+              )
+            }
+          )
+        ]
+      }
+    )
   }
 }
 
@@ -130,7 +141,7 @@ module "gcp_alert_policies" {
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
   labels                = var.labels
-  mandatory_labels_keys = keys(var.labels) # Corrected this in the previous step
+  mandatory_labels_keys = keys(var.labels)
 
   depends_on = [
     google_project_service.project_apis["monitoring.googleapis.com"]
