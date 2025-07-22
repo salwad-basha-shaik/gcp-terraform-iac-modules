@@ -36,11 +36,11 @@ locals {
   # Get all available policy filenames in the directory (e.g., "gce-instance-stopped-alert.yaml")
   _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
 
-  # Filter filenames based on 'monitoring_alert_policies_to_include' variable (from project.yaml)
+  # Filter filenames based on 'monitoring_alert_policies' variable (from project.yaml)
   # This matches the names in your project.yaml list to the actual file names.
   _selected_policy_filenames = [
     for filename in local._all_available_policy_filenames : filename
-    if contains(var.monitoring_alert_policies_to_include, basename(filename, ".yaml"))
+    if contains(var.monitoring_alert_policies, basename(filename, ".yaml"))
   ]
 
   # Read and parse the content of selected YAML files into a raw map
