@@ -68,49 +68,40 @@ locals {
         ])
       )
 
-      # Conditions: Iterate through base conditions and apply overrides individually.
+      # Conditions: This block is fully refactored for robustness.
       conditions = [
         for base_condition in try(policy_data._base.conditions, []) :
-        # The entire merge expression must be the single result for the list comprehension.
-        # We need to repeat the lookup for 'condition_override_found' wherever its data is needed.
-        merge(
-          base_condition, # Start with the full base condition definition
-          {
-            # Override condition's top-level attributes if they are present in the override.
-            display_name = try(
-              # Lookup the specific condition override. If not found, default to an empty map.
-              try(
-                { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
-                {}
-              ).display_name, # Then try to get display_name from that found override
-              null # If not in override, set to null so base_condition's display_name is kept
-            )
-          },
-          {
-            # Now, handle the nested condition_threshold block.
-            condition_threshold = merge(
-              try(base_condition.condition_threshold, {}), # Start with the base condition_threshold (or empty map)
-              {
-                # Only include 'duration' and 'threshold_value' in this merge if they exist in the override.
-                # Repeat the lookup for the specific condition override.
-                duration = try(
-                  try(
-                    { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
-                    {}
-                  ).duration,
-                  null
-                )
-                threshold_value = try(
-                  try(
-                    { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
-                    {}
-                  ).threshold_value,
-                  null
-                )
-              }
-            )
-          }
+        # First, find the specific override for this base_condition based on its display_name.
+        # If no override is found, default to an empty map to prevent errors.
+        condition_override_found = try(
+          { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
+          {}
         )
+        {
+          # Construct the top-level condition attributes:
+          # Use 'try(override, base)' for each attribute to ensure a value is always present,
+          # prioritizing the override.
+          display_name = try(condition_override_found.display_name, base_condition.display_name)
+          name         = try(base_condition.name, null) # 'name' is often output-only or dynamic. Pass through if from base.
+
+          # Handle the nested 'condition_threshold' block.
+          # Create a new map for condition_threshold, applying overrides for its specific attributes.
+          condition_threshold = {
+            # Use 'try(override, base)' for each attribute within condition_threshold.
+            # The inner 'try' handles cases where base_condition.condition_threshold might be missing.
+            comparison      = try(condition_override_found.comparison, try(base_condition.condition_threshold.comparison, null))
+            duration        = try(condition_override_found.duration, try(base_condition.condition_threshold.duration, null))
+            filter          = try(condition_override_found.filter, try(base_condition.condition_threshold.filter, null))
+            threshold_value = try(condition_override_found.threshold_value, try(base_condition.condition_threshold.threshold_value, null))
+
+            # Aggregations: Assuming these are not directly overridden in project.yaml.
+            # If they can be overridden, this would require a similar nested 'try(override, base)' logic.
+            aggregations = try(base_condition.condition_threshold.aggregations, [])
+          }
+
+          # If there are other condition types (e.g., condition_matched_log), handle them here:
+          # condition_matched_log = try(condition_override_found.condition_matched_log, base_condition.condition_matched_log, null)
+        }
       ]
     } # Close the map for each policy_name
   }
