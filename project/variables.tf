@@ -39,14 +39,6 @@ variable "platform" {
   }
 }
 
-variable "role_bindings" {
-  description = "List of role bindings"
-  type        = map(object({
-    role_name = string
-    members   = list(string)
-  }))
-  default = {}
-}
 
 # Define locals directly in this variables.tf file (alongside variable blocks)
 locals {

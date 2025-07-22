@@ -44,17 +44,6 @@ locals {
 }
 
 # --------------------------------------------------------------
-# IAM Role Bindings for the Project
-# --------------------------------------------------------------
-resource "google_project_iam_binding" "project_binding" {
-  project  = local.project_id
-  for_each = var.role_bindings
-
-  role     = each.value.role_name
-  members  = each.value.members
-}
-
-# --------------------------------------------------------------
 # Enable Google Cloud APIs for the Project
 # --------------------------------------------------------------
 resource "google_project_service" "project_apis" {
