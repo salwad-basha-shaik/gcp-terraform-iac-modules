@@ -60,13 +60,10 @@ locals {
       enabled       = try(policy_data.enabled, policy_data._base.enabled, true) # Default to true if not in override or base
       documentation = try(policy_data.documentation, policy_data._base.documentation, null)
 
-      # Notification channels:
-      # If 'notification_channels' is explicitly provided in project.yaml (policy_data.notification_channels), use it.
-      # Otherwise, take the base channels (policy_data._base.notification_channels) and apply the email channel ID replacement logic.
       notification_channels = try(
         policy_data.notification_channels, # Use override if present
         flatten([
-          for channel_ref_template in try(policy_data._base.notification_channels, []) : # Access from _base here
+          for channel_ref_template in try(policy_data._base.notification_channels, []) :
           channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
         ])
       )
@@ -74,32 +71,42 @@ locals {
       # Conditions: Iterate through base conditions and apply overrides individually.
       conditions = [
         for base_condition in try(policy_data._base.conditions, []) :
-        # Find the specific override for this base_condition by its display_name
-        condition_override_found = try(
-          { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
-          {} # If no override for this specific condition, default to an empty map
-        )
-
-        # Merge the base_condition with its overrides.
-        # This is a three-map merge: (base_condition, condition-level overrides, condition_threshold overrides)
+        # The entire merge expression must be the single result for the list comprehension.
+        # We need to repeat the lookup for 'condition_override_found' wherever its data is needed.
         merge(
           base_condition, # Start with the full base condition definition
           {
             # Override condition's top-level attributes if they are present in the override.
-            # Using try(..., null) ensures that if not present, it doesn't override base with null.
-            display_name = try(condition_override_found.display_name, null)
+            display_name = try(
+              # Lookup the specific condition override. If not found, default to an empty map.
+              try(
+                { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
+                {}
+              ).display_name, # Then try to get display_name from that found override
+              null # If not in override, set to null so base_condition's display_name is kept
+            )
           },
           {
             # Now, handle the nested condition_threshold block.
-            # Merge the base condition_threshold with specific overrides from condition_override_found.
             condition_threshold = merge(
               try(base_condition.condition_threshold, {}), # Start with the base condition_threshold (or empty map)
               {
                 # Only include 'duration' and 'threshold_value' in this merge if they exist in the override.
-                # If they are null in condition_override_found, merge will keep the base value.
-                duration        = try(condition_override_found.duration, null)
-                threshold_value = try(condition_override_found.threshold_value, null)
-                # Add any other condition_threshold specific fields you might override here.
+                # Repeat the lookup for the specific condition override.
+                duration = try(
+                  try(
+                    { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
+                    {}
+                  ).duration,
+                  null
+                )
+                threshold_value = try(
+                  try(
+                    { for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
+                    {}
+                  ).threshold_value,
+                  null
+                )
               }
             )
           }
