@@ -55,3 +55,9 @@ variable "labels" {
 #   description = "A list of label keys that are mandatory for this resource, passed from the root."
 #   type        = list(string)
 # }
+
+variable "mandatory_labels_keys" {
+  description = "A list of label keys that are mandatory for this resource, passed from the parent module."
+  type        = list(string)
+  default     = [] # Provide a default to make it optional if not always passed
+}
