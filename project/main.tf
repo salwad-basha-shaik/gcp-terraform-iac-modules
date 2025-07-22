@@ -34,54 +34,60 @@ locals {
     trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
-  # --- NEW LOCAL: Pre-calculate the base policy data for each policy specified in project.yaml ---
-  # This makes 'base_policy_data' accessible without causing undeclared resource errors.
-  _base_policy_data_by_config_name = {
-    for policy_config in var.monitoring_alert_policies : policy_config.name =>
-    try(local._parsed_raw_policies_by_name[policy_config.name], {})
-  }
-
 
   # --- TRANSFORMED POLICIES TO PASS TO THE ALERT POLICY MODULE (WITH OVERRIDES) ---
   # Iterate over the list of policies from project.yaml (which now includes overrides)
   transformed_monitoring_alert_policies_for_child = {
-    # First, convert the list 'var.monitoring_alert_policies' into a map for easier lookup by 'name'
-    for policy_name, policy_config in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => {
-      # Get the base policy definition from the pre-calculated map
-      _base_policy_data = local._base_policy_data_by_config_name[policy_name]
+    # First, convert the list 'var.monitoring_alert_policies' into a map for easier lookup by 'name'.
+    # This also prepares 'policy_name' (the key) and 'policy_config' (the override object).
+    for policy_name, policy_config in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => (
+      # Retrieve the base policy data directly using the policy_name.
+      # Use try() to gracefully handle cases where a policy name from project.yaml might not
+      # have a corresponding .yaml file, defaulting to an empty map {}.
+      # This ensures _base_policy_data is a value, not an assignment within the final map.
+      merge(
+        # Start with the full base policy data (or an empty map if not found)
+        try(local._parsed_raw_policies_by_name[policy_name], {}),
+        # Then, apply overrides from 'policy_config' (from project.yaml)
+        {
+          # Top-level fields: override if policy_config has them, otherwise keep base.
+          # We explicitly use 'try' for each field, always checking policy_config first,
+          # then the base data, then a default where applicable.
+          display_name = try(policy_config.display_name, try(local._parsed_raw_policies_by_name[policy_name].display_name, null))
+          combiner     = try(policy_config.combiner, try(local._parsed_raw_policies_by_name[policy_name].combiner, null))
+          enabled      = try(policy_config.enabled, try(local._parsed_raw_policies_by_name[policy_name].enabled, true), true) # Default to true if neither override nor base specifies it
 
-      # Apply top-level overrides (e.g., 'enabled', 'display_name', 'combiner')
-      display_name          = try(policy_config.display_name, _base_policy_data.display_name)
-      combiner              = try(policy_config.combiner, _base_policy_data.combiner)
-      enabled               = try(policy_config.enabled, _base_policy_data.enabled, true) # Default to true if not in base or override
+          documentation = try(policy_config.documentation, try(local._parsed_raw_policies_by_name[policy_name].documentation, null)) # Override or base, then null
 
-      documentation         = try(_base_policy_data.documentation, null) # Typically no override here
+          # Notification channels: Replace placeholder using base policy's channels
+          # (Overrides for channels are not directly handled here, assuming they are always {{EMAIL_CHANNEL_ID}})
+          notification_channels = flatten([
+            for channel_ref_template in try(local._parsed_raw_policies_by_name[policy_name].notification_channels, []) :
+            channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
+          ])
 
-      # Process notification channels, replacing placeholder
-      notification_channels = flatten([
-        for channel_ref_template in try(_base_policy_data.notification_channels, []) :
-        channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
-      ])
-
-      # Process conditions, applying condition-specific overrides
-      conditions = [
-        for base_condition in try(_base_policy_data.conditions, []) : # Use try for conditions as well, if base policy might not define them
-        merge(
-          base_condition, # Start with the full base condition
-          { # Merge properties of the condition_threshold specifically
-            condition_threshold = merge(
-              base_condition.condition_threshold, # Base condition_threshold
-              # Find if there's an override for this specific condition (matching by display_name).
-              # If no override found, merge an empty map.
-              try(
-                { for ov in policy_config.condition_overrides : ov.display_name => ov }[base_condition.display_name],
-                {}
-              )
+          # Conditions: This is the most complex part for deep merging.
+          # Iterate over the base conditions, and for each, apply matching overrides.
+          conditions = [
+            for base_condition in try(local._parsed_raw_policies_by_name[policy_name].conditions, []) :
+            merge(
+              base_condition, # Start with the full base condition object
+              { # Apply specific overrides within the 'condition_threshold' block
+                condition_threshold = merge(
+                  try(base_condition.condition_threshold, {}), # Start with base 'condition_threshold' (or empty map if not exists)
+                  # Find if there's a matching override for this specific condition by 'display_name'.
+                  # If found, use its fields for merging. Otherwise, merge an empty map.
+                  try(
+                    { for ov in policy_config.condition_overrides : ov.display_name => ov }[base_condition.display_name],
+                    {}
+                  )
+                )
+              }
             )
-          }
-        )
-      ]
-    }
+          ]
+        }
+      )
+    )
   }
 }
 
