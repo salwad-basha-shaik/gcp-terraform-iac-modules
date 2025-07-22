@@ -68,42 +68,50 @@ locals {
         ])
       )
 
-      # Conditions: This block is fully refactored for robustness, repeating the lookup.
+      # Conditions: This block is fully refactored to match variables.tf.
+      # Attributes that were nested under 'condition_threshold' are now directly on the condition object.
       conditions = [
         for base_condition in try(policy_data._base.conditions, []) :
         # The entire object below is the single result_expression for the list comprehension.
+        # We repeat the lookup for the specific condition override wherever its attributes are needed.
         {
-          # Top-level condition attributes
+          # Top-level condition attributes matching variables.tf
           display_name = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).display_name,
             base_condition.display_name
           )
-          name         = try(base_condition.name, null) # 'name' is often output-only or dynamic. Pass through if from base.
+          name         = try(base_condition.name, null) # Pass through 'name' if exists in base policy
 
-          # Handle the nested 'condition_threshold' block.
-          condition_threshold = {
-            comparison      = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-              try(base_condition.condition_threshold.comparison, null)
-            )
-            duration        = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-              try(base_condition.condition_threshold.duration, null)
-            )
-            # Corrected attribute name: 'filter' from YAML/base becomes 'filter_template' for the module.
-            filter_template = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, # Source is still 'filter'
-              try(base_condition.condition_threshold.filter, null) # Source is still 'filter'
-            )
-            # Corrected attribute name: 'threshold_value' from YAML/base becomes 'threshold' for the module.
-            threshold       = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value, # Source is still 'threshold_value'
-              try(base_condition.condition_threshold.threshold_value, null) # Source is still 'threshold_value'
-            )
+          # These attributes are now DIRECTLY under the condition object as per variables.tf.
+          # Their source in base/override YAML is still from 'condition_threshold'.
+          filter_template = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, # Source: .filter
+            try(base_condition.condition_threshold.filter, null)
+          )
+          duration        = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
+            try(base_condition.condition_threshold.duration, null)
+          )
+          comparison      = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
+            try(base_condition.condition_threshold.comparison, null)
+          )
+          threshold       = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value, # Source: .threshold_value
+            try(base_condition.condition_threshold.threshold_value, null)
+          )
 
-            # Aggregations: Assuming these are not directly overridden in project.yaml.
-            aggregations = try(base_condition.condition_threshold.aggregations, [])
-          }
+          # Aggregations are now directly under the condition object as per variables.tf.
+          aggregations = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
+            try(base_condition.condition_threshold.aggregations, [])
+          )
+
+          # Trigger is now directly under the condition object as per variables.tf.
+          trigger = try(
+            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
+            try(base_condition.condition_threshold.trigger, [])
+          )
         }
       ]
     } # Close the map for each policy_name
