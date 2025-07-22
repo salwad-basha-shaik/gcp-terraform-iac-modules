@@ -49,12 +49,12 @@ locals {
         try(local._parsed_raw_policies_by_name[policy_name], {}),
         {
           # Apply top-level overrides.
-          # If policy_config_override.display_name is non-null, it wins. Otherwise, the value from the
-          # first merge argument (base policy data) will be used.
-          display_name  = policy_config_override.display_name
-          combiner      = policy_config_override.combiner
-          enabled       = policy_config_override.enabled
-          documentation = policy_config_override.documentation
+          # Use try(attribute, null) to ensure that if the attribute is NOT present in policy_config_override,
+          # 'null' is passed, allowing merge() to use the value from the base_policy_data.
+          display_name  = try(policy_config_override.display_name, null)
+          combiner      = try(policy_config_override.combiner, null)
+          enabled       = try(policy_config_override.enabled, null)
+          documentation = try(policy_config_override.documentation, null)
 
           # Notification channels:
           # If 'notification_channels' is explicitly provided in project.yaml, use it.
@@ -80,10 +80,9 @@ locals {
                   try(base_condition.condition_threshold, {}), # Start with base condition_threshold (or empty map if missing)
                   try(
                     # Find the specific override for this condition by its display_name.
-                    # This creates a map of overrides keyed by display_name, then looks up the current base_condition's display_name.
-                    # If found, it provides the override object (e.g., {display_name="...", threshold_value=5, duration="30s"}).
-                    # Otherwise, it provides an empty map, so no changes are applied.
-                    { for ov in policy_config_override.condition_overrides : ov.display_name => ov }[base_condition.display_name],
+                    # Use try() around policy_config_override.condition_overrides to handle cases where 'condition_overrides'
+                    # might not be present at all in policy_config_override.
+                    { for ov in try(policy_config_override.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name],
                     {}
                   )
                 )
@@ -139,7 +138,7 @@ module "gcp_alert_policies" {
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
   labels                = var.labels
-  mandatory_labels_keys = var.mandatory_labels_keys
+  mandatory_labels_keys = var.labels
 
   depends_on = [
     google_project_service.project_apis["monitoring.googleapis.com"]
