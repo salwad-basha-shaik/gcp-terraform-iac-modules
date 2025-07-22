@@ -47,52 +47,11 @@ role_bindings = {
     members   = ["user:test@equinix.com"]
   }
 }
+services_to_enable = ["analyticshub.googleapis.com", "apigee.googleapis.com", "appengine.googleapis.com", "appengineflex.googleapis.com", "appenginereporting.googleapis.com", "artifactregistry.googleapis.com", "autoscaling.googleapis.com", "bigquery.googleapis.com", "bigqueryconnection.googleapis.com", "bigquerydatapolicy.googleapis.com", "bigquerydatatransfer.googleapis.com", "bigquerymigration.googleapis.com", "bigqueryreservation.googleapis.com", "bigquerystorage.googleapis.com", "cloudaicompanion.googleapis.com", "cloudapis.googleapis.com", "cloudasset.googleapis.com", "cloudbuild.googleapis.com", "cloudfunctions.googleapis.com", "cloudprofiler.googleapis.com", "cloudresourcemanager.googleapis.com", "cloudscheduler.googleapis.com", "cloudtrace.googleapis.com", "composer.googleapis.com", "compute.googleapis.com", "container.googleapis.com", "containeranalysis.googleapis.com", "containerfilesystem.googleapis.com", "containerregistry.googleapis.com", "containerscanning.googleapis.com", "dataflow.googleapis.com", "dataform.googleapis.com", "datapipelines.googleapis.com", "dataplex.googleapis.com", "datastore.googleapis.com", "deploymentmanager.googleapis.com", "dns.googleapis.com", "eventarc.googleapis.com", "gkebackup.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "iap.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "networkconnectivity.googleapis.com", "networkmanagement.googleapis.com", "osconfig.googleapis.com", "oslogin.googleapis.com", "pubsub.googleapis.com", "recommender.googleapis.com", "run.googleapis.com", "secretmanager.googleapis.com", "servicemanagement.googleapis.com", "servicenetworking.googleapis.com", "serviceusage.googleapis.com", "sql-component.googleapis.com", "sqladmin.googleapis.com", "storage-api.googleapis.com", "storage-component.googleapis.com", "storage.googleapis.com", "vpcaccess.googleapis.com"]
+
 }
 ```
-## Example -to create project under Organization level
 
-```hcl
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//security/project?ref=main"
-}
-
-include {
-  path = find_in_parent_folders()
-}
-inputs = {
-project_id ="ccoe-feb1-project-test123"
-project_name ="ccoe-feb1-project-test123"
-use_organization = true
-org_id = "177206826703"
-billing_account = "016570-A32BBB-5D009A"
-labels = {
-    costcenter   = "607"
-    department   = "ccoe"
-    projectname  = "ccoe-feb1-project-test123"
-    projectcode  = "ccoe-feb1-project-test123"
-    environment  = "dev"
-    application  = "helix"
-    application-role = "app"
-    cloud-service-name = "gcp"
-    data-classification = "internal"
-    data-owner  = "test"
-    deployment-date ="1-17-23"
-    software-version =""
-  }
-role_bindings = {
-  "role_binding_1" = {
-    role_name = "roles/viewer"
-    members   = ["user:test@equinix.com"]
-  }
-  "role_binding_2" = {
-    role_name = "roles/editor"
-    members   = ["user:test123@equinix.com"]
-  }
-}
-}
-
-
-```
 ## Resources
 
 | Name | Type |
