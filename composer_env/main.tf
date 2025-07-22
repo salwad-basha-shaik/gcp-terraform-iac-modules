@@ -230,3 +230,12 @@ resource "google_composer_environment" "composer_env" {
   depends_on = [google_project_iam_member.composer_agent_service_account]
 
 }
+
+resource "null_resource" "set_airflow_variables" {
+  depends_on = [google_composer_environment.composer_env]
+
+  provisioner "local-exec" {
+    command = "python3 scripts/set_airflow_variables.py --composer_name=${local.composer_env_name} --region=${var.region}"
+  }
+}
+
