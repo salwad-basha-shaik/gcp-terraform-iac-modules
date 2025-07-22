@@ -138,7 +138,7 @@ module "gcp_alert_policies" {
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
   labels                = var.labels
-  mandatory_labels_keys = var.labels
+  mandatory_labels_keys = keys(var.labels)
 
   depends_on = [
     google_project_service.project_apis["monitoring.googleapis.com"]
