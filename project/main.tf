@@ -80,8 +80,8 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 # --------------------------------------------------------------
 module "gcp_alert_policies" {
   # The source path is relative to the 'project' module's directory.
-  # Assuming 'gcp_monitoring_alert_policy' is a sibling directory to 'project'
-  source = "../gcp_monitoring_alert_policy"
+  # Assuming 'monitoring_policy' is a sibling directory to 'project'
+  source = "../monitoring_policy"
 
   project_id                = local.project_id
   monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
