@@ -65,7 +65,8 @@ resource "google_monitoring_alert_policy" "alert_policies" {
     }
   }
 
-  labels = merge(var.labels, {
-    environment = var.environment # Assuming your alert policies should also inherit the environment label.
-  })
+  // REMOVE THIS BLOCK:
+  // labels = merge(var.labels, {
+  //   environment = var.environment # Assuming your alert policies should also inherit the environment label.
+  // })
 }
