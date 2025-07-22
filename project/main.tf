@@ -74,9 +74,6 @@ locals {
         # The entire object below is the single result_expression for the list comprehension.
         {
           # Top-level condition attributes
-          # For each attribute, we try to get it from the override lookup.
-          # The inner `try({...}, {})` attempts to find the specific override object.
-          # The outer `try(override_value, base_value)` then picks the override or base.
           display_name = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).display_name,
             base_condition.display_name
@@ -93,13 +90,15 @@ locals {
               (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
               try(base_condition.condition_threshold.duration, null)
             )
-            filter          = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-              try(base_condition.condition_threshold.filter, null)
+            # Corrected attribute name: 'filter' from YAML/base becomes 'filter_template' for the module.
+            filter_template = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, # Source is still 'filter'
+              try(base_condition.condition_threshold.filter, null) # Source is still 'filter'
             )
-            threshold_value = try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-              try(base_condition.condition_threshold.threshold_value, null)
+            # Corrected attribute name: 'threshold_value' from YAML/base becomes 'threshold' for the module.
+            threshold       = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value, # Source is still 'threshold_value'
+              try(base_condition.condition_threshold.threshold_value, null) # Source is still 'threshold_value'
             )
 
             # Aggregations: Assuming these are not directly overridden in project.yaml.
