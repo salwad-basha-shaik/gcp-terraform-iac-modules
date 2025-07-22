@@ -3,7 +3,7 @@ locals {
   network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
   subnetwork_region  = var.subnetwork_region != "" ? var.subnetwork_region : var.region
   cloud_composer_sa  = format("%s-compute@developer.gserviceaccount.com", data.google_project.project.number)
-  deployment_date = formatdate("yyyy-MM-dd-hh-mm-ss", timestamp())
+  deployment_date = formatdate("YYYY-MM-dd-hh-mm-ss", timestamp())
 
   email_from = format(
     "%s|%s <helix_gcp_cloud_composer_%s%s@equinix.com>",
