@@ -82,39 +82,6 @@ variable "enable_services" {
   default     = [] # Default to an empty list, so no APIs are enabled if not specified
 }
 
-
-# Monitoring Alert Policies
-variable "monitoring_alert_policies" {
-  description = "Map of monitoring alert policy configurations to create for the project."
-  type = map(object({
-    display_name          = string
-    combiner              = string # "OR", "AND", "AND_WITH_NULL_VALUED_RESULTS"
-    conditions            = list(object({
-      display_name        = string
-      filter_template     = string # This will contain a placeholder for project_id (e.g., "{{PROJECT_ID}}")
-      duration            = string # e.g., "60s", "300s"
-      comparison          = string # e.g., "COMPARISON_GT" (greater than), "COMPARISON_LT" (less than)
-      threshold           = number
-      aggregations        = optional(list(object({
-        alignment_period   = string # e.g., "60s"
-        per_series_aligner = string # e.g., "ALIGN_RATE", "ALIGN_MEAN"
-        group_by_fields    = optional(list(string), []) # e.g., ["resource.instance_id"]
-      })), [])
-      trigger             = optional(list(object({
-        count             = optional(number)
-        percent           = optional(number)
-      })), [])
-    }))
-    notification_channels = optional(list(string), []) # List of Monitoring Notification Channel IDs
-    documentation         = optional(list(object({
-      content             = string
-      mime_type           = optional(string, "text/markdown")
-    })), [])
-    enabled               = optional(bool, true)
-  }))
-  default = {} # Default to an empty map
-}
-
 variable "email_notification_recipient" {
   description = "A list of email addresses to receive notifications for alerts."
   type        = list(string)
