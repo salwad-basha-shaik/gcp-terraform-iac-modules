@@ -41,23 +41,19 @@ locals {
     # policy_name is the key (e.g., "gce-instance-stopped-alert")
     # policy_config_override is the override object from var.monitoring_alert_policies for that policy.
     for policy_name, policy_config_override in { for p in var.monitoring_alert_policies : p.name => p } : policy_name => (
-      # Get the base policy definition from the parsed YAML files.
-      # If no base policy YAML exists for this name, default to an empty map.
-      # This 'base_policy_data' will serve as the default values.
-      base_policy_data = try(local._parsed_raw_policies_by_name[policy_name], {})
-
-      # Now, merge base_policy_data with the override data from project.yaml (policy_config_override).
-      # IMPORTANT: The second argument to merge wins on conflict.
-      # This means fields present in the second argument (our explicit overrides)
-      # will take precedence over fields from the first argument (base_policy_data).
+      # Directly merge the base policy data (retrieved inline using try) with the overrides.
+      # The second argument to merge wins on conflict.
+      # This ensures fields present in 'policy_config_override' will take precedence.
       merge(
-        base_policy_data, # Start with the base policy's full data (defaults)
+        # Base policy data (defaults). Use try() to handle cases where a base YAML file might not exist.
+        try(local._parsed_raw_policies_by_name[policy_name], {}),
         {
           # Apply top-level overrides.
-          # If policy_config_override.display_name is non-null, it wins. Otherwise, base_policy_data.display_name is kept.
-          display_name = policy_config_override.display_name
-          combiner     = policy_config_override.combiner
-          enabled      = policy_config_override.enabled
+          # If policy_config_override.display_name is non-null, it wins. Otherwise, the value from the
+          # first merge argument (base policy data) will be used.
+          display_name  = policy_config_override.display_name
+          combiner      = policy_config_override.combiner
+          enabled       = policy_config_override.enabled
           documentation = policy_config_override.documentation
 
           # Notification channels:
@@ -65,25 +61,25 @@ locals {
           # Otherwise, take the base channels and apply the email channel ID replacement logic.
           notification_channels = try(
             policy_config_override.notification_channels, # Use override if present
-            flatten([ # Otherwise, process base channels
-              for channel_ref_template in try(base_policy_data.notification_channels, []) :
+            # If no override, get notification_channels from the base policy data (using try for safety)
+            flatten([
+              for channel_ref_template in try(try(local._parsed_raw_policies_by_name[policy_name], {}).notification_channels, []) :
               channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
             ])
           )
 
           # Conditions: This requires iterating through base conditions and applying overrides individually.
           conditions = [
-            for base_condition in try(base_policy_data.conditions, []) :
+            # Get conditions from base policy data (using try for safety if 'conditions' block is missing)
+            for base_condition in try(try(local._parsed_raw_policies_by_name[policy_name], {}).conditions, []) :
             merge(
               base_condition, # Start with the full base condition object
               {
                 # Apply specific overrides within the 'condition_threshold' block.
-                # Find the matching override for this specific base_condition by its display_name.
-                # If an override exists for this condition (e.g., 'threshold_value', 'duration'), merge it onto
-                # the base_condition.condition_threshold.
                 condition_threshold = merge(
                   try(base_condition.condition_threshold, {}), # Start with base condition_threshold (or empty map if missing)
                   try(
+                    # Find the specific override for this condition by its display_name.
                     # This creates a map of overrides keyed by display_name, then looks up the current base_condition's display_name.
                     # If found, it provides the override object (e.g., {display_name="...", threshold_value=5, duration="30s"}).
                     # Otherwise, it provides an empty map, so no changes are applied.
