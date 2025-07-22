@@ -13,8 +13,8 @@ pools = {
 
 # Composer environment details
 parser = argparse.ArgumentParser(description="This Script creates variables and pools in Airflow post Composer deployment.")
-composer_env_name = parser.add_argument("-d", "--composer_env_name", required=True)
-region = parser.add_argument("-d", "--region", required=True)
+composer_env_name = parser.add_argument("-n", "--composer_env_name", required=True)
+region = parser.add_argument("-r", "--region", required=True)
 
 # Set each Airflow variable using gcloud CLI
 for key, value in variables.items():

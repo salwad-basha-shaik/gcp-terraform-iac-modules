@@ -235,7 +235,7 @@ resource "null_resource" "set_airflow_variables" {
   depends_on = [google_composer_environment.composer_env]
 
   provisioner "local-exec" {
-    command = "python3 scripts/set_airflow_variables.py --composer_name=${local.composer_env_name} --region=${var.region}"
+    command = "python3 scripts/set_airflow_variables.py --composer_env_name=${local.composer_env_name} --region=${var.region}"
   }
 }
 
