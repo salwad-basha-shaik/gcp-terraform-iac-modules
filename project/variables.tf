@@ -1,8 +1,3 @@
-variable "parent_folder_id" {
-  description = "ID of the parent folder"
-  type        = string
-  default     = null
-}
 
 variable "project_id" {
   description = "ID of the project"
@@ -14,12 +9,28 @@ variable "project_name" {
   type        = string
 }
 
+variable "parent_folder_id" {
+  description = "ID of the parent folder"
+  type        = string
+  default     = null
+}
+
 variable "parent_type" {
   type        = string
   description = "Type of the parent resource. One of `organizations` or `folders`."
   default     = null
 }
 
+variable "org_id" {
+  description = "ID of the Organization"
+  type        = string
+  default     = null
+}
+
+variable "billing_account" {
+  description = "The ID of the billing account to associate this project with"
+  type        = string
+}
 
 # Define locals directly in this variables.tf file (alongside variable blocks)
 locals {
@@ -38,11 +49,6 @@ variable "labels" {
     condition     = length(var.labels) == 0 && length(local.mandatory_labels_keys) > 0 ? false : alltrue([for label_key in local.mandatory_labels_keys : contains(keys(var.labels), label_key)])
     error_message = "Labels for the project must include all of the following: ${join(", ", local.mandatory_labels_keys)}. Please ensure all mandatory labels are provided."
   }
-}
-
-variable "billing_account" {
-  description = "The ID of the billing account to associate this project with"
-  type        = string
 }
 
 variable "enable_services" {
