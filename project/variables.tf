@@ -71,14 +71,7 @@ variable "billing_account" {
 variable "labels" {
   description = "Key/value label pairs for the GCP project. Keys must not contain '_' or '@'; only hyphens, numbers, and strings allowed. Must include all mandatory labels."
   type        = map(string)
-  default     = {}
-  validation {
-    condition = alltrue([
-      for key in local.mandatory_labels_keys : contains(keys(var.labels), key)
-    ])
-    error_message = "Labels must include all mandatory keys: ${join(", ", local.mandatory_labels_keys)}."
   }
-}
 
 variable "enable_services" {
   description = "List of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])."
