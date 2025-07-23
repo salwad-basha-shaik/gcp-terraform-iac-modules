@@ -30,20 +30,20 @@ locals {
   }
 
   _merged_policy_data = {
-    for policy_name, policy_config_override_raw in { for p in var.monitoring_alert_policies : p.name => p } : policy_name =>
-      merge(
-        policy_config_override_raw,
-        {
-          _base = try(local._parsed_raw_policies_by_name[policy_name], {})
-        }
-      )
+    for policy in var.monitoring_alert_policies :
+    policy.name => merge(
+      policy,
+      {
+        _base = try(local._parsed_raw_policies_by_name[policy.name], {})
+      }
+    )
   }
 
   transformed_monitoring_alert_policies_for_child = {
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
-      display_name  = try(policy_data.display_name, policy_data._base.display_name),
-      combiner      = try(policy_data.combiner, policy_data._base.combiner),
-      enabled       = try(policy_data.enabled, policy_data._base.enabled, true),
+      display_name  = try(policy_data.display_name, policy_data._base.display_name)
+      combiner      = try(policy_data.combiner, policy_data._base.combiner)
+      enabled       = try(policy_data.enabled, policy_data._base.enabled, true)
       documentation = tostring(
         try(
           policy_data.documentation,
@@ -54,15 +54,18 @@ locals {
           ),
           ""
         )
-      ),
+      )
       notification_channels = try(
         policy_data.notification_channels,
         flatten([
           for channel_ref_template in try(policy_data._base.notification_channels, []) :
           channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
         ])
-      ),
-      conditions_flat = [merge(base_condition, try(base_condition.condition_threshold, {})) for base_condition in try(policy_data._base.conditions, [])],
+      )
+      conditions_flat = [
+        merge(base_condition, try(base_condition.condition_threshold, {}))
+        for base_condition in try(policy_data._base.conditions, [])
+      ]
       conditions = [
         {
           display_name = try(
@@ -175,7 +178,7 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 
 # --------------------------------------------------------------
 # Call the Google Cloud Monitoring Alert Policy Module
-# ----------------------------------------------------------------
+# --------------------------------------------------------------
 module "gcp_alert_policies" {
   source = "../monitoring_policy"
 
