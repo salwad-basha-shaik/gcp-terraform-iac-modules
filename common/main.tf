@@ -30,7 +30,7 @@ variable "labels" {
   }
 
   validation {
-    condition = alltrue([for k, v in var.labels : can(regex("^[a-zA-Z0-9-]+$", k)) && can(regex("^[a-zA-Z0-9- ]+$", v))])
-    error_message = "Label keys must only contain lowercase letters, numbers, and hyphens (no '_' or '@'). Label values must only contain lowercase letters, numbers, spaces, and hyphens."
+    condition = alltrue([for k, v in var.labels : can(regex("^[a-z0-9-]+$", k)) && can(regex("^[a-z0-9-]+$", v))])
+    error_message = "Label keys must only contain lowercase letters, numbers, and hyphens (no '_' or '@')."
   }
 }
