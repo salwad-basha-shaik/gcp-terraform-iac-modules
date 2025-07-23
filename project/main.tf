@@ -69,7 +69,7 @@ locals {
         merge(
           base_condition,
           try(base_condition.condition_threshold, {})
-        )
+        ),
         for base_condition in try(policy_data._base.conditions, [])
       ]
 
