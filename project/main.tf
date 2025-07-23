@@ -49,7 +49,11 @@ locals {
       display_name  = try(policy_data.display_name, null)
       combiner      = try(policy_data.combiner, null)
       enabled       = try(policy_data.enabled, true)
-      documentation = try(policy_data.documentation, "")
+      documentation = tostring(try(
+        policy_data.documentation,
+        try(policy_data.documentation[0], ""),
+        ""
+      ))
 
       notification_channels = try(
         policy_data.notification_channels,
