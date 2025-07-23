@@ -47,4 +47,6 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 module "label_validation" {
   source           = "../validation"
   labels           = var.labels
+  project_name            = var.project_name
+  required_project_prefix = "helix"
 }
