@@ -11,29 +11,64 @@ resource "google_project" "new_project" {
 }
 
 # --------------------------------------------------------------
-# Locals: Load and merge policies by name
+# Define ALL local variables in a single locals block
 # --------------------------------------------------------------
 locals {
-  # Directory containing all policy YAML files
+  # --- Policy Loading and Filtering ---
   _policies_dir_path_tf           = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
   _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
-  _available_policy_names         = [trimsuffix(basename(f), ".yaml") for f in local._all_available_policy_filenames]
+  _available_policy_names = [
+    for f in local._all_available_policy_filenames :
+      trimsuffix(basename(f), ".yaml")
+  ]
 
-  # Parse each YAML file, indexed by policy name (without .yaml)
   _parsed_raw_policies_by_name = {
     for filename in local._all_available_policy_filenames :
       trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
-  # Merge user overrides (from var.monitoring_alert_policies) ONLY if a matching template exists
-  monitoring_alert_policies_merged = [
-    merge(
-      local._parsed_raw_policies_by_name[ap.name],  # base template
-      ap                                            # user overrides
+  # Only include policies where 'name' matches a file in the directory
+  _merged_policy_data = {
+    for ap in var.monitoring_alert_policies : ap.name => merge(
+      try(local._parsed_raw_policies_by_name[ap.name], {}),
+      ap
     )
-    for ap in var.monitoring_alert_policies
-    : contains(local._available_policy_names, ap.name)
-  ]
+    if contains(local._available_policy_names, ap.name)
+  }
+
+  monitoring_alert_conditions_flat = {
+    for policy_name, policy_data in local._merged_policy_data :
+    policy_name => [
+      merge(base_condition, try(base_condition.condition_threshold, {}))
+      for base_condition in try(policy_data.conditions, [])
+    ]
+  }
+
+  transformed_monitoring_alert_policies_for_child = {
+    for policy_name, policy_data in local._merged_policy_data : policy_name => {
+      display_name  = try(policy_data.display_name, null)
+      combiner      = try(policy_data.combiner, null)
+      enabled       = try(policy_data.enabled, true)
+      documentation = try(policy_data.documentation, "")
+
+      notification_channels = try(
+        policy_data.notification_channels,
+        []
+      )
+
+      conditions = [
+        for cond in local.monitoring_alert_conditions_flat[policy_name] :
+        merge(cond,
+          try(
+            {
+              for ov in try(policy_data.condition_overrides, []) :
+              ov.display_name => ov
+            }[cond.display_name], {}
+          )
+        )
+      ]
+    }
+  }
 }
 
 # --------------------------------------------------------------
@@ -76,7 +111,7 @@ module "gcp_alert_policies" {
   source = "../monitoring_policy"
 
   project_id                = google_project.new_project.project_id
-  monitoring_alert_policies = local.monitoring_alert_policies_merged
+  monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
 
   labels                = var.labels
   mandatory_labels_keys = keys(var.labels)
