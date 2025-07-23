@@ -71,11 +71,10 @@ locals {
 
       conditions = [
         for base_condition in try(policy_data._base.conditions, []) : {
-          # Merge base and override for all fields, but fallback to "" for strings and null for numbers to avoid coalesce errors
           display_name = trim(try(merge(
             base_condition,
             try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-          ).display_name, ""))
+          ).display_name, ""), " ")
 
           name = try(merge(
             base_condition,
@@ -85,12 +84,12 @@ locals {
           comparison = trim(try(merge(
             base_condition,
             try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-          ).comparison, ""))
+          ).comparison, ""), " ")
 
           duration = trim(try(merge(
             base_condition,
             try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-          ).duration, ""))
+          ).duration, ""), " ")
 
           filter_template = trim(try(merge(
             base_condition,
@@ -98,7 +97,7 @@ locals {
           ).filter, try(merge(
             base_condition,
             try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-          ).filter_template, "")))
+          ).filter_template, "")), " ")
 
           threshold = try(merge(
             base_condition,
@@ -118,22 +117,21 @@ locals {
             try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
           ).trigger, [])
         }
-        # Only include condition if required fields are present and valid
         if length(trim(try(merge(
               base_condition,
               try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-            ).comparison, ""))) > 0
+            ).comparison, ""), " ")) > 0
         && length(trim(try(merge(
               base_condition,
               try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-            ).duration, ""))) > 0
+            ).duration, ""), " ")) > 0
         && length(trim(try(merge(
               base_condition,
               try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
             ).filter, try(merge(
               base_condition,
               try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
-            ).filter_template, "")))) > 0
+            ).filter_template, "")), " ")) > 0
         && (
           can(try(merge(
             base_condition,
