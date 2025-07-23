@@ -43,7 +43,7 @@ locals {
       )
   }
 
-  # --- STEP 2: Transform merged data into the final policy objects for the module (FLAT CONDITIONS) ---
+  # --- STEP 2: Transform merged data into the final policy objects for the module (NESTED CONDITIONS) ---
   transformed_monitoring_alert_policies_for_child = {
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
       display_name  = try(policy_data.display_name, policy_data._base.display_name)
@@ -66,30 +66,32 @@ locals {
             base_condition.display_name
           )
           name = try(base_condition.name, null)
-          comparison = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-            try(base_condition.condition_threshold.comparison, null)
-          )
-          duration = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-            try(base_condition.condition_threshold.duration, null)
-          )
-          filter_template = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-            try(base_condition.condition_threshold.filter, null)
-          )
-          threshold = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-            try(base_condition.condition_threshold.threshold_value, null)
-          )
-          aggregations = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
-            try(base_condition.condition_threshold.aggregations, [])
-          )
-          trigger = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
-            try(base_condition.condition_threshold.trigger, [])
-          )
+          condition_threshold = {
+            filter = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
+              try(base_condition.condition_threshold.filter, null)
+            )
+            duration = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
+              try(base_condition.condition_threshold.duration, null)
+            )
+            comparison = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
+              try(base_condition.condition_threshold.comparison, null)
+            )
+            threshold_value = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
+              try(base_condition.condition_threshold.threshold_value, null)
+            )
+            aggregations = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
+              try(base_condition.condition_threshold.aggregations, [])
+            )
+            trigger = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
+              try(base_condition.condition_threshold.trigger, [])
+            )
+          }
         }
       ]
     }
