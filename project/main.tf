@@ -11,110 +11,29 @@ resource "google_project" "new_project" {
 }
 
 # --------------------------------------------------------------
-# Define ALL local variables in a single locals block
+# Locals: Load and merge policies by name
 # --------------------------------------------------------------
 locals {
-  # 1. Compute conditions_flat for each policy
-  monitoring_alert_conditions_flat = {
-    for policy_name, policy_data in local._merged_policy_data :
-    policy_name => [
-      merge(base_condition, try(base_condition.condition_threshold, {}))
-      for base_condition in try(policy_data._base.conditions, [])
-    ]
+  # Directory containing all policy YAML files
+  _policies_dir_path_tf           = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
+  _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
+  _available_policy_names         = [trimsuffix(basename(f), ".yaml") for f in local._all_available_policy_filenames]
+
+  # Parse each YAML file, indexed by policy name (without .yaml)
+  _parsed_raw_policies_by_name = {
+    for filename in local._all_available_policy_filenames :
+      trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
-  # 2. Now use that in the final object
-  transformed_monitoring_alert_policies_for_child = {
-    for policy_name, policy_data in local._merged_policy_data : policy_name => {
-      display_name  = try(policy_data.display_name, policy_data._base.display_name),
-      combiner      = try(policy_data.combiner, policy_data._base.combiner),
-      enabled       = try(policy_data.enabled, policy_data._base.enabled, true),
-      documentation = tostring(
-        try(
-          policy_data.documentation,
-          (
-            can(policy_data._base.documentation[0])
-            ? policy_data._base.documentation[0]
-            : policy_data._base.documentation
-          ),
-          ""
-        )
-      ),
-      notification_channels = try(
-        policy_data.notification_channels,
-        flatten([
-          for channel_ref_template in try(policy_data._base.notification_channels, []) :
-            channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
-        ])
-      ),
-      conditions_flat = local.monitoring_alert_conditions_flat[policy_name],
-      conditions = [
-        for cond in local.monitoring_alert_conditions_flat[policy_name] :
-        {
-          display_name = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).display_name,
-            cond.display_name
-          )
-          name = try(cond.name, null)
-          comparison = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).comparison, null),
-            try(cond.comparison, null),
-            ""
-          )
-          duration = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).duration, null),
-            try(cond.duration, null),
-            ""
-          )
-          filter_template = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).filter_template, null),
-            try(cond.filter_template, null),
-            ""
-          )
-          threshold = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null),
-            try(cond.threshold, null),
-            null
-          )
-          aggregations = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).aggregations, null),
-            try(cond.aggregations, null),
-            []
-          )
-          trigger = coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).trigger, null),
-            try(cond.trigger, null),
-            null
-          )
-        }
-        if coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).comparison, null),
-            try(cond.comparison, null),
-            ""
-          ) != "" &&
-          coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).duration, null),
-            try(cond.duration, null),
-            ""
-          ) != "" &&
-          coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).filter_template, null),
-            try(cond.filter_template, null),
-            ""
-          ) != "" &&
-          (
-            can(
-              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null)
-            ) &&
-            coalesce(
-              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null),
-              try(cond.threshold, null),
-              null
-            ) != null
-          )
-      ]
-    }
-  }
+  # Merge user overrides (from var.monitoring_alert_policies) ONLY if a matching template exists
+  monitoring_alert_policies_merged = [
+    merge(
+      local._parsed_raw_policies_by_name[ap.name],  # base template
+      ap                                            # user overrides
+    )
+    for ap in var.monitoring_alert_policies
+    : contains(local._available_policy_names, ap.name)
+  ]
 }
 
 # --------------------------------------------------------------
@@ -122,7 +41,7 @@ locals {
 # --------------------------------------------------------------
 resource "google_project_service" "project_apis" {
   for_each = toset(var.enable_services)
-  project  = local.project_id
+  project  = google_project.new_project.project_id
   service  = each.key
   disable_on_destroy = false
   depends_on = [
@@ -136,7 +55,7 @@ resource "google_project_service" "project_apis" {
 resource "google_monitoring_notification_channel" "email_notification_channels" {
   for_each = toset(var.email_notification_recipient)
 
-  project      = local.project_id
+  project      = google_project.new_project.project_id
   display_name = "${var.email_notification_display_name} - ${each.key}"
   type         = "email"
   labels = {
@@ -156,8 +75,8 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 module "gcp_alert_policies" {
   source = "../monitoring_policy"
 
-  project_id                = local.project_id
-  monitoring_alert_policies = local.transformed_monitoring_alert_policies_for_child
+  project_id                = google_project.new_project.project_id
+  monitoring_alert_policies = local.monitoring_alert_policies_merged
 
   labels                = var.labels
   mandatory_labels_keys = keys(var.labels)
