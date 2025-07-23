@@ -68,11 +68,6 @@ variable "billing_account" {
   type        = string
 }
 
-locals {
-  all_labels_from_yaml  = yamldecode(file("../common/labels.yaml"))
-  mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
-}
-
 variable "labels" {
   description = "Key/value label pairs for the GCP project. Keys must not contain '_' or '@'; only hyphens, numbers, and strings allowed. Must include all mandatory labels."
   type        = map(string)
