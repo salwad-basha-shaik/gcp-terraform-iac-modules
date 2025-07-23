@@ -46,10 +46,10 @@ locals {
         v,
         {
           documentation = (
-            can(regex("^(.*)$", v.documentation)) ? v.documentation :
-            can(v.documentation[0].content) ? v.documentation[0].content :
-            can(v.documentation.content) ? v.documentation.content :
-            can(v.documentation[0]) && can(regex("^(.*)$", v.documentation[0])) ? v.documentation[0] :
+            can(tostring(v.documentation)) && type(v.documentation) == string ? v.documentation :
+            can(v.documentation.content) && type(v.documentation.content) == string ? v.documentation.content :
+            can(v.documentation[0].content) && type(v.documentation[0].content) == string ? v.documentation[0].content :
+            can(v.documentation[0]) && type(v.documentation[0]) == string ? v.documentation[0] :
             ""
           )
         }
