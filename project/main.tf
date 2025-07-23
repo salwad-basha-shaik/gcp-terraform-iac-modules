@@ -78,15 +78,18 @@ locals {
           name = try(base_condition.name, null)
           comparison = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-            try(base_condition.condition_threshold.comparison, "")
+            try(base_condition.condition_threshold.comparison, ""),
+            ""
           )
           duration = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-            try(base_condition.condition_threshold.duration, "")
+            try(base_condition.condition_threshold.duration, ""),
+            ""
           )
           filter_template = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-            try(base_condition.condition_threshold.filter, "")
+            try(base_condition.condition_threshold.filter, ""),
+            ""
           )
           threshold = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
@@ -105,19 +108,22 @@ locals {
         if length(trim(tostring(
           try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-            try(base_condition.condition_threshold.comparison, "")
+            try(base_condition.condition_threshold.comparison, ""),
+            ""
           )
         ), " ")) > 0
         && length(trim(tostring(
           try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-            try(base_condition.condition_threshold.duration, "")
+            try(base_condition.condition_threshold.duration, ""),
+            ""
           )
         ), " ")) > 0
         && length(trim(tostring(
           try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-            try(base_condition.condition_threshold.filter, "")
+            try(base_condition.condition_threshold.filter, ""),
+            ""
           )
         ), " ")) > 0
         && (
