@@ -58,7 +58,7 @@ variable "parent_type" {
 }
 
 variable "org_id" {
-  description = "Organization ID. Pulled from config."
+  description = "Organization ID. Must be provided if parent_type is 'organizations'."
   type        = string
   default     = null
 }
@@ -71,9 +71,9 @@ variable "billing_account" {
 variable "labels" {
   description = "Key/value label pairs for the GCP project. Keys must not contain '_' or '@'; only hyphens, numbers, and strings allowed. Must include all mandatory labels."
   type        = map(string)
-  }
+}
 
-variable "enable_services" {
+variable "api-services" {
   description = "List of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])."
   type        = list(string)
   default     = []

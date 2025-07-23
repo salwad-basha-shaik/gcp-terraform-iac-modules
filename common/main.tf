@@ -21,7 +21,7 @@ variable "environment" {
 }
 
 variable "labels" {
-  description = "Key/value label pairs for the GCP project. Keys must not contain '_' or '@'; only hyphens, numbers, and strings allowed. Must include all mandatory labels."
+  description = "Labels must only contain lowercase alphabets, numbers and hyphens. Must include all mandatory labels."
   type        = map(string)
   default     = {}
   validation {

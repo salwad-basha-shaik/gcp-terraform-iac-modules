@@ -1,24 +1,22 @@
 # Create Google Cloud Project 
-resource "google_project" "new_project" {
+resource "google_project" "project" {
   name            = var.project_name
   project_id      = var.project_id
+  folder_id = var.parent_type 
+  org_id    = var.parent_type 
   billing_account = var.billing_account
-  labels          = var.labels
   auto_create_network = false
-
-  org_id    = var.parent_type == "organizations" ? var.org_id : null
-  folder_id = var.parent_type == "folders" ? var.parent_folder_id : null
+  labels          = var.labels
 
   lifecycle {
     prevent_destroy = true
   }
 }
 
-resource "google_project_service" "project_apis" {
-  for_each           = toset(var.enable_services)
-  project            = google_project.new_project.project_id
+resource "google_project_service" "service" {
+  for_each           = toset(var.api-services)
+  project            = var.project_id
   service            = each.key
   disable_on_destroy = false
-
-  depends_on = [google_project.new_project]
+  depends_on = [google_project.project]
 }
