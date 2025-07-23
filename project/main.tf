@@ -175,7 +175,7 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 
 # --------------------------------------------------------------
 # Call the Google Cloud Monitoring Alert Policy Module
-# --------------------------------------------------------------
+# ----------------------------------------------------------------
 module "gcp_alert_policies" {
   source = "../monitoring_policy"
 
