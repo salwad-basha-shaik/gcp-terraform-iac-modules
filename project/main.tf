@@ -11,7 +11,7 @@ resource "google_project" "new_project" {
 }
 
 # --------------------------------------------------------------
-# Define ALL local variables in a single locals block
+# Define local variables for policy selection and normalization
 # --------------------------------------------------------------
 locals {
   policy_dir = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
@@ -34,6 +34,7 @@ locals {
       name => yamldecode(file("${local.policy_dir}/${name}.yaml"))
   }
 
+  # Normalize policy map for Terraform variable type compliance
   matched_policy_map_strict = {
     for k, v in local.matched_policy_map :
       k => merge(
@@ -47,7 +48,16 @@ locals {
               tostring(v.documentation[0]),
               ""
             )
-          )
+          ),
+          conditions = [
+            for cond in try(v.conditions, []) : merge(
+              cond,
+              {
+                comparison = try(cond.comparison, "COMPARISON_GT"),
+                duration   = try(cond.duration, "60s")
+              }
+            )
+          ]
         }
       )
   }
