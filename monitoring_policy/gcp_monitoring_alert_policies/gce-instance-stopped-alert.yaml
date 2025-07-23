@@ -3,12 +3,11 @@ display_name: "GCE Instance Stopped/Deleted Alert"
 combiner: "OR"
 conditions:
   - display_name: "Instance State is Terminated or Stopped"
-    # ADD THE condition_threshold BLOCK HERE:
     condition_threshold:
       filter: "metric.type=\"compute.googleapis.com/instance/uptime\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metadata.user_labels.\"state\"=(\"terminated\" OR \"stopped\")"
       duration: "0s"
       comparison: "COMPARISON_LE"
-      threshold_value: 0 # IMPORTANT: This should be 'threshold_value', nested inside 'condition_threshold'
+      threshold_value: 0
       aggregations:
         - alignment_period: "60s"
           per_series_aligner: "ALIGN_RATE"
