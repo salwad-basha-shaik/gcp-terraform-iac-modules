@@ -65,7 +65,7 @@ locals {
       )
 
       # First, flatten and merge condition_threshold fields into base_condition
-      conditions_flat = [merge(base_condition, try(base_condition.condition_threshold, {})) for base_condition in try(policy_data._base.conditions, [])]
+      conditions_flat = [merge(base_condition, try(base_condition.condition_threshold, {})) for base_condition in try(policy_data._base.conditions, [])],
 
       # Now create the final list, merging in overrides, and filtering
       conditions = [
