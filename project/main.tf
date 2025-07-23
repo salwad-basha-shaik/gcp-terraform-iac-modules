@@ -140,6 +140,10 @@ output "debug_monitoring_data" {
   value = local.transformed_monitoring_alert_policies_for_child
 }
 
+output "debug_raw_policy" {
+  value = local._parsed_raw_policies_by_name
+}
+
 # --------------------------------------------------------------
 # Enable Google Cloud APIs for the Project
 # --------------------------------------------------------------
