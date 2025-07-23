@@ -40,6 +40,9 @@ locals {
   ]
 }
 
+# --------------------------------------------------------------
+# Call the Google Cloud Monitoring Alert Policy Module
+# --------------------------------------------------------------
 module "apply_policies" {
   source = "../monitoring_policy"
 
@@ -80,4 +83,3 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
     google_project_service.project_apis["monitoring.googleapis.com"]
   ]
 }
-
