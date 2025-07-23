@@ -61,8 +61,8 @@ locals {
         ])
       ),
       conditions_flat = [
-        merge(base_condition, try(base_condition.condition_threshold, {}))
-        for base_condition in try(policy_data._base.conditions, [])
+        for base_condition in try(policy_data._base.conditions, []) :
+          merge(base_condition, try(base_condition.condition_threshold, {}))
       ],
       conditions = [
         {
@@ -89,7 +89,7 @@ locals {
           threshold = coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null),
             try(cond.threshold, null),
-            ""
+            null
           )
           aggregations = coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).aggregations, null),
@@ -103,31 +103,31 @@ locals {
           )
         }
         for cond in local.transformed_monitoring_alert_policies_for_child[policy_name].conditions_flat
-        if coalesce(
+        : coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).comparison, null),
             try(cond.comparison, null),
             ""
-          ) != ""
-        && coalesce(
+          ) != "" &&
+          coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).duration, null),
             try(cond.duration, null),
             ""
-          ) != ""
-        && coalesce(
+          ) != "" &&
+          coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).filter_template, null),
             try(cond.filter_template, null),
             ""
-          ) != ""
-        && (
-          can(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null)
-          ) &&
-          coalesce(
-            try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null),
-            try(cond.threshold, null),
-            null
-          ) != null
-        )
+          ) != "" &&
+          (
+            can(
+              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null)
+            ) &&
+            coalesce(
+              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).threshold_value, null),
+              try(cond.threshold, null),
+              null
+            ) != null
+          )
       ]
     }
   }
