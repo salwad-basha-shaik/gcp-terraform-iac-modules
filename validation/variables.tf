@@ -8,3 +8,15 @@ variable "labels_yaml_path" {
   type        = string
   default     = "../common/labels.yaml"
 }
+
+variable "project_name" {
+  description = "Project name to validate"
+  type        = string
+  default     = ""
+}
+
+variable "required_project_prefix" {
+  description = "Required prefix for project name"
+  type        = string
+  default     = "helix"
+}
