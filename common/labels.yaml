@@ -1,7 +1,0 @@
-# common/labels.yaml
-mandatory_labels_keys: [
-  "application",
-  "data-classification",
-  "data-owner",
-  "team-email"
-]
