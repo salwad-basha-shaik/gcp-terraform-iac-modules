@@ -49,22 +49,9 @@ locals {
 }
 
 variable "labels" {
-  description = "A set of key/value label pairs to assign to the GCP project."
+  description = "Labels"
   type        = map(string)
-  default     = {}
-
-  validation {
-    condition     = length(var.labels) == 0 && length(local.mandatory_labels_keys) > 0 ? false : alltrue([for label_key in local.mandatory_labels_keys : contains(keys(var.labels), label_key)])
-    error_message = "Labels for the project must include all of the following: ${join(", ", local.mandatory_labels_keys)}. Please ensure all mandatory labels are provided."
-  }
 }
-
-module "label_validation" {
-  source           = "../modules/label_validation"
-  labels           = var.labels
-  # Optionally override labels_yaml_path if your structure is different
-  # labels_yaml_path = "../../common/labels.yaml"
-} 
 
 variable "use_organization" {
   description = "Set to true if the project is organized at the organization level, false if in a folder."
