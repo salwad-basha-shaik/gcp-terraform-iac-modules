@@ -46,9 +46,12 @@ locals {
 module "apply_policies" {
   source = "../monitoring_policy"
 
-  policies = local.matched_policies
+  project_id                  = google_project.new_project.project_id
+  monitoring_alert_policies   = local.matched_policies
+  labels                      = var.labels
+  mandatory_labels_keys       = keys(var.labels)
 
-  # ... other variables as needed ...
+  # Add any other required arguments from the module source
 }
 
 # --------------------------------------------------------------
