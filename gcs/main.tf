@@ -112,4 +112,6 @@ resource "google_storage_bucket_iam_binding" "bindings" {
 module "label_validation" {
   source           = "../validation"
   labels           = var.labels
+  bucket_name            = var.bucket_name
+  required_bucket_prefix = "helix"
 }
