@@ -9,9 +9,15 @@ locals {
 }
 
 resource "null_resource" "labels_validation" {
-  count = length(local.missing_labels) > 0 ? 1 : 0
+  # Dummy resource just to attach precondition
+  triggers = {
+    always_run = timestamp()
+  }
 
-  provisioner "local-exec" {
-    command = "echo ERROR: Missing mandatory labels: ${join(", ", local.missing_labels)}"
+  lifecycle {
+    precondition {
+      condition     = length(local.missing_labels) == 0
+      error_message = "ERROR: Missing mandatory labels: ${join(", ", local.missing_labels)}"
+    }
   }
 }
