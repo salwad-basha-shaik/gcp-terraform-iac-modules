@@ -9,7 +9,7 @@ variable "monitoring_alert_policies" {
     display_name          = string
     combiner              = string
     enabled               = bool
-    documentation         = optional(string)
+    documentation         = string
     notification_channels = list(string)
     conditions = list(object({
       display_name    = string
