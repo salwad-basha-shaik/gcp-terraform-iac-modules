@@ -26,24 +26,22 @@ locals {
 
   _parsed_raw_policies_by_name = {
     for filename in local._all_available_policy_filenames :
-    trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
+      trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
   _merged_policy_data = {
     for policy in var.monitoring_alert_policies :
-    policy.name => merge(
-      policy,
-      {
-        _base = try(local._parsed_raw_policies_by_name[policy.name], {})
-      }
-    )
+      policy.name => merge(
+        policy,
+        { _base = try(local._parsed_raw_policies_by_name[policy.name], {}) }
+      )
   }
 
   transformed_monitoring_alert_policies_for_child = {
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
-      display_name  = try(policy_data.display_name, policy_data._base.display_name)
-      combiner      = try(policy_data.combiner, policy_data._base.combiner)
-      enabled       = try(policy_data.enabled, policy_data._base.enabled, true)
+      display_name  = try(policy_data.display_name, policy_data._base.display_name),
+      combiner      = try(policy_data.combiner, policy_data._base.combiner),
+      enabled       = try(policy_data.enabled, policy_data._base.enabled, true),
       documentation = tostring(
         try(
           policy_data.documentation,
@@ -54,18 +52,18 @@ locals {
           ),
           ""
         )
-      )
+      ),
       notification_channels = try(
         policy_data.notification_channels,
         flatten([
           for channel_ref_template in try(policy_data._base.notification_channels, []) :
-          channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
+            channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
         ])
-      )
+      ),
       conditions_flat = [
         merge(base_condition, try(base_condition.condition_threshold, {}))
         for base_condition in try(policy_data._base.conditions, [])
-      ]
+      ],
       conditions = [
         {
           display_name = try(
