@@ -33,25 +33,23 @@ locals {
     if contains(local.all_policy_filenames, name)
   ]
 
-  # Load YAML content for each matched policy
-  matched_policies = [
+  # Build a map: key=policy name, value=decoded yaml object
+  matched_policy_map = {
     for name in local.matched_policy_names :
-      yamldecode(file("${local.policy_dir}/${name}.yaml"))
-  ]
+      name => yamldecode(file("${local.policy_dir}/${name}.yaml"))
+  }
 }
 
 # --------------------------------------------------------------
 # Call the Google Cloud Monitoring Alert Policy Module
 # --------------------------------------------------------------
 module "apply_policies" {
-  source = "../monitoring_policy"
-
-  project_id                  = google_project.new_project.project_id
-  monitoring_alert_policies   = local.matched_policies
-  labels                      = var.labels
-  mandatory_labels_keys       = keys(var.labels)
-
-  # Add any other required arguments from the module source
+  source                    = "../monitoring_policy"
+  project_id                = google_project.new_project.project_id
+  monitoring_alert_policies = local.matched_policy_map
+  labels                    = var.labels
+  mandatory_labels_keys     = keys(var.labels)
+  # Add other variables as required by your module
 }
 
 # --------------------------------------------------------------
