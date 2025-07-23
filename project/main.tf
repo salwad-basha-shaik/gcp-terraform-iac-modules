@@ -14,29 +14,16 @@ resource "google_project" "new_project" {
 # Define ALL local variables in a single locals block
 # --------------------------------------------------------------
 locals {
-  project_id = google_project.new_project.project_id
-
-  all_email_notification_channel_ids = [
-    for k, v in google_monitoring_notification_channel.email_notification_channels : v.id
-  ]
-
-  # --- Policy Loading ---
-  _policies_dir_path_tf           = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
-  _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
-
-  _parsed_raw_policies_by_name = {
-    for filename in local._all_available_policy_filenames :
-      trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
+  # 1. Compute conditions_flat for each policy
+  monitoring_alert_conditions_flat = {
+    for policy_name, policy_data in local._merged_policy_data :
+    policy_name => [
+      merge(base_condition, try(base_condition.condition_threshold, {}))
+      for base_condition in try(policy_data._base.conditions, [])
+    ]
   }
 
-  _merged_policy_data = {
-    for policy in var.monitoring_alert_policies :
-      policy.name => merge(
-        policy,
-        { _base = try(local._parsed_raw_policies_by_name[policy.name], {}) }
-      )
-  }
-
+  # 2. Now use that in the final object
   transformed_monitoring_alert_policies_for_child = {
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
       display_name  = try(policy_data.display_name, policy_data._base.display_name),
@@ -60,12 +47,9 @@ locals {
             channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
         ])
       ),
-      conditions_flat = [
-        for base_condition in try(policy_data._base.conditions, []) :
-          merge(base_condition, try(base_condition.condition_threshold, {}))
-      ],
+      conditions_flat = local.monitoring_alert_conditions_flat[policy_name],
       conditions = [
-        for cond in local.transformed_monitoring_alert_policies_for_child[policy_name].conditions_flat :
+        for cond in local.monitoring_alert_conditions_flat[policy_name] :
         {
           display_name = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).display_name,
@@ -131,14 +115,6 @@ locals {
       ]
     }
   }
-}
-
-output "debug_monitoring_data" {
-  value = local.transformed_monitoring_alert_policies_for_child
-}
-
-output "debug_raw_policy" {
-  value = local._parsed_raw_policies_by_name
 }
 
 # --------------------------------------------------------------
