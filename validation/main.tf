@@ -7,6 +7,7 @@ locals {
     if !contains(keys(var.labels), k)
   ]
   project_name_valid = var.project_name == "" || startswith(var.project_name, var.required_project_prefix)
+  bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, var.required_bucket_prefix)
 }
 
 resource "null_resource" "labels_validation" {
@@ -20,10 +21,13 @@ resource "null_resource" "labels_validation" {
       condition     = length(local.missing_labels) == 0
       error_message = "ERROR: Missing mandatory labels: ${join(", ", local.missing_labels)}"
     }
-
     precondition {
       condition     = local.project_name_valid
       error_message = "ERROR: Project name must start with '${var.required_project_prefix}'. Provided: '${var.project_name}'"
+    }
+    precondition {
+      condition     = local.bucket_name_valid
+      error_message = "ERROR: GCS Bucket name must start with '${var.required_bucket_prefix}'. Provided: '${var.bucket_name}'"
     }
 
   }

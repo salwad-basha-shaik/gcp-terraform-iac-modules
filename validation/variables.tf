@@ -20,3 +20,15 @@ variable "required_project_prefix" {
   type        = string
   default     = "helix"
 }
+
+variable "bucket_name" {
+  description = "Bucket name to validate"
+  type        = string
+  default     = ""
+}
+
+variable "required_bucket_prefix" {
+  description = "Required prefix for bucket name"
+  type        = string
+  default     = "helix"
+}
