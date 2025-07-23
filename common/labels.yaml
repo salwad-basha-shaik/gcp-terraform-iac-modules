@@ -3,5 +3,10 @@ mandatory_labels_keys: [
   "application",
   "data-classification",
   "data-owner",
-  "team-email"
+  "team-email",
+  "domain",
+  "subdomain",
+  "platform",
+  "costcenter",
+  "environment"
 ]
