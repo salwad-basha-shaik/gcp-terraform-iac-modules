@@ -1,5 +1,5 @@
 locals {
-  module-config  = yamldecode(file("module-config.yaml"))
+  module-config  = yamldecode(file("./module-config.yaml"))
 }
 
 variable "platform" {
