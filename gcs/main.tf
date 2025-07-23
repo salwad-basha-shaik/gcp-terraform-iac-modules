@@ -105,3 +105,11 @@ resource "google_storage_bucket_iam_binding" "bindings" {
   role   = each.value.role
   members = each.value.members
 }
+
+# --------------------------------------------------------------
+# Validation Checks
+# --------------------------------------------------------------
+module "label_validation" {
+  source           = "../validation"
+  labels           = var.labels
+}
