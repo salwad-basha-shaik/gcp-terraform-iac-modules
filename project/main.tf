@@ -105,27 +105,45 @@ locals {
           )
         }
         # Only include if all required fields are present and valid
-        if length(trim(tostring(
-          try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-            try(base_condition.condition_threshold.comparison, ""),
-            ""
-          )
-        ), " ")) > 0
-        && length(trim(tostring(
-          try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-            try(base_condition.condition_threshold.duration, ""),
-            ""
-          )
-        ), " ")) > 0
-        && length(trim(tostring(
-          try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-            try(base_condition.condition_threshold.filter, ""),
-            ""
-          )
-        ), " ")) > 0
+        if length(trim(
+              try(
+                tostring(
+                  try(
+                    (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
+                    try(base_condition.condition_threshold.comparison, ""),
+                    ""
+                  )
+                ),
+                ""
+              ),
+              " ")
+           ) > 0
+        && length(trim(
+              try(
+                tostring(
+                  try(
+                    (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
+                    try(base_condition.condition_threshold.duration, ""),
+                    ""
+                  )
+                ),
+                ""
+              ),
+              " ")
+           ) > 0
+        && length(trim(
+              try(
+                tostring(
+                  try(
+                    (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
+                    try(base_condition.condition_threshold.filter, ""),
+                    ""
+                  )
+                ),
+                ""
+              ),
+              " ")
+           ) > 0
         && (
           can(try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
