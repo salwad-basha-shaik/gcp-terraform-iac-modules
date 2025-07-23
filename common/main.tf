@@ -2,11 +2,11 @@ locals {
   module-config  = yamldecode(file("module-config.yaml"))
 }
 
-variable "platform_name" {
+variable "platform" {
   description = "Name of the platform to which the project belongs. Used in project naming."
   type        = string
   validation {
-    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform_name))
+    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform))
     error_message = "Platform name must contain only letters, numbers, and hyphens."
   }
 }
