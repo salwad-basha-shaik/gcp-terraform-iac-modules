@@ -7,9 +7,7 @@ resource "google_project" "new_project" {
   org_id          = var.use_organization ? var.org_id : null
   folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
   billing_account = var.billing_account
-  labels = merge(var.labels, {
-    environment = var.environment
-  })
+  labels          = merge(var.labels, { environment = var.environment })
 }
 
 # --------------------------------------------------------------
@@ -23,16 +21,14 @@ locals {
   ]
 
   # --- Policy Loading ---
-  _policies_dir_path_tf = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
+  _policies_dir_path_tf           = "${path.module}/../monitoring_policy/gcp_monitoring_alert_policies"
   _all_available_policy_filenames = fileset(local._policies_dir_path_tf, "*.yaml")
 
-  # This map holds all parsed base policy definitions, keyed by their filename (without .yaml)
   _parsed_raw_policies_by_name = {
     for filename in local._all_available_policy_filenames :
     trimsuffix(basename(filename), ".yaml") => yamldecode(file("${local._policies_dir_path_tf}/${filename}"))
   }
 
-  # --- STEP 1: Merge raw overrides with base policy data for easier access ---
   _merged_policy_data = {
     for policy_name, policy_config_override_raw in { for p in var.monitoring_alert_policies : p.name => p } : policy_name =>
       merge(
@@ -43,7 +39,6 @@ locals {
       )
   }
 
-  # --- STEP 2: Transform merged data into the final policy objects for the module (FLAT CONDITIONS, FILTER OUT INVALID) ---
   transformed_monitoring_alert_policies_for_child = {
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
       display_name  = try(policy_data.display_name, policy_data._base.display_name)
@@ -102,23 +97,35 @@ locals {
           )
         }
         # Only include condition if required fields are present and valid
-        if try(length(try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-              try(base_condition.comparison, try(base_condition.condition_threshold.comparison, ""))
-            )), 0) > 0
-        && try(length(try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-              try(base_condition.duration, try(base_condition.condition_threshold.duration, ""))
-            )), 0) > 0
-        && try(length(try(
-              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
-              try(base_condition.filter, try(base_condition.condition_threshold.filter, ""))
-            )), 0) > 0
+        if try(length(
+              try(
+                (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
+                try(base_condition.comparison, try(base_condition.condition_threshold.comparison, ""))
+              )
+            ), 0) > 0
+
+        && try(length(
+              try(
+                (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
+                try(base_condition.duration, try(base_condition.condition_threshold.duration, ""))
+              )
+            ), 0) > 0
+
+        && try(length(
+              try(
+                (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
+                try(base_condition.filter, try(base_condition.condition_threshold.filter, ""))
+              )
+            ), 0) > 0
+
         && (
-          can(try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-            try(base_condition.threshold_value, try(base_condition.condition_threshold.threshold_value, null))
-          )) &&
+          can(
+            try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
+              try(base_condition.threshold_value, try(base_condition.condition_threshold.threshold_value, null))
+            )
+          )
+          &&
           try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
             try(base_condition.threshold_value, try(base_condition.condition_threshold.threshold_value, null))
