@@ -38,10 +38,10 @@ locals {
 
   monitoring_alert_conditions_flat = {
     for policy_name, policy_data in local._merged_policy_data :
-    policy_name => [
-      merge(base_condition, try(base_condition.condition_threshold, {}))
-      for base_condition in try(policy_data.conditions, [])
-    ]
+      policy_name => [
+        for base_condition in try(policy_data.conditions, []) :
+          merge(base_condition, try(base_condition.condition_threshold, {}))
+      ]
   }
 
   transformed_monitoring_alert_policies_for_child = {
@@ -57,13 +57,14 @@ locals {
       )
 
       conditions = [
-        for cond in local.monitoring_alert_conditions_flat[policy_name] :
-        merge(cond,
+        for cond in local.monitoring_alert_conditions_flat[policy_name] : merge(
+          cond,
           try(
             {
               for ov in try(policy_data.condition_overrides, []) :
-              ov.display_name => ov
-            }[cond.display_name], {}
+                ov.display_name => ov
+            }[cond.display_name],
+            {}
           )
         )
       ]
