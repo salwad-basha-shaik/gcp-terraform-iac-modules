@@ -65,6 +65,7 @@ locals {
           merge(base_condition, try(base_condition.condition_threshold, {}))
       ],
       conditions = [
+        for cond in local.transformed_monitoring_alert_policies_for_child[policy_name].conditions_flat :
         {
           display_name = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).display_name,
@@ -102,8 +103,7 @@ locals {
             null
           )
         }
-        for cond in local.transformed_monitoring_alert_policies_for_child[policy_name].conditions_flat
-        : coalesce(
+        if coalesce(
             try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[cond.display_name], {})).comparison, null),
             try(cond.comparison, null),
             ""
