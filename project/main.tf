@@ -38,6 +38,23 @@ locals {
     for name in local.matched_policy_names :
       name => yamldecode(file("${local.policy_dir}/${name}.yaml"))
   }
+
+  # Transform documentation field to always be a string
+  matched_policy_map_strict = {
+    for k, v in local.matched_policy_map :
+      k => merge(
+        v,
+        {
+          documentation = (
+            can(regex("^(.*)$", v.documentation)) ? v.documentation :
+            can(v.documentation[0].content) ? v.documentation[0].content :
+            can(v.documentation.content) ? v.documentation.content :
+            can(v.documentation[0]) && can(regex("^(.*)$", v.documentation[0])) ? v.documentation[0] :
+            ""
+          )
+        }
+      )
+  }
 }
 
 # --------------------------------------------------------------
@@ -46,7 +63,7 @@ locals {
 module "apply_policies" {
   source                    = "../monitoring_policy"
   project_id                = google_project.new_project.project_id
-  monitoring_alert_policies = local.matched_policy_map
+  monitoring_alert_policies = local.matched_policy_map_strict
   labels                    = var.labels
   mandatory_labels_keys     = keys(var.labels)
   # Add other variables as required by your module

@@ -6,7 +6,7 @@ resource "google_monitoring_alert_policy" "alert_policies" {
   enabled      = each.value.enabled
 
   dynamic "documentation" {
-    for_each = length(each.value.documentation) > 0 ? [each.value.documentation] : []
+    for_each = each.value.documentation != "" ? [each.value.documentation] : []
     content {
       content = documentation.value
     }
