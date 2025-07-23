@@ -3,12 +3,5 @@ mandatory_labels_keys: [
   "application",
   "data-classification",
   "data-owner",
-  "team-email",
-  "domain",
-  "subdomain",
-  "platform",
-  "costcenter",
-  "environment",
-  "cloud-service-name",
-  "software-version"
+  "team-email"
 ]
