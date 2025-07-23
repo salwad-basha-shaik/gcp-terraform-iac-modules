@@ -20,24 +20,6 @@ variable "parent_type" {
   default     = null
 }
 
-variable "environment" {
-  description = "The environment in which the resource is deployed."
-  type        = string
-  validation {
-    condition     = length(var.environment) <= 4
-    error_message = "The environment must be a string with a maximum length of 4 characters.."
-  }
-}
-
-variable "platform" {
-  description = "The platform of the application"
-  type        = string
-
-  validation {
-    condition     = length(var.platform) >= 2 && length(var.platform) <= 15
-    error_message = "Platform must be between 2 and 15 characters long."
-  }
-}
 
 # Define locals directly in this variables.tf file (alongside variable blocks)
 locals {
@@ -56,18 +38,6 @@ variable "labels" {
     condition     = length(var.labels) == 0 && length(local.mandatory_labels_keys) > 0 ? false : alltrue([for label_key in local.mandatory_labels_keys : contains(keys(var.labels), label_key)])
     error_message = "Labels for the project must include all of the following: ${join(", ", local.mandatory_labels_keys)}. Please ensure all mandatory labels are provided."
   }
-}
-
-variable "use_organization" {
-  description = "Set to true if the project is organized at the organization level, false if in a folder."
-  type        = bool
-  default     = false
-}
-
-variable "org_id" {
-  description = "ID of the Organization"
-  type        = string
-  default     = null
 }
 
 variable "billing_account" {
