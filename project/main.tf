@@ -43,3 +43,8 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
     google_project_service.project_apis["monitoring.googleapis.com"]
   ]
 }
+
+module "label_validation" {
+  source           = "../modules/label_validation"
+  labels           = var.labels
+}

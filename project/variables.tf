@@ -59,6 +59,13 @@ variable "labels" {
   }
 }
 
+module "label_validation" {
+  source           = "../modules/label_validation"
+  labels           = var.labels
+  # Optionally override labels_yaml_path if your structure is different
+  # labels_yaml_path = "../../common/labels.yaml"
+} 
+
 variable "use_organization" {
   description = "Set to true if the project is organized at the organization level, false if in a folder."
   type        = bool
