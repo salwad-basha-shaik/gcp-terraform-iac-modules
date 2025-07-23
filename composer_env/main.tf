@@ -3,7 +3,6 @@ locals {
   network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
   subnetwork_region  = var.subnetwork_region != "" ? var.subnetwork_region : var.region
   cloud_composer_sa  = format("%s-compute@developer.gserviceaccount.com", data.google_project.project.number)
-  deployment_date = formatdate("YYYY-MM-DD-HH-mm-ss", timestamp())
 
   email_from = format(
     "%s|%s <helix_gcp_cloud_composer_%s%s@equinix.com>",
@@ -24,15 +23,7 @@ resource "google_composer_environment" "composer_env" {
   project = var.project_id
   name    = local.composer_env_name
   region  = var.region
-  labels  = merge (
-    var.labels,
-    {
-      "deployment_date" = local.deployment_date,
-      "environment"     = var.environment,
-      "project-code"    = data.google_project.project.number,
-      "project-name"    = var.project_id
-    }
-  )
+  labels  = var.labels
 
   dynamic "storage_config" {
     for_each = var.storage_bucket != null ? ["storage_config"] : []

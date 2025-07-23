@@ -6,11 +6,19 @@ variable "project_id" {
 variable "environment" {
   description = "Platform environment name, used to create unique composer environment name."
   type        = string
+  validation {
+      condition     = contains(["dev", "sit", "uat", "prod", "poc"], var.environment)
+      error_message = "Invalid environment. Allowed environments are: dev, sit, uat, prod, poc"
+    }
 }
 
 variable "composer_id" {
-  description = "Unique identifier for the composer environment."
+  description = "Unique identifier for the composer environment. Must be a two-digit string between '01' and '10'."
   type        = string
+  validation {
+    condition     = can(regex("^0[1-9]|10$", var.composer_id))
+    error_message = "composer_id must be a string between '01' and '10'."
+  }
 }
 
 locals {
@@ -119,8 +127,14 @@ variable "env_variables" {
 
 variable "image_version" {
   type        = string
-  description = "The version of the aiflow running in the cloud composer environment."
+  description = "The version of the airflow running in the cloud composer environment."
   default     = "composer-2.9.10-airflow-2.9.3"
+  validation {
+    condition = contains([
+      "composer-2.9.10-airflow-2.9.3",
+    ], var.image_version)
+    error_message = "Provided image version is not yet approved by Helix Platform team. Approved image versions are: composer-2.9.10-airflow-2.9.3"
+  }
 }
 
 variable "pypi_packages" {

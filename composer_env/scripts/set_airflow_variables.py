@@ -1,6 +1,15 @@
 import subprocess
 import argparse
 
+# Composer environment details
+parser = argparse.ArgumentParser(description="This Script creates variables and pools in Airflow post Composer deployment.")
+parser.add_argument("-n", "--composer_env_name", required=True)
+parser.add_argument("-r", "--region", required=True)
+
+args = parser.parse_args()
+composer_env_name = args.composer_env_name
+region = args.region
+
 # Define Airflow variables to set
 variables = {
     "ORCHESTRATION_FRAMEWORK_BATCH_HOLDS": "[]"
@@ -10,15 +19,6 @@ variables = {
 pools = {
     "orchestrator_adhoc_table_pool": "20"
 }
-
-# Composer environment details
-parser = argparse.ArgumentParser(description="This Script creates variables and pools in Airflow post Composer deployment.")
-parser.add_argument("-n", "--composer_env_name", required=True)
-parser.add_argument("-r", "--region", required=True)
-
-args = parser.parse_args()
-composer_env_name = args.composer_env_name
-region = args.region
 
 # Set each Airflow variable using gcloud CLI
 for key, value in variables.items():
