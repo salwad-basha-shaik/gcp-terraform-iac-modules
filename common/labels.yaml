@@ -8,5 +8,7 @@ mandatory_labels_keys: [
   "subdomain",
   "platform",
   "costcenter",
-  "environment"
+  "environment",
+  "cloud-service-name",
+  "software-version"
 ]
