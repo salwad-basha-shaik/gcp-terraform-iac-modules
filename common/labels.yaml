@@ -1,11 +1,7 @@
 # common/labels.yaml
 mandatory_labels_keys: [
   "application",
-  "cloud-service-name",
-  "costcenter",
   "data-classification",
   "data-owner",
-  "environment",
-  "software-version",
   "team-email"
 ]
