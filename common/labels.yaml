@@ -13,7 +13,5 @@ mandatory_labels_keys: [
   "projectcode",
   "projectname",
   "software-version",
-  "team-emails",
-  "test",
-  "test1"
+  "team-emails"
 ]
