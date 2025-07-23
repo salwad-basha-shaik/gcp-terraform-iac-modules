@@ -36,85 +36,67 @@ locals {
 
   # --- STEP 1: Merge raw overrides with base policy data for easier access ---
   _merged_policy_data = {
-    # Convert the list 'var.monitoring_alert_policies' into a map for iteration.
     for policy_name, policy_config_override_raw in { for p in var.monitoring_alert_policies : p.name => p } : policy_name =>
       merge(
-        policy_config_override_raw, # Start with the raw override config (from project.yaml)
+        policy_config_override_raw,
         {
-          # Add the base policy data under a special key '_base'.
-          # This allows us to access default values if not overridden, within the merged object.
           _base = try(local._parsed_raw_policies_by_name[policy_name], {})
         }
       )
   }
 
-  # --- STEP 2: Transform the merged data into the final policy objects for the module ---
+  # --- STEP 2: Transform merged data into the final policy objects for the module, with proper condition_threshold nesting ---
   transformed_monitoring_alert_policies_for_child = {
-    # Now, iterate over the pre-merged '_merged_policy_data'
     for policy_name, policy_data in local._merged_policy_data : policy_name => {
-      # Construct the final policy object using the 'policy_data' composite.
-      # For each attribute, try to get it from the override first (policy_data.attribute).
-      # If not present in the override, fall back to the base data (policy_data._base.attribute).
       display_name  = try(policy_data.display_name, policy_data._base.display_name)
       combiner      = try(policy_data.combiner, policy_data._base.combiner)
-      enabled       = try(policy_data.enabled, policy_data._base.enabled, true) # Default to true if not in override or base
+      enabled       = try(policy_data.enabled, policy_data._base.enabled, true)
       documentation = try(policy_data.documentation, policy_data._base.documentation, null)
 
       notification_channels = try(
-        policy_data.notification_channels, # Use override if present
+        policy_data.notification_channels,
         flatten([
           for channel_ref_template in try(policy_data._base.notification_channels, []) :
           channel_ref_template == "{{EMAIL_CHANNEL_ID}}" ? local.all_email_notification_channel_ids : [channel_ref_template]
         ])
       )
 
-      # Conditions: This block is fully refactored to match variables.tf.
-      # Attributes that were nested under 'condition_threshold' are now directly on the condition object.
       conditions = [
-        for base_condition in try(policy_data._base.conditions, []) :
-        # The entire object below is the single result_expression for the list comprehension.
-        # We repeat the lookup for the specific condition override wherever its attributes are needed.
-        {
-          # Top-level condition attributes matching variables.tf
+        for base_condition in try(policy_data._base.conditions, []) : {
           display_name = try(
             (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).display_name,
             base_condition.display_name
           )
-          name         = try(base_condition.name, null) # Pass through 'name' if exists in base policy
-
-          # These attributes are now DIRECTLY under the condition object as per variables.tf.
-          # Their source in base/override YAML is still from 'condition_threshold'.
-          filter_template = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, # Source: .filter
-            try(base_condition.condition_threshold.filter, null)
-          )
-          duration        = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
-            try(base_condition.condition_threshold.duration, null)
-          )
-          comparison      = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
-            try(base_condition.condition_threshold.comparison, null)
-          )
-          threshold       = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value, # Source: .threshold_value
-            try(base_condition.condition_threshold.threshold_value, null)
-          )
-
-          # Aggregations are now directly under the condition object as per variables.tf.
-          aggregations = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
-            try(base_condition.condition_threshold.aggregations, [])
-          )
-
-          # Trigger is now directly under the condition object as per variables.tf.
-          trigger = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
-            try(base_condition.condition_threshold.trigger, [])
-          )
+          name = try(base_condition.name, null)
+          condition_threshold = {
+            filter = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter,
+              try(base_condition.condition_threshold.filter, null)
+            )
+            duration = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration,
+              try(base_condition.condition_threshold.duration, null)
+            )
+            comparison = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison,
+              try(base_condition.condition_threshold.comparison, null)
+            )
+            threshold_value = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
+              try(base_condition.condition_threshold.threshold_value, null)
+            )
+            aggregations = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
+              try(base_condition.condition_threshold.aggregations, [])
+            )
+            trigger = try(
+              (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
+              try(base_condition.condition_threshold.trigger, [])
+            )
+          }
         }
       ]
-    } # Close the map for each policy_name
+    }
   }
 }
 
