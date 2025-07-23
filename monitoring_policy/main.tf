@@ -1,6 +1,6 @@
 resource "google_monitoring_alert_policy" "alert_policies" {
-  for_each    = var.monitoring_alert_policies
-  project     = var.project_id
+  for_each     = var.monitoring_alert_policies
+  project      = var.project_id
   display_name = each.value.display_name
   combiner     = each.value.combiner
   enabled      = each.value.enabled
@@ -22,10 +22,10 @@ resource "google_monitoring_alert_policy" "alert_policies" {
       dynamic "condition_threshold" {
         for_each = [1]
         content {
-          filter          = conditions.value.filter_template
+          filter          = try(conditions.value.filter_template, conditions.value.filter)
           duration        = conditions.value.duration
           comparison      = conditions.value.comparison
-          threshold_value = conditions.value.threshold
+          threshold_value = conditions.value.threshold_value != null ? conditions.value.threshold_value : conditions.value.threshold
 
           dynamic "aggregations" {
             for_each = try(conditions.value.aggregations, [])

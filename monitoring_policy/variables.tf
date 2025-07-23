@@ -16,8 +16,10 @@ variable "monitoring_alert_policies" {
       name            = optional(string)
       comparison      = string
       duration        = string
-      filter_template = string
-      threshold       = number
+      filter_template = optional(string)
+      filter          = optional(string)
+      threshold_value = optional(number)
+      threshold       = optional(number)
       aggregations    = optional(list(any), [])
       trigger         = optional(list(any), [])
     }))

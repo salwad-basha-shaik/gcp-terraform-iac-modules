@@ -70,89 +70,73 @@ locals {
       )
 
       conditions = [
-        for base_condition in try(policy_data._base.conditions, []) : {
-          display_name = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).display_name,
-            base_condition.display_name
+        for base_condition in try(policy_data._base.conditions, []) : (
+          # Merge base condition and override, with override winning
+          merge(
+            base_condition,
+            try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
           )
-          name = try(base_condition.name, null)
-          comparison = tostring(
-            coalesce(
-              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison, null),
-              try(base_condition.condition_threshold.comparison, null),
-              ""
-            )
-          )
-          duration = tostring(
-            coalesce(
-              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration, null),
-              try(base_condition.condition_threshold.duration, null),
-              ""
-            )
-          )
-          filter_template = tostring(
-            coalesce(
-              try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, null),
-              try(base_condition.condition_threshold.filter, null),
-              ""
-            )
-          )
-          threshold = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-            try(base_condition.condition_threshold.threshold_value, null)
-          )
-          aggregations = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).aggregations,
-            try(base_condition.condition_threshold.aggregations, [])
-          )
-          trigger = try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).trigger,
-            try(base_condition.condition_threshold.trigger, [])
-          )
-        }
+        )
+        # Only include if all required fields are present and valid
         if length(trim(
-               tostring(
-                 coalesce(
-                   try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).comparison, null),
-                   try(base_condition.condition_threshold.comparison, null),
-                   ""
-                 )
-               ),
-               " ")
+              tostring(
+                coalesce(
+                  try(merge(
+                    base_condition,
+                    try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+                  ).comparison, null),
+                  ""
+                )
+              ),
+              " ")
            ) > 0
         && length(trim(
-               tostring(
-                 coalesce(
-                   try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).duration, null),
-                   try(base_condition.condition_threshold.duration, null),
-                   ""
-                 )
-               ),
-               " ")
+              tostring(
+                coalesce(
+                  try(merge(
+                    base_condition,
+                    try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+                  ).duration, null),
+                  ""
+                )
+              ),
+              " ")
            ) > 0
         && length(trim(
-               tostring(
-                 coalesce(
-                   try((try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).filter, null),
-                   try(base_condition.condition_threshold.filter, null),
-                   ""
-                 )
-               ),
-               " ")
+              tostring(
+                coalesce(
+                  try(merge(
+                    base_condition,
+                    try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+                  ).filter, null),
+                  try(merge(
+                    base_condition,
+                    try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+                  ).filter_template, null),
+                  ""
+                )
+              ),
+              " ")
            ) > 0
         && (
-          can(try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-            try(base_condition.condition_threshold.threshold_value, null)
-          )) &&
-          try(
-            (try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})).threshold_value,
-            try(base_condition.condition_threshold.threshold_value, null)
-          ) != null
+          can(
+            try(merge(
+              base_condition,
+              try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+            ).threshold_value, null)
+          )
+          && try(merge(
+            base_condition,
+            try({ for ov in try(policy_data.condition_overrides, []) : ov.display_name => ov }[base_condition.display_name], {})
+          ).threshold_value, null) != null
         )
       ]
     }
   }
+}
+
+output "debug_monitoring_data" {
+  value = local.transformed_monitoring_alert_policies_for_child
 }
 
 # --------------------------------------------------------------
