@@ -25,11 +25,11 @@ resource "null_resource" "labels_validation" {
     }
     precondition {
       condition     = local.project_name_valid
-      error_message = "ERROR: Project name must start with '${var.required_project_prefix}'. Provided: '${var.project_name}'"
+      error_message = "ERROR: Project name must start with '${local.required_project_prefix}'. Provided: '${var.project_name}'"
     }
     precondition {
       condition     = local.bucket_name_valid
-      error_message = "ERROR: GCS Bucket name must start with '${var.required_bucket_prefix}'. Provided: '${var.bucket_name}'"
+      error_message = "ERROR: GCS Bucket name must start with '${local.required_bucket_prefix}'. Provided: '${var.bucket_name}'"
     }
 
   }
