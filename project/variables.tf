@@ -80,12 +80,6 @@ variable "email_notification_display_name" {
   default     = "Terraform Managed Alerts"
 }
 
-variable "mandatory_labels_keys" {
-  description = "A list of label keys that are mandatory for this resource, passed from the parent module."
-  type        = list(string)
-  default     = [] # Provide a default to make it optional if not always passed
-}
-
 variable "monitoring_alert_policies" {
   description = "A list of monitoring alert policy configurations, with optional overrides for specific deployments."
   type = list(object({
