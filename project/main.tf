@@ -47,7 +47,7 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 # --------------------------------------------------------------
 # Validation Checks
 # --------------------------------------------------------------
-module "label_validation" {
+module "validation" {
   source                  = "../validation"
   labels                  = var.labels
   project_name            = var.project_name

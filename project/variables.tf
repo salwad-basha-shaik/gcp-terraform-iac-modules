@@ -105,14 +105,3 @@ variable "monitoring_alert_policies" {
   }))
   default = []
 }
-variable "labels_yaml_path" {
-  description = "Path to the YAML file with mandatory label keys"
-  type        = string
-  default     = "../common/labels.yaml"
-}
-
-variable "required_project_prefix" {
-  description = "Prefix that project names must start with"
-  type        = string
-  default     = "helix"
-}
