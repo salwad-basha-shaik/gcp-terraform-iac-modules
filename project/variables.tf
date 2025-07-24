@@ -114,4 +114,5 @@ variable "labels_yaml_path" {
 variable "required_project_prefix" {
   description = "Prefix that project names must start with"
   type        = string
+  default.    = "helix"
 }
