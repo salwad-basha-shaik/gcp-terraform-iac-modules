@@ -52,5 +52,4 @@ module "label_validation" {
   labels                  = var.labels
   project_name            = var.project_name
   required_project_prefix = var.required_project_prefix
-  labels_yaml_path        = var.labels_yaml_path
 }
