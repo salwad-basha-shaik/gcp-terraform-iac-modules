@@ -9,7 +9,10 @@ locals {
   bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, local.required_bucket_prefix)
 }
 
-
+resource "null_resource" "labels_validation" {
+  triggers = {
+    always_run = timestamp()
+  }
 
   lifecycle {
 
