@@ -52,6 +52,6 @@ module "label_validation" {
   labels                  = var.labels
   project_name            = var.project_name
   required_project_prefix = var.required_project_prefix
-  labels_yaml_path        = "${path.root}/config/policies/labels.yaml"
+  config_yaml_path        = "${path.root}/commonfig/labels.yaml"
   
 }
