@@ -1,10 +1,10 @@
 
-module "common_validation" {
-  source       = "../common/"  
-  labels       = var.labels
-  platform = var.platform
-  environment   = var.environment
-}
+# module "common_validation" {
+#   source       = "../common/"  
+#   labels       = var.labels
+#   platform = var.platform
+#   environment   = var.environment
+# }
 
 variable "platform" {
   description = "Name of the platform to which the project belongs. Used in project naming."
