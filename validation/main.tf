@@ -1,6 +1,7 @@
 locals {
   all_labels_from_yaml  = yamldecode(file(var.labels_yaml_path))
   mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
+  required_project_prefix  = local.all_labels_from_yaml.required_project_prefix
 
   missing_labels = [
     for k in local.mandatory_labels_keys : k
