@@ -32,9 +32,3 @@ variable "required_bucket_prefix" {
   type        = string
   default     = "helix"
 }
-
-variable "config_yaml_path" {
-  description = "Path to the YAML file with mandatory label keys"
-  type        = string
-  default     = "../common/labels.yaml"
-}
