@@ -7,7 +7,7 @@ locals {
     for k in local.mandatory_labels_keys : k
     if !contains(keys(var.labels), k)
   ]
-  project_name_valid = var.project_name == "" || startswith(var.project_name, var.required_project_prefix)
+  project_name_valid = var.project_name == "" || startswith(var.project_name, local.required_project_prefix)
   bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, var.required_bucket_prefix)
 }
 
