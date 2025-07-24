@@ -48,8 +48,10 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 # Validation Checks
 # --------------------------------------------------------------
 module "label_validation" {
-  source           = "../validation"
-  labels           = var.labels
+  source                  = "../validation"
+  labels                  = var.labels
   project_name            = var.project_name
-  required_project_prefix = "helix"
+  required_project_prefix = var.required_project_prefix
+  labels_yaml_path        = "${path.root}/config/policies/labels.yaml"
+  
 }
