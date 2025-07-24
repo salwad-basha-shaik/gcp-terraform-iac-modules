@@ -109,10 +109,8 @@ resource "google_storage_bucket_iam_binding" "bindings" {
 # --------------------------------------------------------------
 # Validation Checks
 # --------------------------------------------------------------
-module "label_validation" {
+module "validation" {
   source           = "../validation"
   labels           = var.labels
-  bucket_name            = var.bucket_name
-  required_bucket_prefix = var.required_bucket_prefix
-  labels_yaml_path        = var.labels_yaml_path
+  bucket_name      = var.bucket_name
 }
