@@ -113,5 +113,6 @@ module "label_validation" {
   source           = "../validation"
   labels           = var.labels
   bucket_name            = var.bucket_name
-  required_bucket_prefix = "helix"
+  required_project_prefix = var.required_project_prefix
+  labels_yaml_path        = var.labels_yaml_path
 }

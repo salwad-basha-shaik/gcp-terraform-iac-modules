@@ -2,13 +2,14 @@ locals {
   all_labels_from_yaml  = yamldecode(file(var.labels_yaml_path))
   mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
   required_project_prefix  = local.all_labels_from_yaml.required_project_prefix
+  required_bucket_prefix  = local.all_labels_from_yaml.required_bucket_prefix
 
   missing_labels = [
     for k in local.mandatory_labels_keys : k
     if !contains(keys(var.labels), k)
   ]
   project_name_valid = var.project_name == "" || startswith(var.project_name, local.required_project_prefix)
-  bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, var.required_bucket_prefix)
+  bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, local.required_bucket_prefix)
 }
 
 resource "null_resource" "labels_validation" {
