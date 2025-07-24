@@ -105,3 +105,8 @@ variable "monitoring_alert_policies" {
   }))
   default = []
 }
+variable "config_yaml_path" {
+  description = "Path to the YAML file with mandatory label keys"
+  type        = string
+  default     = "../common/labels.yaml"
+}
