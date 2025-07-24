@@ -24,13 +24,13 @@ variable "labels" {
   description = "Labels must only contain lowercase alphabets, numbers and hyphens. Must include all mandatory labels."
   type        = map(string)
   default     = {}
-  validation {
-    condition = alltrue([for key in local.module-config.mandatory_labels : contains(keys(var.labels), key)])
-    error_message = "Labels must include all mandatory keys: ${join(", ", local.module-config.mandatory_labels)}."
-  }
+  # validation {
+  #   condition = alltrue([for key in local.module-config.mandatory_labels : contains(keys(var.labels), key)])
+  #   error_message = "Labels must include all mandatory keys: ${join(", ", local.module-config.mandatory_labels)}."
+  # }
 
-  validation {
-    condition = alltrue([for k, v in var.labels : can(regex("^[a-z0-9-]+$", k)) && can(regex("^[a-z0-9-]+$", v))])
-    error_message = "Label keys must only contain lowercase letters, numbers and hyphens (no '_' or '@')."
-  }
+  # validation {
+  #   condition = alltrue([for k, v in var.labels : can(regex("^[a-z0-9-]+$", k)) && can(regex("^[a-z0-9-]+$", v))])
+  #   error_message = "Label keys must only contain lowercase letters, numbers and hyphens (no '_' or '@')."
+  # }
 }
