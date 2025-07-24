@@ -110,3 +110,8 @@ variable "labels_yaml_path" {
   type        = string
   default     = "../common/labels.yaml"
 }
+
+variable "required_project_prefix" {
+  description = "Prefix that project names must start with"
+  type        = string
+}
