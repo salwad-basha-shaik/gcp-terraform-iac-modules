@@ -27,19 +27,19 @@ variable "environment" {
 variable "project_id" {
   description = "Unique GCP Project ID. Must start with 'platform-', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters long."
   type        = string
-  # validation {
-  #   condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30
-  #   error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
-  # }
+  validation {
+    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30
+    error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
+  }
 }
 
 variable "project_name" {
   description = "Human-readable project name. Must start with 'platform-usecase-environment', and only contain letters, numbers, spaces, and hyphens."
   type        = string
-  # validation {
-  #   condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_name)) && length(var.project_name) >= 6 && length(var.project_name) <= 30
-  #   error_message = "Project name must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
-  # }
+  validation {
+    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_name)) && length(var.project_name) >= 6 && length(var.project_name) <= 30
+    error_message = "Project name must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
+  }
 }
 
 variable "parent_folder_id" {
