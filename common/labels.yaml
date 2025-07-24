@@ -1,4 +1,4 @@
-# common/labels.yaml
+
 mandatory_labels_keys: [
   "application-role",
   "cloud-service-name",
