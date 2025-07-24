@@ -165,7 +165,7 @@ variable "labels_yaml_path" {
   default     = "../common/labels.yaml"
 }
 
-variable "required_project_prefix" {
+variable "required_bucket_prefix" {
   description = "Prefix that project names must start with"
   type        = string
   default     = null
