@@ -7,3 +7,7 @@ mandatory_labels:
   - department
   - data-classification
   - team-email
+  - projectcode
+  - project_name
+  - software-version
+  - cloud-service-name
