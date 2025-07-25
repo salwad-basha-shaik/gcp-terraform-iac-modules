@@ -15,5 +15,5 @@ mandatory_labels_keys: [
   "software-version",
   "team-emails"
 ]
-required_project_prefix: helix
+required_project_prefix: platform
 required_bucket_prefix: helix
