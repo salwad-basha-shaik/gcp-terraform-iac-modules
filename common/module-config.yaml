@@ -8,6 +8,6 @@ mandatory_labels:
   - data-classification
   - team-email
   - projectcode
-  - project_name
+  - projectname
   - software-version
   - cloud-service-name
