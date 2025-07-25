@@ -11,3 +11,4 @@ mandatory_labels:
   - project_name
   - software-version
   - cloud-service-name
+  - deployment-date
