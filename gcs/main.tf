@@ -1,5 +1,16 @@
 
 # --------------------------------------------------------------
+# Validation Checks
+# --------------------------------------------------------------
+module "validation" {
+  source           = "../validation"
+  labels           = var.labels
+  bucket_name      = var.bucket_name
+  platform         = var.platform
+  environment      = var.environment
+}
+
+# --------------------------------------------------------------
 # Google Cloud Bucket Creation
 # --------------------------------------------------------------
 
@@ -106,13 +117,3 @@ resource "google_storage_bucket_iam_binding" "bindings" {
   members = each.value.members
 }
 
-# --------------------------------------------------------------
-# Validation Checks
-# --------------------------------------------------------------
-module "validation" {
-  source           = "../validation"
-  labels           = var.labels
-  bucket_name      = var.bucket_name
-  platform         = var.platform
-  environment      = var.environment
-}
