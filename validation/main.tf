@@ -1,3 +1,13 @@
+terraform {
+  required_version = ">= 1.12.2"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 4.42, < 5.0"
+    }
+  }
+}
+
 locals {
   all_labels_from_yaml  = yamldecode(file(var.labels_yaml_path))
   mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys

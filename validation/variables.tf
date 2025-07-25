@@ -32,3 +32,21 @@ variable "required_bucket_prefix" {
   type        = string
   default     = "helix"
 }
+
+variable "platform" {
+  description = "Name of the platform to which the project belongs. Used in project naming."
+  type        = string
+  validation {
+    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform))
+    error_message = "Platform name must contain only letters, numbers, and hyphens."
+  }
+}
+
+variable "environment" {
+  description = "Environment for the project (e.g., dev, sit, uat, prod). Used in project naming."
+  type        = string
+  validation {
+    condition     = contains(["dev", "sit", "uat", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, sit, uat, prod."
+  }
+}
