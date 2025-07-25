@@ -41,7 +41,7 @@ resource "null_resource" "labels_validation" {
     }
     precondition {
       condition     = local.project_id_valid
-      error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters.". Provided: '${var.project_id}'"
+      error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters. Provided: '${var.project_id}'"
     }
 
   }
