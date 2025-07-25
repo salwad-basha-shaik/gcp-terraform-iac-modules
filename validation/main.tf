@@ -17,7 +17,14 @@ locals {
   missing_labels = [ for k in local.mandatory_labels_keys : k if !contains(keys(var.labels), k) ]
   project_name_valid = var.project_name == "" || startswith(var.project_name, local.required_project_prefix)
   bucket_name_valid = var.bucket_name == "" || startswith(var.bucket_name, local.required_bucket_prefix)
-  project_id_valid = (var.project_id == "" || (can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30))
+  project_id_valid = (
+  var.project_id == "" ||
+  (
+    can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id))
+    && length(var.project_id) >= 6
+    && length(var.project_id) <= 30
+  )
+)
 }
 
 resource "null_resource" "labels_validation" {
