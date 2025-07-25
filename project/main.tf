@@ -1,4 +1,15 @@
 # --------------------------------------------------------------
+# Validation Checks
+# --------------------------------------------------------------
+module "validation" {
+  source                  = "../validation"
+  labels                  = var.labels
+  project_name            = var.project_name
+  platform                = var.platform
+  environment             = var.environment
+}
+
+# --------------------------------------------------------------
 # Google Cloud Project Creation
 # --------------------------------------------------------------
 resource "google_project" "new_project" {
@@ -44,12 +55,5 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
   ]
 }
 
-# --------------------------------------------------------------
-# Validation Checks
-# --------------------------------------------------------------
-module "validation" {
-  source                  = "../validation"
-  labels                  = var.labels
-  project_name            = var.project_name
-}
+
 

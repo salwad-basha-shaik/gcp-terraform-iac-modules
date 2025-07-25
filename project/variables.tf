@@ -23,22 +23,12 @@ variable "parent_type" {
 variable "environment" {
   description = "The environment in which the resource is deployed."
   type        = string
-  validation {
-    condition     = length(var.environment) <= 4
-    error_message = "The environment must be a string with a maximum length of 4 characters.."
-  }
 }
 
 variable "platform" {
   description = "The platform of the application"
   type        = string
-
-  validation {
-    condition     = length(var.platform) >= 2 && length(var.platform) <= 15
-    error_message = "Platform must be between 2 and 15 characters long."
-  }
 }
-
 
 variable "labels" {
   description = "Labels"
