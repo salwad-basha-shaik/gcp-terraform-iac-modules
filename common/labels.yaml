@@ -13,7 +13,8 @@ mandatory_labels_keys: [
   "projectcode",
   "projectname",
   "software-version",
-  "team-emails"
+  "team-emails",
+  "test"
 ]
 required_project_prefix: helix
 required_bucket_prefix: helix
