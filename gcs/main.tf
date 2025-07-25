@@ -113,4 +113,6 @@ module "validation" {
   source           = "../validation"
   labels           = var.labels
   bucket_name      = var.bucket_name
+  platform         = var.platform
+  environment      = var.environment
 }
