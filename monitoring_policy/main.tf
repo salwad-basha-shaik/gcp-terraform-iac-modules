@@ -1,36 +1,34 @@
+locals {
+  merged_policies = var.monitoring_alert_policy
+}
+
 resource "google_monitoring_alert_policy" "alert_policy" {
-  for_each = { for p in local.merged_policies : p.display_name => p }
+  for_each = { for p in local.merged_policies : p.name => p }
 
-  display_name          = each.value.display_name
-  project               = var.project_id
-  combiner              = each.value.combiner
-  notification_channels = each.value.notification_channels
-  enabled               = each.value.enabled
+  display_name = each.value.name
+  project      = var.project_id
+  combiner     = "OR"
+  enabled      = true
 
-  documentation {
-    content   = each.value.documentation.content
-    mime_type = each.value.documentation.mime_type
-  }
+  # Single condition block per resource
+  condition {
+    display_name = "Auto Condition for ${each.value.name}"
+    condition_threshold {
+      filter          = "metric.type=\"compute.googleapis.com/instance/cpu/utilization\"" # <-- Replace with your filter logic
+      duration        = each.value.duration
+      comparison      = "COMPARISON_GT"
+      threshold_value = each.value.threshold
 
-  dynamic "condition" {
-    for_each = each.value.conditions
-    content {
-      display_name = condition.value.display_name
-
-      condition_threshold {
-        filter          = condition.value.condition_threshold.filter
-        duration        = condition.value.condition_threshold.duration
-        comparison      = condition.value.condition_threshold.comparison
-        threshold_value = condition.value.condition_threshold.threshold_value
-
-        dynamic "aggregations" {
-          for_each = try(condition.value.condition_threshold.aggregations, [])
-          content {
-            alignment_period   = aggregations.value.alignment_period
-            per_series_aligner = aggregations.value.per_series_aligner
-          }
-        }
+      aggregations {
+        alignment_period   = each.value.duration
+        per_series_aligner = "ALIGN_MEAN"
       }
     }
+  }
+
+  notification_channels = [var.email_channel_id]
+  documentation {
+    content   = "Auto-generated alert for ${each.value.name}"
+    mime_type = "text/markdown"
   }
 }
