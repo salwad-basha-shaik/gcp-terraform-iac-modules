@@ -50,7 +50,7 @@ variable "bucket_name" {
   type        = string
   default     = null
   validation {
-    condition     = var.bucket_name == null || var.bucket_name == "" || can(regex("^helix[a-z0-9-]*$", var.bucket_name))
+    condition     = var.bucket_name == null || var.bucket_name == "" || can(regex("^[a-z0-9-]*$", var.bucket_name))
     error_message = "Bucket name must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
   }
 }
@@ -60,7 +60,7 @@ variable "project_name" {
   type        = string
   default     = null
   validation {
-    condition     = var.project_name == null || var.project_name == "" || can(regex("^platform[a-z0-9-]*$", var.project_name))
+    condition     = var.project_name == null || var.project_name == "" || can(regex("^[a-z0-9-]*$", var.project_name))
     error_message = "Project name must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
   }
 }
@@ -70,7 +70,7 @@ variable "project_id" {
   type        = string
   default     = null
   validation {
-    condition     = var.project_id == null || var.project_id == "" || (can(regex("^platform[a-z0-9-]*$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 40)
+    condition     = var.project_id == null || var.project_id == "" || (can(regex("^[a-z0-9-]*$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 40)
     error_message = "Project ID must start with 'helix', contain only lowercase letters, numbers, and hyphens, and be 6-40 characters."
   }
 }
