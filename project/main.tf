@@ -1,60 +1,91 @@
-# --------------------------------------------------------------
-# Validation Checks
-# --------------------------------------------------------------
-module "validation" {
-  source                  = "../common/"
-  labels                  = var.labels
-  project_name            = var.project_name
-  project_id              = var.project_id
-  platform                = var.platform
-  environment             = var.environment
+variable "parent_folder_id" {
+  description = "ID of the parent folder"
+  type        = string
+  default     = null
 }
 
-# --------------------------------------------------------------
-# Google Cloud Project Creation
-# --------------------------------------------------------------
-resource "google_project" "new_project" {
-  name            = var.project_name
-  project_id      = var.project_id
-  org_id          = var.use_organization ? var.org_id : null
-  folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
-  billing_account = var.billing_account
-  labels          = merge(var.labels, { environment = var.environment })
+variable "project_id" {
+  description = "ID of the project"
+  type        = string
 }
 
-
-# --------------------------------------------------------------
-# Enable Google Cloud APIs for the Project
-# --------------------------------------------------------------
-resource "google_project_service" "project_apis" {
-  for_each = toset(var.enable_services)
-  project  = google_project.new_project.project_id
-  service  = each.key
-  disable_on_destroy = false
-  depends_on = [
-    google_project.new_project
-  ]
+variable "project_name" {
+  description = "Name of the project"
+  type        = string
 }
 
-# --------------------------------------------------------------
-# Google Cloud Monitoring Notification Channels
-# --------------------------------------------------------------
-resource "google_monitoring_notification_channel" "email_notification_channels" {
-  for_each = toset(var.email_notification_recipient)
-
-  project      = google_project.new_project.project_id
-  display_name = "${var.email_notification_display_name} - ${each.key}"
-  type         = "email"
-  labels = {
-    "email_address" = each.key
-  }
-
-  enabled = true
-
-  depends_on = [
-    google_project_service.project_apis["monitoring.googleapis.com"]
-  ]
+variable "parent_type" {
+  type        = string
+  description = "Type of the parent resource. One of `organizations` or `folders`."
+  default     = null
 }
 
+variable "environment" {
+  description = "The environment in which the resource is deployed."
+  type        = string
+}
 
+variable "platform" {
+  description = "The platform of the application"
+  type        = string
+}
 
+variable "labels" {
+  description = "Labels"
+  type        = map(string)
+}
+
+variable "use_organization" {
+  description = "Set to true if the project is organized at the organization level, false if in a folder."
+  type        = bool
+  default     = false
+}
+
+variable "org_id" {
+  description = "ID of the Organization"
+  type        = string
+  default     = null
+}
+
+variable "billing_account" {
+  description = "The ID of the billing account to associate this project with"
+  type        = string
+}
+
+variable "enable_services" {
+  description = "A list of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])"
+  type        = list(string)
+  default     = [] # Default to an empty list, so no APIs are enabled if not specified
+}
+
+variable "email_notification_recipient" {
+  description = "A list of email addresses to receive notifications for alerts."
+  type        = list(string)
+  default     = [] # Set a default empty list if no recipients are needed by default
+}
+
+variable "email_notification_display_name" {
+  description = "The display name for the email notification channels."
+  type        = string
+  default     = "Terraform Managed Alerts"
+}
+
+variable "monitoring_alert_policies" {
+  description = "A list of monitoring alert policy configurations, with optional overrides for specific deployments."
+  type = list(object({
+    name = string # The unique name of the policy (matches filename)
+    enabled = optional(bool) # Optional override for top-level enabled field
+    
+    # Optional list of overrides for specific conditions within this policy
+    condition_overrides = optional(list(object({
+      display_name = string # Unique identifier for the condition to override
+      # Add other fields here that are directly within 'condition_threshold'
+      duration          = optional(string)
+      comparison        = optional(string)
+      threshold_value   = optional(number)
+      # ... other condition_threshold fields as needed ...
+    })), [])
+    # You could add other top-level policy overrides here if needed (e.g., combiner)
+  }))
+  default = []
+}
