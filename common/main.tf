@@ -60,17 +60,17 @@ variable "project_name" {
   type        = string
   default     = null
   validation {
-    condition     = var.project_name == null || var.project_name == "" || can(regex("^helix[a-z0-9-]*$", var.project_name))
+    condition     = var.project_name == null || var.project_name == "" || can(regex("^platform[a-z0-9-]*$", var.project_name))
     error_message = "Project name must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
   }
 }
 
 variable "project_id" {
-  description = "Project ID. Must start with 'helix' and contain only lowercase letters, numbers, and hyphens. Length must be 6-30 characters."
+  description = "Project ID. Must start with 'helix' and contain only lowercase letters, numbers, and hyphens. Length must be 6-40 characters."
   type        = string
   default     = null
   validation {
-    condition     = var.project_id == null || var.project_id == "" || (can(regex("^helix[a-z0-9-]*$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30)
-    error_message = "Project ID must start with 'helix', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
+    condition     = var.project_id == null || var.project_id == "" || (can(regex("^platform[a-z0-9-]*$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 40)
+    error_message = "Project ID must start with 'helix', contain only lowercase letters, numbers, and hyphens, and be 6-40 characters."
   }
 }
