@@ -16,3 +16,8 @@ variable "monitoring_alert_policy" {
     threshold = number
   }))
 }
+
+variable "email_channel_id" {
+  description = "List of notification channel IDs for Google Monitoring alerts."
+  type        = list(string)
+}
