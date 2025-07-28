@@ -3,12 +3,16 @@ locals {
 
   policies_map = {
     for name in local.policy_names :
-    name => yamldecode(file("${path.module}/policies/${name}.yaml"))
+    name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
   }
 }
 
+# --------------------------------------------------------------
+# Google Cloud Monitoring Alert Policies
+# --------------------------------------------------------------
+
 resource "google_monitoring_alert_policy" "alert_policy" {
-  for_each    = local.policies_map
+  for_each = local.policies_map
 
   display_name = each.value.display_name
   combiner     = each.value.combiner
@@ -28,9 +32,9 @@ resource "google_monitoring_alert_policy" "alert_policy" {
         dynamic "aggregations" {
           for_each = try(conditions.value.aggregations, [])
           content {
-            alignment_period     = aggregations.value.alignment_period
-            per_series_aligner   = aggregations.value.per_series_aligner
-            group_by_fields      = try(aggregations.value.group_by_fields, null)
+            alignment_period   = aggregations.value.alignment_period
+            per_series_aligner = aggregations.value.per_series_aligner
+            group_by_fields    = try(aggregations.value.group_by_fields, null)
             # reducer removed; not supported
           }
         }
@@ -40,11 +44,8 @@ resource "google_monitoring_alert_policy" "alert_policy" {
 
   notification_channels = var.email_channel_id
 
-  dynamic "documentation" {
-    for_each = each.value.documentation
-    content {
-      content   = documentation.value.content
-      mime_type = documentation.value.mime_type
-    }
+  documentation {
+    content   = each.value.documentation.content
+    mime_type = each.value.documentation.mime_type
   }
 }
