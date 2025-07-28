@@ -50,7 +50,7 @@ variable "bucket_name" {
   type        = string
   default     = null
   validation {
-    condition     = can(regex("^helix[a-z0-9-]*$", var.bucket_name))
+    condition     = var.bucket_name == null || var.bucket_name == "" || can(regex("^helix[a-z0-9-]*$", var.bucket_name))
     error_message = "Bucket name must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
   }
 }
