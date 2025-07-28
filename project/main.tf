@@ -58,9 +58,8 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 
 module "monitoring_policy" {
   source = "../monitoring_policy"
-
-  project_id              = google_project.new_project.project_id
-  email_channel_id        = "your-channel-id" # Or derive dynamically
-  monitoring_alert_policy_overrides = var.monitoring_alert_policy
+  project_id = var.project_id
+  email_channel_id = var.email_channel_id
+  monitoring_alert_policy = var.monitoring_alert_policy
 }
 
