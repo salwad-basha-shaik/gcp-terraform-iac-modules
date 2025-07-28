@@ -1,39 +1,11 @@
-variable "purpose" {
-  description = "The purpose of the resource."
+variable "bucket_name" {
   type        = string
-  validation {
-    condition     = length(var.purpose) <= 20
-    error_message = "The purpose must be a string with a maximum length of 20 characters."
-  }
+  description = "The name of the GCS bucket"
 }
 
 variable "environment" {
   description = "The environment in which the resource is deployed."
   type        = string
-  validation {
-    condition     = length(var.environment) <= 4
-    error_message = "The environment must be a string with a maximum length of 4 characters.."
-  }
-}
-
-variable "platform" {
-  description = "The platform of the application"
-  type        = string
-
-  validation {
-    condition     = length(var.platform) >= 2 && length(var.platform) <= 15
-    error_message = "Platform must be between 2 and 15 characters long."
-  }
-}
-
-variable "application_name" {
-  description = "The name of the application"
-  type        = string
-
-  validation {
-    condition     = length(var.application_name) <= 15
-    error_message = "Application name must be 15 characters or fewer."
-  }
 }
 
 variable "project_id" {
@@ -52,13 +24,22 @@ variable "storage_class" {
   default     = null
 }
 
+# Define locals directly in this variables.tf file (alongside variable blocks)
+locals {
+  # NOTE: The path '../common/labels.yaml' is relative to THIS module's directory.
+  # This path is still fragile if your directory structure changes.
+  all_labels_from_yaml  = yamldecode(file("../common/labels.yaml"))
+  mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
+}
+
 variable "labels" {
-  description = "A set of key/value label pairs to assign to the bucket."
+  description = "A set of key/value label pairs to assign to the GCP project."
   type        = map(string)
-  default     = null
+  default     = {}
+
   validation {
-    condition = contains(keys(var.labels), "owner") && contains(keys(var.labels), "department") && contains(keys(var.labels), "application") && contains(keys(var.labels), "costcenter") && contains(keys(var.labels), "projectcode") && contains(keys(var.labels), "projectname") && contains(keys(var.labels), "application-role") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version")
-    error_message = "Labels must include 'owner', 'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
+    condition     = length(var.labels) == 0 && length(local.mandatory_labels_keys) > 0 ? false : alltrue([for label_key in local.mandatory_labels_keys : contains(keys(var.labels), label_key)])
+    error_message = "Labels for the project must include all of the following: ${join(", ", local.mandatory_labels_keys)}. Please ensure all mandatory labels are provided."
   }
 }
 
@@ -80,14 +61,14 @@ variable "force_destroy" {
   default     = false
 }
 
-variable "iam_members" {
-  description = "The list of IAM members to grant permissions on the bucket."
+
+variable "iam_bindings" {
   type = list(object({
-    role   = string
-    member = string
+    role    = string
+    members = list(string)
   }))
-  default = []
 }
+
 
 variable "retention_policy" {
   description = "Configuration of the bucket's data retention policy for how long objects in the bucket should be retained."

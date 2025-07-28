@@ -28,10 +28,7 @@ include {
   path = find_in_parent_folders()
 }
 inputs = {
-  purpose    =  "testmodule2"
-  environment = "dev2"
-  platform = "ccoe"
-  application_name ="app123"
+  bucket_name ="test-bucket"
   project_id = local.project
   location   = "us"
   public_access_prevention = "enforced"
@@ -72,10 +69,7 @@ include {
   path = find_in_parent_folders()
 }
 inputs = {
-  purpose    =  "testmodule2"
-  environment = "dev2"
-  platform = "ccoe"
-  application_name ="app123"
+  bucket_name ="test-bucket"
   project_id = local.project
   location   = "us-west1"
   public_access_prevention = "enforced"

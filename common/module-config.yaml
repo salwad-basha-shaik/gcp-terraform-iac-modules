@@ -1,0 +1,10 @@
+mandatory_labels: 
+  - owner
+  - platform
+  - application
+  - environment
+  - costcenter
+  - department
+  - data-classification
+  - team-email
+
