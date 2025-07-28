@@ -1,4 +1,5 @@
 locals {
+  # Dynamically load each policy YAML file into a map
   policies_map = {
     for name in var.monitoring_alert_policy :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
@@ -6,7 +7,7 @@ locals {
 }
 
 resource "google_monitoring_alert_policy" "alert_policy" {
-  for_each = local.policies_map
+  for_each    = local.policies_map
 
   display_name = each.value.display_name
   combiner     = each.value.combiner
@@ -19,7 +20,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
       display_name = conditions.value.display_name
       condition_threshold {
         # Replace template variables in filter_template
-        filter          = replace(replace(conditions.value.filter_template, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", var.email_channel_id)
+        filter          = replace(replace(conditions.value.filter_template, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", join(",", var.email_channel_id))
         duration        = conditions.value.duration
         comparison      = conditions.value.comparison
         threshold_value = conditions.value.threshold
@@ -29,16 +30,15 @@ resource "google_monitoring_alert_policy" "alert_policy" {
           content {
             alignment_period     = aggregations.value.alignment_period
             per_series_aligner   = aggregations.value.per_series_aligner
-            reducer              = try(aggregations.value.reducer, null)
             group_by_fields      = try(aggregations.value.group_by_fields, null)
+            # reducer removed; not supported in Terraform Google provider
           }
         }
       }
     }
   }
 
-  # Replace template variables in notification_channels
-  notification_channels = [for nc in each.value.notification_channels : replace(replace(nc, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", var.email_channel_id)]
+  notification_channels = var.email_channel_id
 
   dynamic "documentation" {
     for_each = each.value.documentation
