@@ -1,0 +1,24 @@
+display_name: "Dataflow Job Failed"
+combiner: "OR"
+conditions:
+  - display_name: "Job Status is Failed"
+    filter_template: "metric.type=\"dataflow.googleapis.com/job/status\" resource.type=\"dataflow_job\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.value=0"
+    duration: "0s"
+    comparison: "COMPARISON_GT"
+    threshold: 0
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_RATE"
+        group_by_fields:
+          - "resource.job_id"
+          - "resource.job_name"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Dataflow Job Failed
+    This alert fires immediately when a Dataflow job reports a failed status.
+    **Impact:** Data pipelines are broken, leading to data inconsistencies or delays.
+    **Action:** Review Dataflow job logs for the specific job to identify the cause of failure.
+  mime_type: "text/markdown"
+enabled: true

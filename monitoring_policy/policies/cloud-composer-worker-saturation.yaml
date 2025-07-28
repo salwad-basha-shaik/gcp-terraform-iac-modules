@@ -1,0 +1,23 @@
+display_name: "Cloud Composer Worker Saturation"
+combiner: "OR"
+conditions:
+  - display_name: "Worker CPU Utilization High"
+    filter_template: "metric.type=\"agent.googleapis.com/cpu/utilization\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.label.\"job_id\"=\"composer-worker\""
+    duration: "600s"
+    comparison: "COMPARISON_GT"
+    threshold: 0.85
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_MEAN"
+        group_by_fields:
+          - "resource.instance_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Cloud Composer Worker Saturation
+    This alert fires when Cloud Composer worker nodes experience sustained high CPU utilization.
+    **Impact:** DAGs may run slower or backlog.
+    **Action:** Consider increasing worker count or reviewing DAG parallelism settings.
+  mime_type: "text/markdown"
+enabled: true

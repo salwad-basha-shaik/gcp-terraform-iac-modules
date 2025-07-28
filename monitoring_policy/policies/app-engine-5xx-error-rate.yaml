@@ -1,0 +1,25 @@
+display_name: "High App Engine 5xx Error Rate"
+combiner: "OR"
+conditions:
+  - display_name: "HTTP 5xx Errors"
+    filter_template: "metric.type=\"appengine.googleapis.com/http/server/response_count\" resource.type=\"gae_app\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.labels.response_code_class=\"5xx\""
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 5
+    aggregations:
+      - alignment_period: "300s"
+        per_series_aligner: "ALIGN_SUM"
+        reducer: "REDUCE_SUM"
+        group_by_fields:
+          - "resource.module_id"
+          - "resource.version_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### High App Engine 5xx Error Rate
+    This alert fires when your App Engine application experiences a high rate of 5xx (server-side) errors.
+    **Impact:** Application is not serving requests correctly.
+    **Action:** Review App Engine logs for specific error messages, check recent deployments, and application code issues.
+  mime_type: "text/markdown"
+enabled: true

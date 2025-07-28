@@ -1,0 +1,24 @@
+display_name: "GKE Node Not Ready"
+combiner: "OR"
+conditions:
+  - display_name: "Node Ready Status is False"
+    filter_template: "metric.type=\"kubernetes.io/node/ready_state\" resource.type=\"k8s_node\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.value=\"false\""
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 0
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_RATE"
+        group_by_fields:
+          - "resource.cluster_name"
+          - "resource.node_name"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### GKE Node Not Ready
+    This alert fires when a GKE node reports a 'Not Ready' status for 5 minutes.
+    **Impact:** Reduced cluster capacity, potential workload disruption.
+    **Action:** Investigate the node's health, underlying VM, and kubelet logs.
+  mime_type: "text/markdown"
+enabled: true

@@ -1,0 +1,23 @@
+display_name: "Pub/Sub Subscription Undelivered Messages"
+combiner: "OR"
+conditions:
+  - display_name: "Undelivered Messages Count"
+    filter_template: "metric.type=\"pubsub.googleapis.com/subscription/num_undelivered_messages\" resource.type=\"pubsub_subscription\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\""
+    duration: "600s"
+    comparison: "COMPARISON_GT"
+    threshold: 100
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_MEAN"
+        group_by_fields:
+          - "resource.subscription_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Pub/Sub Subscription Undelivered Messages
+    This alert fires when a Pub/Sub subscription has a significant number of undelivered messages.
+    **Impact:** Data processing backlog, potential data loss if messages exceed retention.
+    **Action:** Check subscriber health, network issues, or misconfigurations.
+  mime_type: "text/markdown"
+enabled: true

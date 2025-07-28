@@ -1,0 +1,25 @@
+display_name: "High GKE Pod Restarts"
+combiner: "OR"
+conditions:
+  - display_name: "Pod Container Restarts"
+    filter_template: "metric.type=\"kubernetes.io/container/restart_count\" resource.type=\"k8s_container\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\""
+    duration: "600s"
+    comparison: "COMPARISON_GT"
+    threshold: 5
+    aggregations:
+      - alignment_period: "300s"
+        per_series_aligner: "ALIGN_DELTA"
+        group_by_fields:
+          - "resource.cluster_name"
+          - "resource.pod_name"
+          - "resource.container_name"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### High GKE Pod Restarts
+    This alert fires when a container within a GKE Pod restarts frequently.
+    **Impact:** Application instability, service disruption.
+    **Action:** Check Pod logs for errors, review container resource limits, and application code.
+  mime_type: "text/markdown"
+enabled: true

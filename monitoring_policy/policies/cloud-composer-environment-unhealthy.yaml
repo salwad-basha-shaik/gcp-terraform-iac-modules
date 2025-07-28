@@ -1,0 +1,23 @@
+display_name: "Cloud Composer Environment Unhealthy"
+combiner: "OR"
+conditions:
+  - display_name: "Environment Health Status Not Healthy"
+    filter_template: "metric.type=\"composer.googleapis.com/environment/health\" resource.type=\"composer_environment\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.value=0"
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 0
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_RATE"
+        group_by_fields:
+          - "resource.environment_name"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Cloud Composer Environment Unhealthy
+    This alert fires when a Cloud Composer environment reports an unhealthy status.
+    **Impact:** DAGs may not run, or the environment is unstable.
+    **Action:** Check the Composer environment logs, health monitoring, and resource utilization (CPU/Memory/Disk).
+  mime_type: "text/markdown"
+enabled: true

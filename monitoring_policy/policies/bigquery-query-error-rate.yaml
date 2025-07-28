@@ -1,0 +1,22 @@
+display_name: "High BigQuery Query Error Rate"
+combiner: "OR"
+conditions:
+  - display_name: "Query Errors Count"
+    filter_template: "metric.type=\"bigquery.googleapis.com/query/errors\" resource.type=\"bigquery_project\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\""
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 5
+    aggregations:
+      - alignment_period: "300s"
+        per_series_aligner: "ALIGN_SUM"
+        reducer: "REDUCE_SUM"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### High BigQuery Query Error Rate
+    This alert fires when BigQuery encounters a significant number of query errors.
+    **Impact:** Data analysis or applications relying on BigQuery may be affected.
+    **Action:** Review BigQuery job logs, check query syntax, data access permissions, or underlying data issues.
+  mime_type: "text/markdown"
+enabled: true

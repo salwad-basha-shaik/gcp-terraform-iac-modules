@@ -1,0 +1,24 @@
+display_name: "Cloud Composer DAG Run Failed"
+combiner: "OR"
+conditions:
+  - display_name: "DAG Run Failure Count"
+    filter_template: "metric.type=\"composer.googleapis.com/dag/task/count\" resource.type=\"composer_environment\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metric.labels.state=\"failed\""
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 0
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_DELTA"
+        group_by_fields:
+          - "resource.environment_name"
+          - "metric.labels.dag_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Cloud Composer DAG Run Failed
+    This alert fires when a DAG run fails in a Cloud Composer environment.
+    **Impact:** Data pipelines or scheduled tasks are not completing successfully.
+    **Action:** Review the Airflow UI for the specific DAG run, check task logs, and identify the root cause of the failure.
+  mime_type: "text/markdown"
+enabled: true

@@ -1,0 +1,23 @@
+display_name: "Pub/Sub Subscription Backlog Age"
+combiner: "OR"
+conditions:
+  - display_name: "Oldest Unacknowledged Message Age Exceeds 1 Hour"
+    filter_template: "metric.type=\"pubsub.googleapis.com/subscription/oldest_unacked_message_age\" resource.type=\"pubsub_subscription\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\""
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 3600
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_MAX"
+        group_by_fields:
+          - "resource.subscription_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### Pub/Sub Subscription Backlog Age
+    This alert fires when the oldest unacknowledged message in a Pub/Sub subscription is older than 1 hour.
+    **Impact:** Messages are not being processed by subscribers, leading to data staleness.
+    **Action:** Investigate the subscriber application's health, throughput, and error logs.
+  mime_type: "text/markdown"
+enabled: true
