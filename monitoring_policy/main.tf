@@ -1,13 +1,13 @@
 locals {
-  policy_names = [for p in var.monitoring_alert_policy : p.name]
-
+  policy_names = [for p in var.monitoring_alert_policies : p.name]
+  policy_overrides = {
+    for p in var.monitoring_alert_policies : 
+    p.name => try(p.override, {})
+  }
   policies_map = {
     for name in local.policy_names :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))
   }
-
-  # User overrides: map of policy name to { duration, threshold }
-  policy_overrides = var.monitoring_alert_policy_overrides
 }
 
 resource "google_monitoring_alert_policy" "alert_policy" {
