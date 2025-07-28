@@ -3,11 +3,6 @@ variable "project_id" {
   type        = string
 }
 
-variable "email_channel_id" {
-  description = "Notification channel ID"
-  type        = string
-}
-
 variable "monitoring_alert_policy" {
   description = "List of monitoring alert policy overrides"
   type = list(object({
