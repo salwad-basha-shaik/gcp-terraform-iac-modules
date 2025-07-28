@@ -70,9 +70,11 @@ variable "email_notification_display_name" {
   default     = "Terraform Managed Alerts"
 }
 
-variable "monitoring_alert_policy" {
-  description = "List of monitoring alert policy objects"
-  type = list(object({
-    name = string
+variable "monitoring_alert_policy_overrides" {
+  description = "Override values for alert policies. Example: { gce-instance-stopped-alert = { duration = \"60s\", threshold = 10 } }"
+  type = map(object({
+    duration  = optional(string)
+    threshold = optional(number)
   }))
+  default = {}
 }

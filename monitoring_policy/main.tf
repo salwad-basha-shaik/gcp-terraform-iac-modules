@@ -5,6 +5,9 @@ locals {
     for name in local.policy_names :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))
   }
+
+  # User overrides: map of policy name to { duration, threshold }
+  policy_overrides = var.monitoring_alert_policy_overrides
 }
 
 resource "google_monitoring_alert_policy" "alert_policy" {
@@ -21,9 +24,15 @@ resource "google_monitoring_alert_policy" "alert_policy" {
       display_name = conditions.value.display_name
       condition_threshold {
         filter          = replace(replace(conditions.value.filter_template, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", join(",", var.email_channel_id))
-        duration        = conditions.value.duration
+        duration        = coalesce(
+          try(local.policy_overrides[each.key].duration, null),
+          conditions.value.duration
+        )
         comparison      = conditions.value.comparison
-        threshold_value = conditions.value.threshold
+        threshold_value = coalesce(
+          try(local.policy_overrides[each.key].threshold, null),
+          conditions.value.threshold
+        )
 
         dynamic "aggregations" {
           for_each = try(conditions.value.aggregations, [])
