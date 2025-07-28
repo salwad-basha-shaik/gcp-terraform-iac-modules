@@ -10,8 +10,8 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   combiner     = "OR"
   enabled      = true
 
-  # Single condition block per resource
-  condition {
+  # Use conditions block (plural)
+  conditions {
     display_name = "Auto Condition for ${each.value.name}"
     condition_threshold {
       filter          = "metric.type=\"compute.googleapis.com/instance/cpu/utilization\"" # <-- Replace with your filter logic
