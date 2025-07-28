@@ -46,10 +46,11 @@ variable "labels" {
 }
 
 variable "bucket_name" {
-  description = "Name of the GCS bucket. Must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
+  description = "Name of the GCS bucket. Must contain only lowercase letters, numbers, and hyphens."
   type        = string
+  default     = null
   validation {
-    condition     = can(regex("^helix[a-z0-9-]*$", var.bucket_name))
-    error_message = "Bucket name must start with 'helix' and contain only lowercase letters, numbers, and hyphens."
+    condition     = var.bucket_name == null || var.bucket_name == "" || can(regex("^[a-z0-9-]*$", var.bucket_name))
+    error_message = "Bucket name must contain only lowercase letters, numbers, and hyphens."
   }
 }
