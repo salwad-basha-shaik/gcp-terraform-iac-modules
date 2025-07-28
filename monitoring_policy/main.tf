@@ -12,7 +12,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
 
   # Use conditions block (plural)
   conditions {
-    display_name = "Auto Condition for ${each.value.name}"
+    display_name = "${each.value.name}"
     condition_threshold {
       filter          = "metric.type=\"compute.googleapis.com/instance/cpu/utilization\"" # <-- Replace with your filter logic
       duration        = each.value.duration
@@ -28,7 +28,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
 
   notification_channels = var.email_channel_id
   documentation {
-    content   = "Auto-generated alert for ${each.value.name}"
+    content   = "${each.value.name}"
     mime_type = "text/markdown"
   }
 }
