@@ -1,30 +1,60 @@
-# Common Validations
-module "common_validation" {
-  source       = "../common/"  
-  labels       = var.labels
-  platform = var.platform
-  environment   = var.environment
+# --------------------------------------------------------------
+# Validation Checks
+# --------------------------------------------------------------
+module "validation" {
+  source                  = "../common/"
+  labels                  = var.labels
+  project_name            = var.project_name
+  project_id              = var.project_id
+  platform                = var.platform
+  environment             = var.environment
 }
 
-# Create Google Cloud Project 
-resource "google_project" "project" {
-  name                 = var.project_name
-  project_id           = var.project_id
-  folder_id            = "${var.parent_type}/${var.parent_folder_id}"
-  org_id               = var.org_id
-  billing_account      = var.billing_account
-  auto_create_network  = false
-  labels               = var.labels
-
-  lifecycle {
-    prevent_destroy = true
-  }
+# --------------------------------------------------------------
+# Google Cloud Project Creation
+# --------------------------------------------------------------
+resource "google_project" "new_project" {
+  name            = var.project_name
+  project_id      = var.project_id
+  org_id          = var.use_organization ? var.org_id : null
+  folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
+  billing_account = var.billing_account
+  labels          = merge(var.labels, { environment = var.environment })
 }
 
-resource "google_project_service" "service" {
-  for_each           = toset(var.api-services)
-  project            = var.project_id
-  service            = each.key
+
+# --------------------------------------------------------------
+# Enable Google Cloud APIs for the Project
+# --------------------------------------------------------------
+resource "google_project_service" "project_apis" {
+  for_each = toset(var.enable_services)
+  project  = google_project.new_project.project_id
+  service  = each.key
   disable_on_destroy = false
-  depends_on         = [google_project.project]
+  depends_on = [
+    google_project.new_project
+  ]
 }
+
+# --------------------------------------------------------------
+# Google Cloud Monitoring Notification Channels
+# --------------------------------------------------------------
+resource "google_monitoring_notification_channel" "email_notification_channels" {
+  for_each = toset(var.email_notification_recipient)
+
+  project      = google_project.new_project.project_id
+  display_name = "${var.email_notification_display_name} - ${each.key}"
+  type         = "email"
+  labels = {
+    "email_address" = each.key
+  }
+
+  enabled = true
+
+  depends_on = [
+    google_project_service.project_apis["monitoring.googleapis.com"]
+  ]
+}
+
+
+
