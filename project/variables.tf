@@ -69,3 +69,19 @@ variable "email_notification_display_name" {
   type        = string
   default     = "Terraform Managed Alerts"
 }
+
+variable "monitoring_alert_policy" {
+  description = "List of alert policy names for monitoring module"
+  type        = list(object({
+    name = string
+  }))
+}
+
+variable "monitoring_alert_policy_overrides" {
+  description = "Optional overrides for alert policies (duration, threshold etc)"
+  type = map(object({
+    duration  = optional(string)
+    threshold = optional(number)
+  }))
+  default = {}
+}
