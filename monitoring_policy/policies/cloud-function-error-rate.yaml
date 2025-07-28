@@ -1,24 +1,23 @@
-cloud-function-error-rate:
-  display_name: "High Cloud Function Error Rate"
-  combiner: "OR"
-  conditions:
-    - display_name: "Function Execution Errors"
-      filter_template: 'metric.type="cloudfunctions.googleapis.com/function/execution_errors_count" resource.type="cloud_function" resource.label."project_id"="{{PROJECT_ID}}"'
-      duration: "300s"
-      comparison: "COMPARISON_GT"
-      threshold: 5
-      aggregations:
-        - alignment_period: "300s"
-          per_series_aligner: "ALIGN_RATE"
-          group_by_fields:
-            - "resource.function_name"
-  notification_channels:
-    - "{{EMAIL_CHANNEL_ID}}"
-  documentation:
-    content: |
-      ### High Cloud Function Error Rate
-      This alert fires when a Cloud Function experiences a high number of execution errors.
-      **Impact:** Impaired functionality of serverless applications.
-      **Action:** Review Cloud Function logs for the specific function to identify the cause of errors.
-    mime_type: "text/markdown"
-  enabled: true
+display_name: "High Cloud Function Error Rate"
+combiner: "OR"
+conditions:
+  - display_name: "Function Execution Errors"
+    filter_template: 'metric.type="cloudfunctions.googleapis.com/function/execution_errors_count" resource.type="cloud_function" resource.label."project_id"="{{PROJECT_ID}}"'
+    duration: "300s"
+    comparison: "COMPARISON_GT"
+    threshold: 5
+    aggregations:
+      - alignment_period: "300s"
+        per_series_aligner: "ALIGN_RATE"
+        group_by_fields:
+          - "resource.function_name"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### High Cloud Function Error Rate
+    This alert fires when a Cloud Function experiences a high number of execution errors.
+    **Impact:** Impaired functionality of serverless applications.
+    **Action:** Review Cloud Function logs for the specific function to identify the cause of errors.
+  mime_type: "text/markdown"
+enabled: true

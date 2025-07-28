@@ -3,8 +3,7 @@ locals {
 
   policies_map = {
     for name in local.policy_names :
-    # If your YAML has a top-level key, use [name]
-    name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
+    name => yamldecode(file("${path.module}/policies/${name}.yaml"))
   }
 }
 
@@ -32,7 +31,6 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             alignment_period   = aggregations.value.alignment_period
             per_series_aligner = aggregations.value.per_series_aligner
             group_by_fields    = try(aggregations.value.group_by_fields, null)
-            # reducer is ignored (not supported by Terraform)
           }
         }
       }
