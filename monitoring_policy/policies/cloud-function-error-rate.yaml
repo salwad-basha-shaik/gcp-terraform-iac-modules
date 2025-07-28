@@ -3,7 +3,7 @@ cloud-function-error-rate:
   combiner: "OR"
   conditions:
     - display_name: "Function Execution Errors"
-      filter_template: 'metric.type="cloudfunctions.googleapis.com/function/execution_errors_count" resource.type="cloud_function" resource.label."project_id"="\{{PROJECT_ID}}"'
+      filter_template: 'metric.type="cloudfunctions.googleapis.com/function/execution_errors_count" resource.type="cloud_function" resource.label."project_id"="{{PROJECT_ID}}"'
       duration: "300s"
       comparison: "COMPARISON_GT"
       threshold: 5
