@@ -3,7 +3,7 @@ locals {
 
   policies_map = {
     for name in local.policy_names :
-    name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
+    name => yamldecode(file("${path.module}/policies/${name}.yaml"))
   }
 }
 
