@@ -1,7 +1,8 @@
 locals {
-  # Dynamically load each policy YAML file into a map
+  policy_names = [for p in var.monitoring_alert_policy : p.name]
+
   policies_map = {
-    for name in var.monitoring_alert_policy :
+    for name in local.policy_names :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
   }
 }
@@ -19,7 +20,6 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     content {
       display_name = conditions.value.display_name
       condition_threshold {
-        # Replace template variables in filter_template
         filter          = replace(replace(conditions.value.filter_template, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", join(",", var.email_channel_id))
         duration        = conditions.value.duration
         comparison      = conditions.value.comparison
@@ -31,7 +31,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             alignment_period     = aggregations.value.alignment_period
             per_series_aligner   = aggregations.value.per_series_aligner
             group_by_fields      = try(aggregations.value.group_by_fields, null)
-            # reducer removed; not supported in Terraform Google provider
+            # reducer removed; not supported
           }
         }
       }
