@@ -1,11 +1,6 @@
 locals {
-  # Read the list of alert policy names from project.yaml
-  project_config = yamldecode(file("${path.module}/project.yaml"))
-  policy_names   = [for p in local.project_config.monitoring_alert_policy : p.name]
-
-  # Dynamically load each policy YAML file into a map
   policies_map = {
-    for name in local.policy_names :
+    for name in var.monitoring_alert_policy :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
   }
 }
