@@ -7,6 +7,7 @@ module "validation" {
   labels           = var.labels
   platform         = var.platform
   environment      = var.environment
+  bucket_name      = var.bucket_name
 }
 
 # --------------------------------------------------------------
