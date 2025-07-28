@@ -4,31 +4,33 @@ resource "google_monitoring_alert_policy" "alert_policy" {
   display_name          = each.value.display_name
   project               = var.project_id
   combiner              = each.value.combiner
-
-  # Use dynamic block for conditions
-  dynamic "condition" {
-    for_each = each.value.conditions
-    content {
-      display_name = condition.value.display_name
-      condition_threshold {
-        filter          = condition.value.filter_template
-        duration        = condition.value.duration
-        comparison      = condition.value.comparison
-        threshold_value = condition.value.threshold
-        aggregations {
-          alignment_period   = condition.value.aggregations[0].alignment_period
-          per_series_aligner = condition.value.aggregations[0].per_series_aligner
-        }
-      }
-      # Add other fields as needed!
-    }
-  }
-
   notification_channels = each.value.notification_channels
+  enabled               = each.value.enabled
 
   documentation {
     content   = each.value.documentation.content
     mime_type = each.value.documentation.mime_type
   }
-  enabled               = each.value.enabled
+
+  dynamic "condition" {
+    for_each = each.value.conditions
+    content {
+      display_name = condition.value.display_name
+
+      condition_threshold {
+        filter          = condition.value.condition_threshold.filter
+        duration        = condition.value.condition_threshold.duration
+        comparison      = condition.value.condition_threshold.comparison
+        threshold_value = condition.value.condition_threshold.threshold_value
+
+        dynamic "aggregations" {
+          for_each = try(condition.value.condition_threshold.aggregations, [])
+          content {
+            alignment_period   = aggregations.value.alignment_period
+            per_series_aligner = aggregations.value.per_series_aligner
+          }
+        }
+      }
+    }
+  }
 }
