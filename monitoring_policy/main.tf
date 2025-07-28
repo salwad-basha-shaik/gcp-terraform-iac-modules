@@ -7,6 +7,9 @@ locals {
   }
 }
 
+# --------------------------------------------------------------
+# Google Cloud Monitoring Policy Alert
+# --------------------------------------------------------------
 resource "google_monitoring_alert_policy" "alert_policy" {
   for_each    = local.policies_map
 

@@ -56,6 +56,9 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
   ]
 }
 
+# --------------------------------------------------------------
+# Google Cloud Monitoring Policy Alert
+# --------------------------------------------------------------
 module "monitoring_policy" {
   source = "../monitoring_policy"
   project_id = var.project_id
