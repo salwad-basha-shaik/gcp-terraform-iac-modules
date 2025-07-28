@@ -1,80 +1,91 @@
-
-# module "common_validation" {
-#   source       = "../common/"  
-#   labels       = var.labels
-#   platform = var.platform
-#   environment   = var.environment
-# }
-
-variable "platform" {
-  description = "Name of the platform to which the project belongs. Used in project naming."
-  type        = string
-  validation {
-    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform))
-    error_message = "Platform name must contain only letters, numbers, and hyphens."
-  }
-}
-
-variable "environment" {
-  description = "Environment for the project (e.g., dev, sit, uat, prod). Used in project naming."
-  type        = string
-  validation {
-    condition     = contains(["dev", "sit", "uat", "prod"], var.environment)
-    error_message = "Environment must be one of: dev, sit, uat, prod."
-  }
-}
-
-variable "project_id" {
-  description = "Unique GCP Project ID. Must start with 'platform-', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters long."
-  type        = string
-  validation {
-    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30
-    error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
-  }
-}
-
-variable "project_name" {
-  description = "Human-readable project name. Must start with 'platform-usecase-environment', and only contain letters, numbers, spaces, and hyphens."
-  type        = string
-  validation {
-    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_name)) && length(var.project_name) >= 6 && length(var.project_name) <= 30
-    error_message = "Project name must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
-  }
-}
-
 variable "parent_folder_id" {
-  description = "Parent folder ID under which the project will be created."
+  description = "ID of the parent folder"
   type        = string
   default     = null
 }
 
-variable "parent_type" {
-  description = "Parent type for the project. Must be either 'organizations' or 'folders'."
+variable "project_id" {
+  description = "ID of the project"
   type        = string
-  validation {
-    condition     = var.parent_type == "organizations" || var.parent_type == "folders"
-    error_message = "Parent type must be either 'organizations' or 'folders'."
-  }
+}
+
+variable "project_name" {
+  description = "Name of the project"
+  type        = string
+}
+
+variable "parent_type" {
+  type        = string
+  description = "Type of the parent resource. One of `organizations` or `folders`."
+  default     = null
+}
+
+variable "environment" {
+  description = "The environment in which the resource is deployed."
+  type        = string
+}
+
+variable "platform" {
+  description = "The platform of the application"
+  type        = string
+}
+
+variable "labels" {
+  description = "Labels"
+  type        = map(string)
+}
+
+variable "use_organization" {
+  description = "Set to true if the project is organized at the organization level, false if in a folder."
+  type        = bool
+  default     = false
 }
 
 variable "org_id" {
-  description = "Organization ID. Must be provided if parent_type is 'organizations'."
+  description = "ID of the Organization"
   type        = string
   default     = null
 }
 
 variable "billing_account" {
-  description = "Billing account ID to associate with the project. Must be a valid billing account ID."
+  description = "The ID of the billing account to associate this project with"
   type        = string
 }
 
-variable "labels" {
-  description = "Label Key, Value pairs for the GCP project. Keys must not contain '_' or '@'; only hyphens, numbers, and strings allowed. Must include all mandatory labels."
-  type        = map(string)
+variable "enable_services" {
+  description = "A list of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])"
+  type        = list(string)
+  default     = [] # Default to an empty list, so no APIs are enabled if not specified
 }
 
-variable "api-services" {
-  description = "List of Google Cloud APIs to enable for the project (e.g., ['compute.googleapis.com', 'storage.googleapis.com'])."
+variable "email_notification_recipient" {
+  description = "A list of email addresses to receive notifications for alerts."
   type        = list(string)
-  default     = []
+  default     = [] # Set a default empty list if no recipients are needed by default
+}
+
+variable "email_notification_display_name" {
+  description = "The display name for the email notification channels."
+  type        = string
+  default     = "Terraform Managed Alerts"
+}
+
+variable "monitoring_alert_policies" {
+  description = "A list of monitoring alert policy configurations, with optional overrides for specific deployments."
+  type = list(object({
+    name = string # The unique name of the policy (matches filename)
+    enabled = optional(bool) # Optional override for top-level enabled field
+    
+    # Optional list of overrides for specific conditions within this policy
+    condition_overrides = optional(list(object({
+      display_name = string # Unique identifier for the condition to override
+      # Add other fields here that are directly within 'condition_threshold'
+      duration          = optional(string)
+      comparison        = optional(string)
+      threshold_value   = optional(number)
+      # ... other condition_threshold fields as needed ...
+    })), [])
+    # You could add other top-level policy overrides here if needed (e.g., combiner)
+  }))
+  default = []
 }
