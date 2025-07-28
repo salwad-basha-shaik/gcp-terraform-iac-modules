@@ -69,3 +69,8 @@ variable "email_notification_display_name" {
   type        = string
   default     = "Terraform Managed Alerts"
 }
+
+variable "monitoring_alert_policy" {
+  description = "List of monitoring alert policy overrides"
+  type = list(string)
+}
