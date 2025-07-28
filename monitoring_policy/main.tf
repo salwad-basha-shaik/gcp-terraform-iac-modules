@@ -1,15 +1,12 @@
 locals {
   policy_names = [for p in var.monitoring_alert_policy : p.name]
 
+  # Extract the inner object using the top-level key
   policies_map = {
     for name in local.policy_names :
     name => yamldecode(file("${path.module}/policies/${name}.yaml"))[name]
   }
 }
-
-# --------------------------------------------------------------
-# Google Cloud Monitoring Alert Policies
-# --------------------------------------------------------------
 
 resource "google_monitoring_alert_policy" "alert_policy" {
   for_each = local.policies_map
@@ -35,17 +32,18 @@ resource "google_monitoring_alert_policy" "alert_policy" {
             alignment_period   = aggregations.value.alignment_period
             per_series_aligner = aggregations.value.per_series_aligner
             group_by_fields    = try(aggregations.value.group_by_fields, null)
-            # reducer removed; not supported
+            # reducer is NOT supported by Terraform provider, so remove it
           }
         }
       }
     }
   }
 
-  notification_channels = var.email_channel_id
+  notification_channels = [for nc in each.value.notification_channels : replace(replace(nc, "{{PROJECT_ID}}", var.project_id), "{{EMAIL_CHANNEL_ID}}", join(",", var.email_channel_id))]
 
+  # Only one documentation block is allowed
   documentation {
-    content   = each.value.documentation.content
-    mime_type = each.value.documentation.mime_type
+    content   = try(each.value.documentation.content, null)
+    mime_type = try(each.value.documentation.mime_type, "text/markdown")
   }
 }

@@ -5,7 +5,7 @@ variable "project_id" {
 
 variable "monitoring_alert_policy" {
   description = "List of monitoring alert policy objects"
-  type = list(object({
+  type        = list(object({
     name = string
   }))
 }
