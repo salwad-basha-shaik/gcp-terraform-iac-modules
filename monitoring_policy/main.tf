@@ -26,7 +26,7 @@ resource "google_monitoring_alert_policy" "alert_policy" {
     }
   }
 
-  notification_channels = [var.email_channel_id]
+  notification_channels = var.email_channel_id
   documentation {
     content   = "Auto-generated alert for ${each.value.name}"
     mime_type = "text/markdown"
