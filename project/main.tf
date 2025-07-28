@@ -57,9 +57,10 @@ resource "google_monitoring_notification_channel" "email_notification_channels" 
 }
 
 module "monitoring_policy" {
-  source = "../monitoring_policy"
-  project_id = var.project_id
+  source                        = "../monitoring_policy"
+  project_id                    = var.project_id
   email_channel_id = [for k, v in google_monitoring_notification_channel.email_notification_channels : v.id]
-  monitoring_alert_policy = var.monitoring_alert_policy
+  monitoring_alert_policy       = var.monitoring_alert_policy
+  monitoring_alert_policy_overrides = var.monitoring_alert_policy_overrides
 }
 
