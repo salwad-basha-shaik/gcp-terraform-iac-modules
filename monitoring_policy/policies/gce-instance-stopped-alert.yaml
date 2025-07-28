@@ -1,0 +1,23 @@
+display_name: "GCE Instance Stopped/Deleted Alert"
+combiner: "OR"
+conditions:
+  - display_name: "Instance State is Terminated or Stopped"
+    filter_template: "metric.type=\"compute.googleapis.com/instance/uptime\" resource.type=\"gce_instance\" resource.label.\"project_id\"=\"{{PROJECT_ID}}\" metadata.user_labels.\"state\"=(\"terminated\" OR \"stopped\")"
+    duration: "0s"
+    comparison: "COMPARISON_LE"
+    threshold: 0
+    aggregations:
+      - alignment_period: "60s"
+        per_series_aligner: "ALIGN_RATE"
+    group_by_fields:
+      - "resource.instance_id"
+notification_channels:
+  - "{{EMAIL_CHANNEL_ID}}"
+documentation:
+  content: |
+    ### GCE Instance Stopped/Deleted Alert
+    This alert fires immediately if a Compute Engine instance changes its state to terminated or stopped.
+    **Impact:** Service unavailability for applications running on this instance.
+    **Action:** Investigate why the instance was stopped. If accidental, restart it. If intentional, acknowledge.
+  mime_type: "text/markdown"
+enabled: true
