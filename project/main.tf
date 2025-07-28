@@ -14,15 +14,14 @@ module "validation" {
 # Google Cloud Project Creation
 # --------------------------------------------------------------
 resource "google_project" "new_project" {
-  name                  = var.project_name
-  project_id            = var.project_id
-  folder_id             = "${var.parent_type}/${var.parent_folder_id}"
-  org_id                = var.org_id
-  billing_account       = var.billing_account
+  name            = var.project_name
+  project_id      = var.project_id
+  org_id          = var.use_organization ? var.org_id : null
+  folder_id       = var.use_organization ? null : (var.parent_type == "folders" ? var.parent_folder_id : null)
+  billing_account = var.billing_account
   auto_create_network   = false
   labels                = var.labels
 }
-
 
 # --------------------------------------------------------------
 # Enable Google Cloud APIs for the Project
