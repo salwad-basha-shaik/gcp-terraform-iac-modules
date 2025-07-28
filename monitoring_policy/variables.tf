@@ -5,11 +5,7 @@ variable "project_id" {
 
 variable "monitoring_alert_policy" {
   description = "List of monitoring alert policy overrides"
-  type = list(object({
-    name      = string
-    duration  = string
-    threshold = number
-  }))
+  type = list(string)
 }
 
 variable "email_channel_id" {
