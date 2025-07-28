@@ -2,7 +2,7 @@
 # Validation Checks
 # --------------------------------------------------------------
 module "validation" {
-  source                  = "../validation"
+  source                  = "../common/"
   labels                  = var.labels
   project_name            = var.project_name
   project_id              = var.project_id
