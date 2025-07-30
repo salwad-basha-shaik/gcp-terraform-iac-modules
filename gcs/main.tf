@@ -73,12 +73,20 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "website" {
-    for_each = (lookup(each.value, "website", {}) == {} ? [] : [each.value.website])
-    content {
-      main_page_suffix = try(website.value.main_page_suffix, null)
-      not_found_page   = try(website.value.not_found_page, null)
-    }
+   for_each = (
+     lookup(each.value, "website", null) != null &&
+     (
+      lookup(each.value.website, "main_page_suffix", null) != null ||
+      lookup(each.value.website, "not_found_page", null) != null
+    )
+    ? [each.value.website]
+    : []
+  )
+  content {
+    main_page_suffix = lookup(website.value, "main_page_suffix", null)
+    not_found_page   = lookup(website.value, "not_found_page", null)
   }
+}
 
   dynamic "cors" {
     for_each = each.value.cors != null ? each.value.cors : []
