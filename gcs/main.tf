@@ -4,8 +4,8 @@
 module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
-  labels      = each.value.labels
   bucket_name = each.value.bucket_name
+  labels      = var.labels
   platform    = var.platform
   environment = var.environment
 }
