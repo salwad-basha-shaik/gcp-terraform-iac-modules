@@ -116,7 +116,7 @@ resource "google_project_iam_member" "compute-engine-account-svc" {
 
 resource "google_project_iam_member" "dataform-account" {
   project = google_project.new_project.project_id
-  depends_on = [time_sleep.wait_60_seconds]
+  depends_on = [time_sleep.wait_120_seconds]
   for_each = toset([
     "roles/iam.serviceAccountUser",
     "roles/iam.serviceAccountTokenCreator"
