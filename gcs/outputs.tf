@@ -1,14 +1,9 @@
-output "bucket" {
-  description = "The created storage bucket"
-  value       = google_storage_bucket.bucket
+output "bucket_names" {
+  description = "Names of all created GCS buckets"
+  value       = { for k, b in google_storage_bucket.bucket : k => b.name }
 }
 
-output "name" {
-  description = "Bucket name."
-  value       = google_storage_bucket.bucket.name
-}
-
-output "url" {
-  description = "Bucket URL."
-  value       = google_storage_bucket.bucket.url
+output "bucket_urls" {
+  description = "URLs of all created GCS buckets"
+  value       = { for k, b in google_storage_bucket.bucket : k => b.url }
 }
