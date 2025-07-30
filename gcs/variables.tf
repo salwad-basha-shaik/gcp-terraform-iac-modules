@@ -70,3 +70,8 @@ variable "platform" {
   description = "Name of the platform to which the project belongs. Used in project naming."
   type        = string
 }
+
+variable "labels" {
+  description = "Labels"
+  type        = map(string)
+}
