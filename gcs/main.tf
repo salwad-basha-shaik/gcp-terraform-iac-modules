@@ -5,7 +5,6 @@ module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
   labels      = each.value.labels
-  # Ensure platform/environment are always set, falling back to labels, then module variables
   platform    = (
     lookup(each.value, "platform", null) != null
     ? each.value.platform
@@ -113,7 +112,7 @@ resource "google_storage_bucket" "bucket" {
           try(lifecycle_rule.value.condition.matches_storage_class, null) == null
           ? null
           : (
-              type(lifecycle_rule.value.condition.matches_storage_class) == list(string)
+              can(length(lifecycle_rule.value.condition.matches_storage_class))
               ? lifecycle_rule.value.condition.matches_storage_class
               : [lifecycle_rule.value.condition.matches_storage_class]
             )
@@ -122,7 +121,7 @@ resource "google_storage_bucket" "bucket" {
           try(lifecycle_rule.value.condition.matches_prefix, null) == null
           ? null
           : (
-              type(lifecycle_rule.value.condition.matches_prefix) == list(string)
+              can(length(lifecycle_rule.value.condition.matches_prefix))
               ? lifecycle_rule.value.condition.matches_prefix
               : [lifecycle_rule.value.condition.matches_prefix]
             )
@@ -131,7 +130,7 @@ resource "google_storage_bucket" "bucket" {
           try(lifecycle_rule.value.condition.matches_suffix, null) == null
           ? null
           : (
-              type(lifecycle_rule.value.condition.matches_suffix) == list(string)
+              can(length(lifecycle_rule.value.condition.matches_suffix))
               ? lifecycle_rule.value.condition.matches_suffix
               : [lifecycle_rule.value.condition.matches_suffix]
             )
@@ -178,3 +177,4 @@ resource "google_storage_bucket_iam_binding" "bindings" {
   role    = each.value.role
   members = each.value.members
 }
+
