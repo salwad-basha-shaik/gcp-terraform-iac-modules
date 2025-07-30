@@ -1,38 +1,40 @@
-
 # --------------------------------------------------------------
-# Validation Checks
+# Validation Checks (per bucket)
 # --------------------------------------------------------------
 module "validation" {
-  source           = "../common/"
-  labels           = var.labels
-  platform         = var.platform
-  environment      = var.environment
-  bucket_name      = var.bucket_name
+  source      = "../common/"
+  for_each    = { for b in var.buckets : b.bucket_name => b }
+  labels      = each.value.labels
+  platform    = lookup(each.value, "platform", var.platform)
+  environment = lookup(each.value, "environment", var.environment)
+  bucket_name = each.value.bucket_name
 }
 
 # --------------------------------------------------------------
-# Google Cloud Bucket Creation
+# Google Cloud Bucket Creation (multiple buckets)
 # --------------------------------------------------------------
 
 resource "google_storage_bucket" "bucket" {
-  name                        = var.bucket_name
-  project                     = var.project_id
-  location                    = var.location
-  storage_class               = var.storage_class
-  uniform_bucket_level_access = var.bucket_policy_only
-  force_destroy               = var.force_destroy
-  public_access_prevention    = var.public_access_prevention
+  for_each                    = { for b in var.buckets : b.bucket_name => b }
 
-  labels = merge(var.labels, {
-    environment = var.environment
+  name                        = each.value.bucket_name
+  project                     = var.project_id
+  location                    = each.value.location
+  storage_class               = each.value.storage_class
+  uniform_bucket_level_access = lookup(each.value, "uniform_bucket_level_access", true)
+  force_destroy               = lookup(each.value, "force_destroy", false)
+  public_access_prevention    = each.value.public_access_prevention
+
+  labels = merge(each.value.labels, {
+    environment = lookup(each.value, "environment", var.environment)
   })
 
   versioning {
-    enabled = var.versioning
+    enabled = each.value.versioning
   }
 
   dynamic "retention_policy" {
-    for_each = var.retention_policy == null ? [] : [var.retention_policy]
+    for_each = lookup(each.value, "retention_policy", null) == null ? [] : [each.value.retention_policy]
     content {
       is_locked        = retention_policy.value.is_locked
       retention_period = retention_policy.value.retention_period
@@ -40,14 +42,14 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "encryption" {
-    for_each = var.encryption == null ? [] : [var.encryption]
+    for_each = lookup(each.value, "encryption", null) == null ? [] : [each.value.encryption]
     content {
       default_kms_key_name = encryption.value.default_kms_key_name
     }
   }
 
   dynamic "website" {
-    for_each = length(keys(var.website)) == 0 ? [] : [var.website]
+    for_each = lookup(each.value, "website", {}) == {} ? [] : [each.value.website]
     content {
       main_page_suffix = try(website.value.main_page_suffix, null)
       not_found_page   = try(website.value.not_found_page, null)
@@ -55,7 +57,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "cors" {
-    for_each = var.cors
+    for_each = lookup(each.value, "cors", [])
     content {
       origin          = try(cors.value.origin, null)
       method          = try(cors.value.method, null)
@@ -65,14 +67,14 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "custom_placement_config" {
-    for_each = var.custom_placement_config == null ? [] : [var.custom_placement_config]
+    for_each = lookup(each.value, "custom_placement_config", null) == null ? [] : [each.value.custom_placement_config]
     content {
       data_locations = custom_placement_config.value.data_locations
     }
   }
 
   dynamic "lifecycle_rule" {
-    for_each = var.lifecycle_rules
+    for_each = lookup(each.value, "lifecycle_rules", [])
     content {
       action {
         type          = lifecycle_rule.value.action.type
@@ -95,25 +97,35 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "logging" {
-    for_each = var.log_bucket == null ? [] : [var.log_bucket]
+    for_each = lookup(each.value, "log_bucket", null) == null ? [] : [each.value.log_bucket]
     content {
-      log_bucket        = var.log_bucket
-      log_object_prefix = var.log_object_prefix
+      log_bucket        = each.value.log_bucket
+      log_object_prefix = lookup(each.value, "log_object_prefix", null)
     }
   }
 }
 
 # --------------------------------------------------------------
-# IAM Role Bindings for the Bucket
+# IAM Role Bindings for the Bucket (multiple buckets/roles)
 # --------------------------------------------------------------
+
+locals {
+  all_iam_bindings = flatten([
+    for bucket in var.buckets : [
+      for binding in lookup(bucket, "iam_bindings", []) : {
+        bucket_name = bucket.bucket_name
+        role        = binding.role
+        members     = binding.members
+      }
+    ]
+  ])
+}
 
 resource "google_storage_bucket_iam_binding" "bindings" {
   for_each = {
-    for binding in var.iam_bindings : binding.role => binding
+    for binding in local.all_iam_bindings : "${binding.bucket_name}-${binding.role}" => binding
   }
-
-  bucket = google_storage_bucket.bucket.name
-  role   = each.value.role
+  bucket  = google_storage_bucket.bucket[each.value.bucket_name].name
+  role    = each.value.role
   members = each.value.members
 }
-
