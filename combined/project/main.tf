@@ -114,17 +114,6 @@ resource "google_project_iam_member" "compute-engine-account-svc" {
   member = "serviceAccount:${google_project.new_project.number}-compute@developer.gserviceaccount.com"
 }
 
-resource "google_project_iam_member" "dataform-account" {
-  project = google_project.new_project.project_id
-  depends_on = [time_sleep.wait_120_seconds]
-  for_each = toset([
-    "roles/iam.serviceAccountUser",
-    "roles/iam.serviceAccountTokenCreator"
-  ])
-  role   = each.value
-  member = "serviceAccount:service-${google_project.new_project.number}@gcp-sa-dataform.iam.gserviceaccount.com"
-}
-
 #notification channel
 
 resource "google_monitoring_notification_channel" "notification_channel" {
