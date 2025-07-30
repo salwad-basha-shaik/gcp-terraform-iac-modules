@@ -13,12 +13,3 @@ variable "parent_type" {
   description = "Type of the parent resource. One of `organizations` or `folders`."
   default     = "folders"
 }
-
-variable "role_bindings" {
-  description = "List of role bindings"
-  type        = map(object({
-    role_name = string
-    members   = list(string)
-  }))
-  default = {}
-}
