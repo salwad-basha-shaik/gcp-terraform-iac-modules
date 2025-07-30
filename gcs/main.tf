@@ -6,6 +6,8 @@ module "validation" {
   for_each    = { for b in var.buckets : b.bucket_name => b }
   labels      = each.value.labels
   bucket_name = each.value.bucket_name
+  platform    = each.value.platform
+  environment = each.value.environment
 }
 
 # --------------------------------------------------------------
