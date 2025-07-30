@@ -5,8 +5,25 @@ module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
   labels      = each.value.labels
-  platform    = lookup(each.value, "platform", lookup(each.value.labels, "platform", var.platform))
-  environment = lookup(each.value, "environment", lookup(each.value.labels, "environment", var.environment))
+  # Ensure platform/environment are always set, falling back to labels, then module variables
+  platform    = (
+    lookup(each.value, "platform", null) != null
+    ? each.value.platform
+    : (
+        lookup(each.value.labels, "platform", null) != null
+        ? each.value.labels["platform"]
+        : var.platform
+      )
+  )
+  environment = (
+    lookup(each.value, "environment", null) != null
+    ? each.value.environment
+    : (
+        lookup(each.value.labels, "environment", null) != null
+        ? each.value.labels["environment"]
+        : var.environment
+      )
+  )
   bucket_name = each.value.bucket_name
 }
 
@@ -26,7 +43,15 @@ resource "google_storage_bucket" "bucket" {
   public_access_prevention    = each.value.public_access_prevention
 
   labels = merge(each.value.labels, {
-    environment = lookup(each.value, "environment", lookup(each.value.labels, "environment", var.environment))
+    environment = (
+      lookup(each.value, "environment", null) != null
+      ? each.value.environment
+      : (
+          lookup(each.value.labels, "environment", null) != null
+          ? each.value.labels["environment"]
+          : var.environment
+        )
+    )
   })
 
   versioning {
@@ -84,9 +109,33 @@ resource "google_storage_bucket" "bucket" {
         age                        = try(lifecycle_rule.value.condition.age, null)
         created_before             = try(lifecycle_rule.value.condition.created_before, null)
         with_state                 = try(lifecycle_rule.value.condition.with_state, null)
-        matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
-        matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
-        matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
+        matches_storage_class      = (
+          try(lifecycle_rule.value.condition.matches_storage_class, null) == null
+          ? null
+          : (
+              type(lifecycle_rule.value.condition.matches_storage_class) == list(string)
+              ? lifecycle_rule.value.condition.matches_storage_class
+              : [lifecycle_rule.value.condition.matches_storage_class]
+            )
+        )
+        matches_prefix             = (
+          try(lifecycle_rule.value.condition.matches_prefix, null) == null
+          ? null
+          : (
+              type(lifecycle_rule.value.condition.matches_prefix) == list(string)
+              ? lifecycle_rule.value.condition.matches_prefix
+              : [lifecycle_rule.value.condition.matches_prefix]
+            )
+        )
+        matches_suffix             = (
+          try(lifecycle_rule.value.condition.matches_suffix, null) == null
+          ? null
+          : (
+              type(lifecycle_rule.value.condition.matches_suffix) == list(string)
+              ? lifecycle_rule.value.condition.matches_suffix
+              : [lifecycle_rule.value.condition.matches_suffix]
+            )
+        )
         num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
         custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
         days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
