@@ -5,7 +5,20 @@ module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
   bucket_name = each.value.bucket_name
-  labels      = var.labels
+  labels = merge(
+    each.value.labels,
+    {
+      environment = (
+        lookup(each.value, "environment", null) != null
+        ? each.value.environment
+        : (
+            lookup(each.value.labels, "environment", null) != null
+            ? each.value.labels["environment"]
+            : var.environment
+          )
+      )
+    }
+  )
   platform    = var.platform
   environment = var.environment
 }
