@@ -5,8 +5,8 @@ module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
   labels      = each.value.labels
-  platform    = lookup(each.value, "platform", var.platform)
-  environment = lookup(each.value, "environment", var.environment)
+  platform    = lookup(each.value, "platform", lookup(each.value.labels, "platform", var.platform))
+  environment = lookup(each.value, "environment", lookup(each.value.labels, "environment", var.environment))
   bucket_name = each.value.bucket_name
 }
 
@@ -26,7 +26,7 @@ resource "google_storage_bucket" "bucket" {
   public_access_prevention    = each.value.public_access_prevention
 
   labels = merge(each.value.labels, {
-    environment = lookup(each.value, "environment", var.environment)
+    environment = lookup(each.value, "environment", lookup(each.value.labels, "environment", var.environment))
   })
 
   versioning {
@@ -34,7 +34,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "retention_policy" {
-    for_each = lookup(each.value, "retention_policy", null) == null ? [] : [each.value.retention_policy]
+    for_each = (lookup(each.value, "retention_policy", null) == null ? [] : [each.value.retention_policy])
     content {
       is_locked        = retention_policy.value.is_locked
       retention_period = retention_policy.value.retention_period
@@ -42,14 +42,14 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "encryption" {
-    for_each = lookup(each.value, "encryption", null) == null ? [] : [each.value.encryption]
+    for_each = (lookup(each.value, "encryption", null) == null ? [] : [each.value.encryption])
     content {
       default_kms_key_name = encryption.value.default_kms_key_name
     }
   }
 
   dynamic "website" {
-    for_each = lookup(each.value, "website", {}) == {} ? [] : [each.value.website]
+    for_each = (lookup(each.value, "website", {}) == {} ? [] : [each.value.website])
     content {
       main_page_suffix = try(website.value.main_page_suffix, null)
       not_found_page   = try(website.value.not_found_page, null)
@@ -57,7 +57,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "cors" {
-    for_each = lookup(each.value, "cors", [])
+    for_each = each.value.cors != null ? each.value.cors : []
     content {
       origin          = try(cors.value.origin, null)
       method          = try(cors.value.method, null)
@@ -67,14 +67,14 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "custom_placement_config" {
-    for_each = lookup(each.value, "custom_placement_config", null) == null ? [] : [each.value.custom_placement_config]
+    for_each = (lookup(each.value, "custom_placement_config", null) == null ? [] : [each.value.custom_placement_config])
     content {
       data_locations = custom_placement_config.value.data_locations
     }
   }
 
   dynamic "lifecycle_rule" {
-    for_each = lookup(each.value, "lifecycle_rules", [])
+    for_each = (lookup(each.value, "lifecycle_rules", null) == null ? [] : each.value.lifecycle_rules)
     content {
       action {
         type          = lifecycle_rule.value.action.type
@@ -84,9 +84,9 @@ resource "google_storage_bucket" "bucket" {
         age                        = try(lifecycle_rule.value.condition.age, null)
         created_before             = try(lifecycle_rule.value.condition.created_before, null)
         with_state                 = try(lifecycle_rule.value.condition.with_state, null)
-        matches_storage_class      = try(split(",", lifecycle_rule.value.condition.matches_storage_class), null)
-        matches_prefix             = try(split(",", lifecycle_rule.value.condition.matches_prefix), null)
-        matches_suffix             = try(split(",", lifecycle_rule.value.condition.matches_suffix), null)
+        matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
+        matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
+        matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
         num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
         custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
         days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
@@ -97,7 +97,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "logging" {
-    for_each = lookup(each.value, "log_bucket", null) == null ? [] : [each.value.log_bucket]
+    for_each = (lookup(each.value, "log_bucket", null) == null ? [] : [each.value.log_bucket])
     content {
       log_bucket        = each.value.log_bucket
       log_object_prefix = lookup(each.value, "log_object_prefix", null)
