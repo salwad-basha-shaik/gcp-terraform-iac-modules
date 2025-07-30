@@ -5,24 +5,6 @@ module "validation" {
   source      = "../common/"
   for_each    = { for b in var.buckets : b.bucket_name => b }
   labels      = each.value.labels
-  platform    = (
-    lookup(each.value, "platform", null) != null
-    ? each.value.platform
-    : (
-        lookup(each.value.labels, "platform", null) != null
-        ? each.value.labels["platform"]
-        : var.platform
-      )
-  )
-  environment = (
-    lookup(each.value, "environment", null) != null
-    ? each.value.environment
-    : (
-        lookup(each.value.labels, "environment", null) != null
-        ? each.value.labels["environment"]
-        : var.environment
-      )
-  )
   bucket_name = each.value.bucket_name
 }
 
