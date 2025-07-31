@@ -26,7 +26,7 @@ resource "google_project_iam_member" "dataform_bigquery_job_user" {
 
 # Grant Dataform service account access to the GitHub PAT secret
 resource "google_secret_manager_secret_iam_member" "dataform_secret_accessor" {
-  secret_id = data.google_secret_manager_secret_version.github_pat.secret
+  secret_id = data.google_secret_manager_secret_version.github_token.secret
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-dataform.iam.gserviceaccount.com"
 }

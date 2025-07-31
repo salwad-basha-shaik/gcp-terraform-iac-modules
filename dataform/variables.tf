@@ -52,38 +52,41 @@ variable "labels" {
 variable "bigquery_dataset_id" {
   description = "ID of the BigQuery dataset where Dataform will write tables"
   type        = string
+  default     = null
 }
 
 variable "release_config_name" {
   description = "Name of the Dataform release configuration (e.g., production, staging)"
   type        = string
-  default     = "production-release"
 }
 
 variable "workflow_config_name" {
   description = "Name of the Dataform workflow configuration (e.g., daily-run)"
   type        = string
-  default     = "daily-workflow"
 }
 
 variable "workflow_cron_schedule" {
   description = "Cron schedule for the Dataform workflow (e.g., 0 8 * * * for 8 AM daily)"
   type        = string
+  default     = null
 }
 
 variable "workflow_time_zone" {
   description = "Time zone for the workflow schedule (e.g., America/New_York, Asia/Kolkata)"
   type        = string
+  default     = null
 }
 
 variable "release_cron_schedule" {
   description = "Cron schedule for the Dataform release config (e.g., 0 8 * * * for 8 AM daily)"
   type        = string
+  default     = null
 }
 
 variable "release_time_zone" {
   description = "Time zone for the release config schedule (e.g., America/New_York, Asia/Kolkata)"
   type        = string
+  default     = null
 }
 
 variable "data_project_id" {
