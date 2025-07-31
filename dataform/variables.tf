@@ -52,7 +52,6 @@ variable "labels" {
 variable "bigquery_dataset_id" {
   description = "ID of the BigQuery dataset where Dataform will write tables"
   type        = string
-  default     = "my_dataform_output_dataset"
 }
 
 variable "release_config_name" {

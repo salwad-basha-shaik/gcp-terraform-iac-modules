@@ -80,13 +80,13 @@ resource "google_dataform_repository_workflow_config" "dataform_workflow_config"
 }
 
 # --- Example: BigQuery Dataset for Dataform Output (if not already existing) ---
-resource "google_bigquery_dataset" "dataform_output_dataset" {
-  project    = var.project_id
-  dataset_id = var.bigquery_dataset_id
-  location   = var.region
-  access {
-    role          = "WRITER"
-    user_by_email = "service-${data.google_project.project.number}@gcp-sa-dataform.iam.gserviceaccount.com"
-  }
-  labels = var.labels
-}
+# resource "google_bigquery_dataset" "dataform_output_dataset" {
+#   project    = var.project_id
+#   dataset_id = var.bigquery_dataset_id
+#   location   = var.region
+#   access {
+#     role          = "WRITER"
+#     user_by_email = "service-${data.google_project.project.number}@gcp-sa-dataform.iam.gserviceaccount.com"
+#   }
+#   labels = var.labels
+# }
