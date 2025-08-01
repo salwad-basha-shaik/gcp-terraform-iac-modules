@@ -1,5 +1,5 @@
 resource "google_org_policy_custom_constraint" "this" {
-  name           = "customConstraints/${var.constraint_name}"
+  name           = "custom.${var.constraint_name}"
   parent         = var.parent    
   display_name   = var.display_name
   description    = var.description
