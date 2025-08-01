@@ -106,12 +106,17 @@ resource "google_storage_bucket" "bucket" {
 # IAM Role Bindings for the Bucket
 # --------------------------------------------------------------
 
-resource "google_storage_bucket_iam_binding" "bindings" {
-  for_each = {
-    for binding in var.access_permissions : binding.role => binding
+data "google_iam_policy" "bucket" {
+  dynamic "binding" {
+    for_each = var.access_permissions
+    content {
+      role    = binding.value.role
+      members = binding.value.members
+    }
   }
+}
 
-  bucket = google_storage_bucket.bucket.name
-  role   = each.value.role
-  members = each.value.members
+resource "google_storage_bucket_iam_policy" "policy" {
+  bucket      = google_storage_bucket.bucket.name
+  policy_data = data.google_iam_policy.bucket.policy_data
 }
