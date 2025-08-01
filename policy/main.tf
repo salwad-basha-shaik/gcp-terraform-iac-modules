@@ -1,7 +1,9 @@
 locals {
-  policy_parent = var.policy_scope == "organization" ? "organizations/${var.org_id}" :
-                  var.policy_scope == "folder" ? "folders/${var.folder_id}" :
-                  "projects/${var.project_id}"
+  policy_parent = (
+    var.policy_scope == "organization" ? "organizations/${var.org_id}" :
+    var.policy_scope == "folder" ? "folders/${var.folder_id}" :
+    "projects/${var.project_id}"
+  )
 
   constraint_name = var.constraint
 }
