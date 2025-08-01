@@ -3,12 +3,13 @@
 # Validation Checks
 # --------------------------------------------------------------
 module "validation" {
-  source           = "../common/"
-  labels           = var.labels
-  platform         = var.platform
-  environment      = var.environment
-  bucket_name      = var.bucket_name
-  storage_class    = var.storage_class
+  source              = "../common/"
+  labels              = var.labels
+  platform            = var.platform
+  environment         = var.environment
+  bucket_name         = var.bucket_name
+  storage_class       = var.storage_class
+  access_permissions  = var.access_permissions
 }
 
 # --------------------------------------------------------------
