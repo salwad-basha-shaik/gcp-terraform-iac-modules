@@ -75,7 +75,7 @@ text
 | allow_all              | Set to true to allow all                                             | bool         | null      | no       |
 | deny_all               | Set to true to deny all                                              | bool         | null      | no       |
 | etag                   | Policy etag                                                          | string       | null      | no       |
-| inherit_from_parent    | Whether to inherit parent policy                                     | bool         | true     | no       |
+| inherit_from_parent    | Whether to inherit parent policy                                     | bool         | false     | no       |
 | reset                  | Set to true to reset the policy                                      | bool         | false     | no       |
 
 ---
