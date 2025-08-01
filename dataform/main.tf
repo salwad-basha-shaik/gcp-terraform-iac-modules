@@ -53,7 +53,7 @@ resource "google_dataform_repository_workflow_config" "dataform_workflow_config"
   name       = var.workflow_config_name
 
   # Reference the release configuration to use for this workflow.
-  release_config = google_dataform_repository_release_config.dataform_release_config.name
+  release_config = "projects/${var.project_id}/locations/${var.region}/repositories/${google_dataform_repository.dataform_github_repo.name}/releaseConfigs/${var.release_config_name}"
 
   # Configure the schedule for the workflow
   cron_schedule = var.workflow_cron_schedule
