@@ -1,3 +1,10 @@
+module "common" {
+  source = "../common"
+
+  platform = var.labels.platform
+  environment = var.labels.environment
+}
+
 locals {
   composer_env_name = format("helix-platform-composer-%s%s", var.environment, var.composer_id)
   network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
