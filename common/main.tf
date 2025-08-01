@@ -93,10 +93,10 @@ variable "access_permissions" {
       alltrue([
         for member in permission.members :
         can(regex(
-          "^((user|group):[a-zA-Z0-9._-]+@([a-zA-Z0-9-]+\.)?equinix\.com)$", member
+          "^((user|group):[a-zA-Z0-9._-]+@([a-zA-Z0-9-]+\\.)?equinix\\.com)$", member
         )) ||
         can(regex(
-          "^serviceAccount:[a-zA-Z0-9._-]+@([a-zA-Z0-9-]+\.)?iam\.gserviceaccount\.com$", member
+          "^serviceAccount:[a-zA-Z0-9._-]+@([a-zA-Z0-9-]+\\.)?iam\\.gserviceaccount\\.com$", member
         ))
       ])
     ])
