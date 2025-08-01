@@ -108,7 +108,7 @@ resource "google_storage_bucket" "bucket" {
 
 data "google_iam_policy" "bucket" {
   dynamic "binding" {
-    for_each = var.access_permissions
+    for_each = var.access_permissions != null ? var.access_permissions : []
     content {
       role    = binding.value.role
       members = binding.value.members
