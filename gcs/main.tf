@@ -9,7 +9,7 @@ module "validation" {
   environment         = var.environment
   bucket_name         = var.bucket_name
   storage_class       = var.storage_class
-  access_permissions  = var.access_permissions
+ # access_permissions  = var.access_permissions
 }
 
 # --------------------------------------------------------------
