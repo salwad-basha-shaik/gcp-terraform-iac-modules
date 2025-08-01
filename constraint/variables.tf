@@ -1,4 +1,4 @@
-variable "org_id" {
+variable "parent" {
   description = "Organization ID, e.g. organizations/123456789"
   type        = string
 }

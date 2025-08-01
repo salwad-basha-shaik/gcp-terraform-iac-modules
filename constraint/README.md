@@ -3,7 +3,7 @@
 
 | Name            | Description                                      | Type         | Required |
 |-----------------|--------------------------------------------------|--------------|----------|
-| org_id          | Organization ID (e.g. `organizations/123456789`) | string       | yes      |
+| parent          | Organization ID (e.g. `organizations/123456789`) | string       | yes      |
 | constraint_name | Custom constraint name (e.g. `custom.requireLabels`) | string   | yes      |
 | display_name    | Display name for the constraint                  | string       | yes      |
 | description     | Description for the constraint                   | string       | yes      |
