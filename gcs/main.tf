@@ -117,6 +117,7 @@ data "google_iam_policy" "bucket" {
 }
 
 resource "google_storage_bucket_iam_policy" "policy" {
+  count       = var.access_permissions != null && length(var.access_permissions) > 0 ? 1 : 0
   bucket      = google_storage_bucket.bucket.name
   policy_data = data.google_iam_policy.bucket.policy_data
 }
