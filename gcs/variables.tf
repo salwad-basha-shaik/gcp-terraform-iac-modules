@@ -26,7 +26,7 @@ variable "location" {
 variable "storage_class" {
   description = "The Storage Class of the new bucket."
   type        = string
-  default     = null
+  default     = "STANDARD"
 }
 
 variable "labels" {

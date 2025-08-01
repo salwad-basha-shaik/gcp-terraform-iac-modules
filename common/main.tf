@@ -64,6 +64,6 @@ variable "storage_class" {
     # The condition checks if the provided storage_class is one of the allowed values.
     # It converts the input to uppercase to make the check case-insensitive.
     condition     = contains(["STANDARD", "NEARLINE", "COLDLINE", "ARCHIVE"], upper(var.storage_class))
-    error_message = "Storage class must be one of STANDARD, NEARLINE, COLDLINE, or ARCHIVE (case-insensitive)."
+    error_message = "ERROR: Storage class must be one of STANDARD, NEARLINE, COLDLINE, or ARCHIVE."
   }
 }
