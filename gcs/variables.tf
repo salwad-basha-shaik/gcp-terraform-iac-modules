@@ -54,10 +54,13 @@ variable "force_destroy" {
 
 
 variable "access_permissions" {
+  description = "List of access permissions for the GCS bucket. Each element is a map with a role and a list of members."
   type = list(object({
     role    = string
     members = list(string)
   }))
+  default = null
+  nullable = true
 }
 
 
