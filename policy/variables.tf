@@ -65,6 +65,11 @@ variable "etag" {
 variable "inherit_from_parent" {
   description = "Whether to inherit policy from the parent"
   type        = bool
-  default     = true
+  default     = false
 }
 
+variable "reset" {
+  description = "Whether to reset the policy"
+  type        = bool
+  default     = false
+}
