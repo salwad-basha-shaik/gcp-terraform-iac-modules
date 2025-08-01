@@ -53,7 +53,7 @@ variable "force_destroy" {
 }
 
 
-variable "iam_bindings" {
+variable "access_permissions" {
   type = list(object({
     role    = string
     members = list(string)

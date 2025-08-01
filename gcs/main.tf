@@ -23,9 +23,6 @@ resource "google_storage_bucket" "bucket" {
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
 
-  labels = merge(var.labels, {
-    environment = var.environment
-  })
 
   versioning {
     enabled = var.versioning
@@ -109,7 +106,7 @@ resource "google_storage_bucket" "bucket" {
 
 resource "google_storage_bucket_iam_binding" "bindings" {
   for_each = {
-    for binding in var.iam_bindings : binding.role => binding
+    for binding in var.access_permissions : binding.role => binding
   }
 
   bucket = google_storage_bucket.bucket.name
