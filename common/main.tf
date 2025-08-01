@@ -12,6 +12,15 @@ terraform {
   }
 }
 
+variable "platform1" {
+  description = "Name of the platform to which the project belongs. Used in project naming."
+  type        = string
+  validation {
+    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform))
+    error_message = "Platform name must contain only letters, numbers, and hyphens."
+  }
+}
+
 variable "platform" {
   description = "Name of the platform to which the project belongs. Used in project naming."
   type        = string
