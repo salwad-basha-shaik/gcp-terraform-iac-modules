@@ -14,6 +14,9 @@ resource "google_org_policy_policy" "policy" {
 
   spec {
     rules {
+      inherit_from_parent  = var.inherit_from_parent
+      reset                = var.reset
+
       values {
         allowed_values = var.allowed_values
         denied_values  = var.denied_values
@@ -22,8 +25,6 @@ resource "google_org_policy_policy" "policy" {
       allow_all  = var.allow_all
       deny_all   = var.deny_all
     }
-    etag                 = var.etag
-    inherit_from_parent  = var.inherit_from_parent
-    reset                = var.reset
+
   }
 }
