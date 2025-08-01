@@ -83,7 +83,7 @@ variable "access_permissions" {
       alltrue([
         for member in permission.members :
         can(regex(
-          "^((user|group):[a-zA-Z0-9._%+-]+equinix\\.com)$", member
+          "^((user|group):[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\\.)?equinix\\.com)$", member
         )) ||
         can(regex(
           "^serviceAccount:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.iam\\.gserviceaccount\\.com$", member
@@ -92,11 +92,12 @@ variable "access_permissions" {
     ])
     error_message = <<EOT
 Each member in 'access_permissions' must conform to specific formats:
-- 'user:' or 'group:' members must end with 'equinix.com'.
+- 'user:' or 'group:' members must end with 'equinix.com' (with optional subdomain like 'ap.' or 'eu.').
 - 'serviceAccount:' members must end with '.iam.gserviceaccount.com'.
 Example valid formats:
-  - "user:hstalin@ap.equinix.com"
-  - "group:devops@ap.equinix.com"
+  - "user:someuser@equinix.com"
+  - "user:someuser@ap.equinix.com"
+  - "group:somegroup@eu.equinix.com"
   - "serviceAccount:my-sa@my-project.iam.gserviceaccount.com"
 EOT
   }
