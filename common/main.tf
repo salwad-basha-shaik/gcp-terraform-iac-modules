@@ -67,3 +67,40 @@ variable "storage_class" {
     error_message = "ERROR: Storage class must be one of STANDARD, NEARLINE, COLDLINE, or ARCHIVE."
   }
 }
+
+# GCS access permission members validation
+
+variable "access_permissions" {
+  description = "List of access permissions for the GCS bucket."
+  type = list(object({
+    role    = string
+    members = list(string)
+  }))
+
+  validation {
+    # This outer condition checks each 'permission' object in the access_permissions list.
+    condition = alltrue([
+      for permission in var.access_permissions :
+      # For each 'permission' object, check all its 'members'.
+      alltrue([
+        for member in permission.members :
+        can(regex(
+          # Regex for user or group ending with @ap.equinix.com
+          "^((user|group):[a-zA-Z0-9._%+-]+@ap\\.equinix\\.com)$", member
+        )) ||
+        can(regex(
+          # Regex for serviceAccount ending with @.iam.gserviceaccount.com
+          "^serviceAccount:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.iam\\.gserviceaccount\\.com$", member
+        ))
+      ])
+    ])
+    error_message = <<EOT
+Each member in 'access_permissions' must conform to specific formats:
+- 'user:' or 'group:' members must end with '@ap.equinix.com'.
+- 'serviceAccount:' members must end with '.iam.gserviceaccount.com'.
+Example valid formats:
+  - "user:hstalin@ap.equinix.com"
+  - "group:devops@ap.equinix.com"
+  - "serviceAccount:my-sa@my-project.iam.gserviceaccount.com"
+EOT
+}
