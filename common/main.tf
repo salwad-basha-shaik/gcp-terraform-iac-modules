@@ -13,11 +13,12 @@ terraform {
 }
 
 variable "platform1" {
-  description = "Name of the platform to which the project belongs. Used in project naming."
+  description = "Name of the GCS bucket. Must contain only lowercase letters, numbers, and hyphens."
   type        = string
+  default     = null
   validation {
-    condition     = can(regex("^[a-zA-Z0-9-]+$", var.platform))
-    error_message = "Platform name must contain only letters, numbers, and hyphens."
+    condition     = var.platform1 == null || var.platform1 == "" || can(regex("^[a-z0-9-]*$", var.platform1))
+    error_message = "Bucket name must contain only lowercase letters, numbers, and hyphens."
   }
 }
 
