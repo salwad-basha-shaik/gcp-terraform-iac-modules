@@ -68,8 +68,3 @@ variable "inherit_from_parent" {
   default     = true
 }
 
-variable "reset" {
-  description = "Whether to reset the policy"
-  type        = bool
-  default     = false
-}

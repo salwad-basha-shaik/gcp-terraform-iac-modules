@@ -24,6 +24,5 @@ resource "google_org_policy_policy" "policy" {
     }
     etag                 = var.etag
     inherit_from_parent  = var.inherit_from_parent
-    reset                = var.reset
   }
 }
