@@ -54,3 +54,16 @@ variable "bucket_name" {
     error_message = "Bucket name must contain only lowercase letters, numbers, hyphens, and underscores."
   }
 }
+
+variable "storage_class" {
+  description = "The storage class of the GCS bucket. Must be one of STANDARD, NEARLINE, COLDLINE, or ARCHIVE."
+  type        = string
+  default     = "STANDARD" # It's common to set a default for storage class
+
+  validation {
+    # The condition checks if the provided storage_class is one of the allowed values.
+    # It converts the input to uppercase to make the check case-insensitive.
+    condition     = contains(["STANDARD", "NEARLINE", "COLDLINE", "ARCHIVE"], upper(var.storage_class))
+    error_message = "Storage class must be one of STANDARD, NEARLINE, COLDLINE, or ARCHIVE (case-insensitive)."
+  }
+}

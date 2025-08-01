@@ -8,6 +8,7 @@ module "validation" {
   platform         = var.platform
   environment      = var.environment
   bucket_name      = var.bucket_name
+  storage_class    = var.storage_class
 }
 
 # --------------------------------------------------------------
