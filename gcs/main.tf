@@ -24,6 +24,8 @@ resource "google_storage_bucket" "bucket" {
   uniform_bucket_level_access = var.bucket_policy_only
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
+  labels                      = var.labels
+
 
 
   versioning {
