@@ -1,9 +1,9 @@
-module "common" {
-  source = "../common"
+# module "common" {
+#   source = "../common"
 
-  platform = var.labels.platform
-  environment = var.labels.environment
-}
+#   platform = var.labels.platform
+#   environment = var.labels.environment
+# }
 
 locals {
 
