@@ -12,17 +12,18 @@ variable "environment" {
     }
 }
 
-variable "composer_id" {
-  description = "Unique identifier for the composer environment. Must be a two-digit string between '01' and '10'."
+variable "composer_env_name" {
+  description = "Name for the Cloud Composer Environment."
   type        = string
   validation {
-    condition     = can(regex("^0[1-9]|10$", var.composer_id))
-    error_message = "composer_id must be a string between '01' and '10'."
+    condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]$", var.composer_env_name))
+    error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by a digit (e.g., helix-platform-composer-poc02)."
   }
 }
 
-locals {
-  
+variable "cloud_composer_sa" {
+  description = "Service Account for the Cloud Composer Environment."
+  type        = string
 }
 
 variable "region" {
@@ -42,10 +43,9 @@ variable "labels" {
   validation {
     condition = alltrue([
       contains(keys(var.labels), "application"),
-      contains(keys(var.labels), "costcenter"),
       contains(keys(var.labels), "owner")
       ])
-      error_message = "The 'labels' map must include 'application', 'costcenter', 'owner'."
+      error_message = "The 'labels' map must include 'application', 'owner'."
     }
   description = "The resource labels (a map of key/value pairs) to be applied to the Cloud Composer."
   default     = {}

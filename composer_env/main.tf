@@ -6,18 +6,15 @@ module "common" {
 }
 
 locals {
-  composer_env_name = format("helix-platform-composer-%s%s", var.environment, var.composer_id)
-  network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
-  subnetwork_region  = var.subnetwork_region != "" ? var.subnetwork_region : var.region
-  cloud_composer_sa  = format("%s-compute@developer.gserviceaccount.com", data.google_project.project.number)
 
   email_from = format(
-    "%s|%s <helix_gcp_cloud_composer_%s%s@equinix.com>",
-    var.project_id,
-    local.composer_env_name,
-    var.environment,
-    var.composer_id
+    "%s <helix_gcp_cloud_composer_%s@equinix.com>",
+    var.composer_env_name,
+    var.labels.environment
   )
+
+  smtp_mail_from = var.airflow_config_overrides.smtp-smtp_mail_from == null ? local.email_from : var.airflow_config_overrides.smtp-smtp_mail_from
+  email_from_email = var.airflow_config_overrides.email-from_email  == null ? local.email_from : var.airflow_config_overrides.email-from_email
 
   master_authorized_networks_config = length(var.master_authorized_networks) == 0 ? [] : [{
     cidr_blocks : var.master_authorized_networks
@@ -28,7 +25,7 @@ resource "google_composer_environment" "composer_env" {
   provider = google
 
   project = var.project_id
-  name    = local.composer_env_name
+  name    = var.composer_env_name
   region  = var.region
   labels  = var.labels
 
@@ -45,9 +42,9 @@ resource "google_composer_environment" "composer_env" {
     resilience_mode  = var.resilience_mode
 
     node_config {
-      network              = "projects/${local.network_project_id}/global/networks/${var.network}"
-      subnetwork           = "projects/${local.network_project_id}/regions/${local.subnetwork_region}/subnetworks/${var.subnetwork}"
-      service_account      = local.cloud_composer_sa
+      network              = "projects/${var.network_project_id}/global/networks/${var.network}"
+      subnetwork           = "projects/${var.network_project_id}/regions/${var.subnetwork_region}/subnetworks/${var.subnetwork}"
+      service_account      = var.cloud_composer_sa
       tags                 = var.tags
       enable_ip_masq_agent = var.enable_ip_masq_agent
 
@@ -66,8 +63,8 @@ resource "google_composer_environment" "composer_env" {
           airflow_config_overrides = merge(
             var.airflow_config_overrides,
             {
-              smtp-smtp_mail_from  = local.email_from
-              email-from_email     = local.email_from
+              smtp-smtp_mail_from  = local.smtp_mail_from
+              email-from_email     = local.email_from_email
             }
           )
           pypi_packages            = var.pypi_packages
@@ -233,7 +230,7 @@ resource "null_resource" "post_environment_setup" {
   depends_on = [google_composer_environment.composer_env]
 
   provisioner "local-exec" {
-    command = "python3 scripts/post_environment_setup.py --composer_env_name=${local.composer_env_name} --region=${var.region}"
+    command = "python3 scripts/post_environment_setup.py --airflow_uri=${google_composer_environment.composer_env.config[0].airflow_uri}"
   }
 }
 

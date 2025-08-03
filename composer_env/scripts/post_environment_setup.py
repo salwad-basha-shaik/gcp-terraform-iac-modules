@@ -1,41 +1,84 @@
-import subprocess
+import sys
 import argparse
+import requests
+import subprocess
+import sys
 
-# Composer environment details
-parser = argparse.ArgumentParser(description="This Script creates variables and pools in Airflow post Composer deployment.")
-parser.add_argument("-n", "--composer_env_name", required=True)
-parser.add_argument("-r", "--region", required=True)
+import google.auth
+import google.auth.transport.requests
 
-args = parser.parse_args()
-composer_env_name = args.composer_env_name
-region = args.region
+def validate_non_empty(value, name):
+    if not value or not value.strip():
+        print(f"ERROR: {name} must not be empty.")
+        sys.exit(1)
 
-# Define Airflow variables to set
-variables = {
-    "ORCHESTRATION_FRAMEWORK_BATCH_HOLDS": "[]"
-}
+def set_airflow_variable(api_url, key, value, token):
+    print(f"Setting Airflow variable {key}")
+    url = f"{api_url}/variables"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    payload = {"key": key, "value": value}
+    resp = requests.post(url, json=payload, headers=headers)
+    if resp.status_code not in (200, 201, 409):  # 409 if already exists
+        print(f"Failed to set variable {key}: {resp.status_code} {resp.text}")
+        sys.exit(1)
 
-# Define pool configuration
-pools = {
-    "orchestrator_adhoc_table_pool": "20"
-}
+def set_airflow_pool(api_url, name, slots, description, token):
+    print(f"Setting Airflow pool {name}")
+    url = f"{api_url}/pools"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    payload = {"name": name, "slots": int(slots), "description": description}
+    resp = requests.post(url, json=payload, headers=headers)
+    if resp.status_code not in (200, 201, 409):  # 409 if already exists
+        print(f"Failed to set pool {name}: {resp.status_code} {resp.text}")
+        sys.exit(1)
 
-# Set each Airflow variable using gcloud CLI
-for key, value in variables.items():
-    cmd = [
-        "gcloud", "composer", "environments", "run", composer_env_name,
-        "--location", region,
-        "variables", "--", "set", key, value
-    ]
-    subprocess.run(cmd, check=True)
+def get_gcp_token():
+    # Use google-auth if available, else fallback to gcloud
+    try:
+        credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        credentials.refresh(google.auth.transport.requests.Request())
+        return credentials.token
+    except Exception:
+        out = subprocess.check_output(["gcloud", "auth", "print-access-token"])
+        return out.decode().strip()
 
-# Create a pool in Airflow using gcloud CLI
-for key, value in pools.items():
-    pool_cmd = [
-        "gcloud", "composer", "environments", "run", composer_env_name,
-        "--location", region,
-        "pools", "--", "set", key, value, f"Pool for {key} tasks"
-    ]
-    subprocess.run(pool_cmd, check=True)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Create Airflow variables and pools using Airflow REST API.")
+    parser.add_argument("-u", "--airflow_uri", required=True)
+    args = parser.parse_args()
 
-print("Airflow variables and pool set successfully.")
+    airflow_uri = args.airflow_uri
+
+    validate_non_empty(airflow_uri, "airflow_uri")
+
+    api_url = airflow_uri
+    token = get_gcp_token()
+
+    # Define Airflow variables and pools
+    variables = {
+        "ORCHESTRATION_FRAMEWORK_BATCH_HOLDS": "[]"
+    }
+    pools = {
+        "orchestrator_adhoc_table_pool": 20
+    }
+
+    # Set variables
+    for key, value in variables.items():
+        validate_non_empty(key, "Variable key")
+        set_airflow_variable(api_url, key, value, token)
+
+    # Set pools
+    for key, slots in pools.items():
+        validate_non_empty(key, "Pool name")
+        if not isinstance(slots, int) or slots <= 0:
+            print(f"ERROR: Pool slots for {key} must be a positive integer.")
+            sys.exit(1)
+        set_airflow_pool(api_url, key, slots, f"Pool for {key} tasks", token)
+
+    print("Airflow variables and pool set successfully via Airflow API.")
