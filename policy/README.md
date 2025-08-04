@@ -64,17 +64,14 @@ text
 
 | Name                | Description                                                        | Type         | Default   | Required |
 |---------------------|--------------------------------------------------------------------|--------------|-----------|----------|
-| policy_scope        | Scope at which to enforce the policy: organization, folder, project | string       |           | yes      |
-| org_id              | Organization ID (if policy_scope is organization)                   | string       | null      | no       |
-| folder_id           | Folder ID (if policy_scope is folder)                               | string       | null      | no       |
-| project_id          | Project ID (if policy_scope is project)                             | string       | null      | no       |
+| policy_scope        | Scope at which to enforce the policy: organizations, folders, projects | string    |           | yes      |
+| scope_id            | ID of the scope (organization, folder, or project) based on policy_scope | string   | null      | no       |
 | constraint          | Constraint to enforce, e.g., constraints/compute.requireOsLogin     | string       |           | yes      |
 | allowed_values      | List of allowed values                                              | list(string) | []        | no       |
 | denied_values       | List of denied values                                               | list(string) | []        | no       |
 | enforce             | Set to true to enforce the constraint                               | bool         | null      | no       |
 | allow_all           | Set to true to allow all                                            | bool         | null      | no       |
 | deny_all            | Set to true to deny all                                             | bool         | null      | no       |
-| etag                | Tag for policy changes                                              | string       | null      | no       |
 | inherit_from_parent | Whether to inherit policy from the parent                           | bool         | false     | no       |
 | reset               | Whether to reset the policy                                         | bool         | false     | no       |
 
