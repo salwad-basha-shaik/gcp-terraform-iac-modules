@@ -19,7 +19,7 @@ locals {
     ? "TERMINATE"
     : "MIGRATE"
   )
-  region = join("-", slice(split("-", var.zone), 0, 2))
+ # region = join("-", slice(split("-", var.zone), 0, 2))
 
   network_interface_options = {
     for i, v in var.network_interfaces : i => lookup(var.network_interface_options, i, {
