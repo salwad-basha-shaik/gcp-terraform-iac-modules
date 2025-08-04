@@ -1,21 +1,11 @@
-locals {
-  policy_parent = (
-    var.policy_scope == "organization" ? "organizations/${var.org_id}" :
-    var.policy_scope == "folder" ? "folders/${var.folder_id}" :
-    "projects/${var.project_id}"
-  )
-
-  constraint_name = var.constraint
-}
 
 resource "google_org_policy_policy" "policy" {
-  name   = "${local.policy_parent}/policies/${local.constraint_name}"
-  parent = local.policy_parent
+  name   = "${var.policy_scope}/${var.scope_id}/policies/${var.constraint}"
+  parent = "${var.policy_scope}/${var.scope_id}"
 
   spec {
     inherit_from_parent  = var.inherit_from_parent
     reset                = var.reset
-    etag                 = var.etag
     rules {
       values {
         allowed_values = var.allowed_values

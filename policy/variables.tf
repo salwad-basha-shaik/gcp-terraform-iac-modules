@@ -1,22 +1,15 @@
 variable "policy_scope" {
-  description = "Scope at which to enforce the policy: organization, folder, or project"
+  description = "Scope at which to enforce the policy: organizations, folders, or projects"
   type        = string
+
+  validation {
+    condition     = contains(["projects", "organizations", "folders"], var.policy_scope)
+    error_message = "policy_scope must be one of: projects, organizations, folders"
+  }
 }
 
-variable "org_id" {
-  description = "Organization ID (if policy_scope is organization)"
-  type        = string
-  default     = null
-}
-
-variable "folder_id" {
-  description = "Folder ID (if policy_scope is folder)"
-  type        = string
-  default     = null
-}
-
-variable "project_id" {
-  description = "Project ID (if policy_scope is project)"
+variable "scope_id" {
+  description = "ID of the scope (organization, folder, or project) based on policy_scope"
   type        = string
   default     = null
 }
@@ -53,12 +46,6 @@ variable "allow_all" {
 variable "deny_all" {
   description = "Set to true to deny all"
   type        = bool
-  default     = null
-}
-
-variable "etag" {
-  description = "Tag for policy changes"
-  type        = string
   default     = null
 }
 
