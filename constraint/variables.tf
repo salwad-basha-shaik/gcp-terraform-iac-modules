@@ -18,9 +18,9 @@ variable "description" {
   type        = string
 }
 
-variable "resource_types" {
-  type        = list(string)
-  description = "List of GCP resource types the constraint applies to"
+variable "resource_type" {
+  type        = string
+  description = "GCP resource type the constraint applies to"
 }
 
 variable "method_types" {
