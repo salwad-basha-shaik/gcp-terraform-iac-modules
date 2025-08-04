@@ -21,7 +21,6 @@ variable "vm" {
   description = "Network interfaces configuration. Use self links for Shared VPC, set addresses to null if not needed."
   type = list(object({
     labels        = object({
-      application = string
       owner = string
       environment = string
       costcenter   = string
