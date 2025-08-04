@@ -19,8 +19,8 @@ variable "description" {
 }
 
 variable "resource_type" {
-  description = "GCP resource type, e.g. storage.googleapis.com/Bucket"
-  type        = string
+  type        = list(string)
+  description = "List of resource types for the custom constraint."
 }
 
 variable "method_types" {
