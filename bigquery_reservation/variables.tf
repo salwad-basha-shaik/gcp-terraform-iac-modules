@@ -57,6 +57,23 @@ variable "slot_capacity" {
   }
 }
 
+variable "max_slots" {
+  description = "Maximum number of slots allowed for autoscaling in BigQuery reservation"
+  type        = number
+
+  validation {
+    condition     = var.max_slots >= 50 
+    error_message = "max_slots must be greater than 50 "
+  }
+}
+
+variable "concurrency" {
+  description = "Concurrency level for BigQuery reservation. Set to 0 to disable concurrency control."
+  type        = number
+  default     = 0
+}
+
+
 variable "job_type" {
   description = "Job type for the BigQuery assignment (e.g. QUERY)"
   type        = string
