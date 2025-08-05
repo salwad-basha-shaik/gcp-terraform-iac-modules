@@ -67,6 +67,17 @@ variable "max_slots" {
   }
 }
 
+variable "ignore_idle_slots" {
+  description = "Whether to ignore idle slots in the BigQuery reservation"
+  type        = bool
+  default     = true
+
+  validation {
+    condition     = var.ignore_idle_slots == true || var.ignore_idle_slots == false
+    error_message = "ignore_idle_slots must be either true or false."
+  }
+}
+
 variable "concurrency" {
   description = "Concurrency level for BigQuery reservation. Set to 0 to disable concurrency control."
   type        = number

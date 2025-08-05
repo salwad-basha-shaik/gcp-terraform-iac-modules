@@ -10,7 +10,7 @@ resource "google_bigquery_reservation" "reservation" {
   project           = var.project_id           
   slot_capacity     = var.slot_capacity        
   edition           = var.edition            
-  ignore_idle_slots = true                     
+  ignore_idle_slots = var.ignore_idle_slots                     
   concurrency       = var.concurrency                      
 
   // Autoscaling configuration
