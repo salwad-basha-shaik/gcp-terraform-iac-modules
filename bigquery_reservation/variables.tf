@@ -52,7 +52,7 @@ variable "slot_capacity" {
   type        = number
 
   validation {
-    condition     = var.slot_capacity >= 100
+    condition     = var.slot_capacity >= 10
     error_message = "Slot capacity must be at least 100."
   }
 }
@@ -113,4 +113,14 @@ variable "slot_commitment_count" {
     condition     = var.slot_commitment_count > 0
     error_message = "Slot commitment count must be greater than 0."
   }
+}
+
+variable "capacity_commitment_id" {
+  description = "capacity_commitment_id"
+  type = string
+}
+
+variable "renewal_plan" {
+  description = "Renewal Plan e.g. None, Annual, 3 Year"
+  type = string
 }
