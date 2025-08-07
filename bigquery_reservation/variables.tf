@@ -44,7 +44,6 @@ variable "edition" {
     condition     = contains(["STANDARD", "ENTERPRISE"], var.edition)
     error_message = "Edition must be either STANDARD or ENTERPRISE or ENTERPRISE_PLUS."
   }
-  
 }
 
 variable "slot_capacity" {
@@ -95,32 +94,3 @@ variable "job_type" {
   }
 }
 
-variable "commitment_plan" {
-  description = "Slot commitment plan (e.g., MONTHLY, ANNUAL, THREE_YEAR, FLEX_FLAT_RATE)"
-  type        = string
-
-  validation {
-    condition     = contains(["FLEX", "MONTHLY", "ANNUAL", "THREE_YEAR", "FLEX_FLAT_RATE"], var.commitment_plan)
-    error_message = "Commitment plan must be one of: FLEX, MONTHLY, ANNUAL, THREE_YEAR, FLEX_FLAT_RATE."
-  }
-}
-
-variable "slot_commitment_count" {
-  description = "Number of slots to commit"
-  type        = number
-
-  validation {
-    condition     = var.slot_commitment_count > 0
-    error_message = "Slot commitment count must be greater than 0."
-  }
-}
-
-variable "capacity_commitment_id" {
-  description = "capacity_commitment_id"
-  type = string
-}
-
-variable "renewal_plan" {
-  description = "Renewal Plan e.g. None, Annual, 3 Year"
-  type = string
-}
