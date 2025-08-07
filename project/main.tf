@@ -17,7 +17,7 @@ resource "google_project" "project" {
   labels               = var.labels
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
 
