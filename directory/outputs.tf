@@ -1,11 +1,4 @@
-output "project_id" {
-  description = "The unique ID of the created GCP project."
-  value       = google_project.project.project_id
-  sensitive   = false
-}
-
-output "project_number" {
-  description = "The numeric identifier of the created GCP project."
-  value       = google_project.project.number
-  sensitive   = false
+output "folder_id" {
+  value       = google_folder.folder.folder_id
+  description = "Created GCP folder ID."
 }
