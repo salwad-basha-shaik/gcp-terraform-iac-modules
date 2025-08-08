@@ -1,24 +1,19 @@
 variable "folder_name" {
-  description = "Name of the folder"
+  description = "Folder Name"
   type        = string
 }
 
 variable "parent_folder_id" {
-  description = "ID of the parent folder"
+  description = "Parent folder ID under which the project will be created."
   type        = string
+  default     = null
 }
 
 variable "parent_type" {
+  description = "Parent type for the project. Must be either 'organizations' or 'folders'."
   type        = string
-  description = "Type of the parent resource. One of `organizations` or `folders`."
-  default     = "folders"
-}
-
-variable "role_bindings" {
-  description = "List of role bindings"
-  type        = map(object({
-    role_name = string
-    members   = list(string)
-  }))
-  default = {}
+  validation {
+    condition     = var.parent_type == "organizations" || var.parent_type == "folders"
+    error_message = "Parent type must be either 'organizations' or 'folders'."
+  }
 }
