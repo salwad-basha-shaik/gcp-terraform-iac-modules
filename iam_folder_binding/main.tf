@@ -1,5 +1,5 @@
 resource "google_folder_iam_policy" "policy" {
-  project     = var.folder_id
+  folder     = var.folder_id
   policy_data = data.google_iam_policy.policy.policy_data
 }
 
