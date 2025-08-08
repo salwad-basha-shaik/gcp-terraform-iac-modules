@@ -8,9 +8,9 @@ output "policy_id" {
   value       = google_folder_iam_policy.policy.id
 }
 
-output "policy_project" {
-  description = "The project ID where the IAM policy is applied"
-  value       = google_folder_iam_policy.policy.project
+output "policy_folder" {
+  description = "The folder ID where the IAM policy is applied"
+  value       = google_folder_iam_policy.policy.folder
 }
 
 output "policy_policy_data" {

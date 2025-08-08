@@ -1,10 +1,6 @@
-variable "project_id" {
-  description = "The GCP project ID"
-<<<<<<< HEAD
-  type        = number
-=======
+variable "folder_id" {
+  description = "The GCP folder ID"
   type        = string
->>>>>>> 53fcfe288be7932e74ce9fd0c96ae9bb34d4afdc
 }
 
 variable "bindings" {
