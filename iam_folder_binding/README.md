@@ -1,6 +1,6 @@
-# IAM Project Binding Module
+# IAM Folder Binding Module
 
-This module manages IAM policies for a GCP project using a YAML file for bindings.
+This module manages IAM policies for a GCP folder using a YAML file for bindings.
 
 ## Usage
 
