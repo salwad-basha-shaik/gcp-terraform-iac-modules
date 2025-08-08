@@ -6,9 +6,9 @@ variable "project_id" {
 variable "account_id" {
   description = <<EOT
 The account id that should be used to generate the service account email address (unique within project).
-Format: SA-<APP_GROUP>-<APPNAME>-<USECASE>-<CALLER_SEQ>-<ENV>
+Format: SA-<PLATFORM>-<APPNAME>-<USECASE>-<CALLER>  No of letter limit - 3-3-9-7-5  
 Example: sa-hlx-app-use-c1-env
-No. of Characters (max): 2 - 3 - 6 - 6 - 4 - 4
+No. of Characters (max): 3 - 3 - 9 - 7 - 5
 Each segment can be less than or equal to its max length.
 EOT
   type        = string
