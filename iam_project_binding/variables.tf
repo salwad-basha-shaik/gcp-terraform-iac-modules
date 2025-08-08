@@ -1,5 +1,5 @@
-variable "project_id" {
-  description = "The GCP project ID"
+variable "folder_id" {
+  description = "The GCP folder ID"
   type        = string
 }
 
