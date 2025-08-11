@@ -1,4 +1,5 @@
 locals {
+  # Use Terragrunt/YAML input to set this
   use_automatic_replication = try(var.replication.automatic, false)
   user_managed_replicas     = try(var.replication.userManaged.replicas, [])
 }
@@ -9,8 +10,12 @@ resource "google_secret_manager_secret" "this" {
   labels    = var.labels
 
   replication {
-    automatic    = local.use_automatic_replication ? true : null
-
+    # Only one of these blocks should be present, so use count to conditionally create the resource.
+    # Terraform does NOT allow conditional blocks inside a block.
+    dynamic "automatic" {
+      for_each = local.use_automatic_replication ? [1] : []
+      content {}
+    }
     dynamic "user_managed" {
       for_each = local.use_automatic_replication ? [] : [1]
       content {
@@ -29,8 +34,6 @@ resource "google_secret_manager_secret" "this" {
     content {
       rotation_period    = rotation.value.rotation_period
       next_rotation_time = rotation.value.next_rotation_time
-      # If you want to support notification topics, add here
-      # topics = rotation.value.topics
     }
   }
 }
