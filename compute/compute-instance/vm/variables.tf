@@ -137,7 +137,7 @@ variable "labels" {
     #owner = string
     management = string
     team-dl = string
-    rimt = string
+    ritm = string
   })
   #validation {
    # condition = contains(keys(var.labels), "costcenter")  && contains(keys(var.labels), "platform") && contains(keys(var.labels), "environment") && contains(keys(var.labels), "application") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version") && contains(keys(var.labels), "owner") && contains(keys(var.labels), "managed-by") && contains(keys(var.labels), "team-dl")
