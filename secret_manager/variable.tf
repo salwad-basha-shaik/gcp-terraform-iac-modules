@@ -1,31 +1,47 @@
 variable "secret_id" {
-  type = string
-}
-
-variable "project_id" {
-  type = string
+  type        = string
+  description = "Secret ID."
 }
 
 variable "labels" {
-  type    = map(string)
-  default = {}
+  type        = map(string)
+  description = "Labels for tags, annotations, and metadata."
 }
+
 variable "iam_bindings" {
   type = list(object({
     role    = string
     members = list(string)
   }))
-  default = []
+  description = "IAM bindings for the secret."
 }
+
 variable "rotation_period" {
-  type    = string
-  default = null
+  type        = string
+  default     = null
+  description = "Secret rotation period, e.g., 604800s."
 }
+
 variable "next_rotation_time" {
-  type    = string
-  default = null
+  type        = string
+  default     = null
+  description = "Next rotation time (RFC3339 format)."
 }
+
 variable "pubsub_topics" {
-  type    = list(string)
-  default = []
+  type        = list(string)
+  default     = []
+  description = "Pub/Sub topics for notifications."
+}
+
+variable "replication_type" {
+  type        = string
+  default     = "auto"
+  description = "Replication type: auto or user_managed."
+}
+
+variable "user_managed_locations" {
+  type        = list(string)
+  default     = []
+  description = "Locations for user-managed replication."
 }
