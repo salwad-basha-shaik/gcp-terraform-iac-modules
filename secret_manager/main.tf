@@ -4,7 +4,7 @@ resource "google_secret_manager_secret" "main" {
   labels    = var.labels
 
   replication {
-    auto = true
+    auto {}
   }
 }
 
