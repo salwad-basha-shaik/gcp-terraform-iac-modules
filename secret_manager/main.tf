@@ -1,5 +1,6 @@
 resource "google_secret_manager_secret" "main" {
   secret_id = var.secret_id
+  project   = var.project_id
   labels    = var.labels
 
   replication {
