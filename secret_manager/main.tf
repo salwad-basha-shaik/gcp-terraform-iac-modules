@@ -1,29 +1,39 @@
 locals {
-  # Use Terragrunt/YAML input to set this
   use_automatic_replication = try(var.replication.automatic, false)
   user_managed_replicas     = try(var.replication.userManaged.replicas, [])
 }
 
-resource "google_secret_manager_secret" "this" {
+resource "google_secret_manager_secret" "automatic" {
+  count     = local.use_automatic_replication ? 1 : 0
   secret_id = var.secret_id
   project   = var.project_id
   labels    = var.labels
 
   replication {
-    # Only one of these blocks should be present, so use count to conditionally create the resource.
-    # Terraform does NOT allow conditional blocks inside a block.
-    dynamic "automatic" {
-      for_each = local.use_automatic_replication ? [1] : []
-      content {}
+    automatic {}
+  }
+
+  dynamic "rotation" {
+    for_each = var.rotation == null ? [] : [var.rotation]
+    content {
+      rotation_period    = rotation.value.rotation_period
+      next_rotation_time = rotation.value.next_rotation_time
     }
-    dynamic "user_managed" {
-      for_each = local.use_automatic_replication ? [] : [1]
-      content {
-        dynamic "replicas" {
-          for_each = local.user_managed_replicas
-          content {
-            location = replicas.value.location
-          }
+  }
+}
+
+resource "google_secret_manager_secret" "user_managed" {
+  count     = local.use_automatic_replication ? 0 : 1
+  secret_id = var.secret_id
+  project   = var.project_id
+  labels    = var.labels
+
+  replication {
+    user_managed {
+      dynamic "replicas" {
+        for_each = local.user_managed_replicas
+        content {
+          location = replicas.value.location
         }
       }
     }
@@ -39,8 +49,8 @@ resource "google_secret_manager_secret" "this" {
 }
 
 resource "google_secret_manager_secret_iam_binding" "binding" {
-  for_each  = { for b in var.iam_bindings : "${b.role}" => b }
-  secret_id = google_secret_manager_secret.this.id
+  for_each = { for b in var.iam_bindings : "${b.role}" => b }
+  secret_id = local.use_automatic_replication ? google_secret_manager_secret.automatic[0].id : google_secret_manager_secret.user_managed[0].id
   role      = each.value.role
   members   = each.value.members
 }
