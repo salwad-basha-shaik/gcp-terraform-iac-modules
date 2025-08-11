@@ -22,11 +22,3 @@ variable "iam_bindings" {
   }))
   default = []
 }
-
-variable "rotation" {
-  type = object({
-    rotation_period    = string
-    next_rotation_time = string
-  })
-  default = null
-}
