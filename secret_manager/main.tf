@@ -10,7 +10,7 @@ resource "google_secret_manager_secret" "automatic" {
   labels    = var.labels
 
   replication {
-    automatic = true
+    automatic {}
   }
 }
 
