@@ -4,13 +4,13 @@ resource "google_secret_manager_secret" "automatic" {
   labels    = var.labels
 
   replication {
-    automatic {}
+    automatic = true
   }
 }
 
 resource "google_secret_manager_secret_iam_binding" "binding" {
   for_each = { for b in var.iam_bindings : "${b.role}" => b }
-  secret_id = google_secret_manager_secret.this.id
+  secret_id = google_secret_manager_secret.automatic.id
   role      = each.value.role
   members   = each.value.members
 }
