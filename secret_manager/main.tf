@@ -1,26 +1,10 @@
-locals {
-  use_automatic_replication = try(var.replication.automatic, false)
-  user_managed_replicas     = try(var.replication.userManaged.replicas, [])
-}
-
-resource "google_secret_manager_secret" "this" {
+resource "google_secret_manager_secret" "automatic" {
   secret_id = var.secret_id
   project   = var.project_id
   labels    = var.labels
 
   replication {
-    # Automatic replication
-    automatic {} # This is the correct block for automatic replication
-
-    # User managed replication
-    user_managed {
-      dynamic "replicas" {
-        for_each = local.use_automatic_replication ? [] : local.user_managed_replicas
-        content {
-          location = replicas.value.location
-        }
-      }
-    }
+    automatic {}
   }
 }
 
