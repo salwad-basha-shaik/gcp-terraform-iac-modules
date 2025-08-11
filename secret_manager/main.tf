@@ -1,6 +1,6 @@
 locals {
   use_automatic_replication = try(var.replication.automatic, false)
-  user_managed_replicas = try(var.replication.userManaged.replicas, [])
+  user_managed_replicas     = try(var.replication.userManaged.replicas, [])
 }
 
 resource "google_secret_manager_secret" "automatic" {
@@ -10,7 +10,7 @@ resource "google_secret_manager_secret" "automatic" {
   labels    = var.labels
 
   replication {
-    automatic = true
+    automatic {}
   }
 
   dynamic "rotation" {
@@ -44,7 +44,6 @@ resource "google_secret_manager_secret" "user_managed" {
     content {
       rotation_period    = rotation.value.rotation_period
       next_rotation_time = rotation.value.next_rotation_time
-      # If you use notifications, you must also supply "topics"
     }
   }
 }
