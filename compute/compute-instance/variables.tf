@@ -33,11 +33,12 @@ variable "vm" {
       #application-role = string
       cloud-service-name = string
       data-classification = string
-      data-owner  = string
-      deployment-date = string
-      software-version = string
+     # data-owner  = string
+     # deployment-date = string
+     # software-version = string
       management = string
       team-dl = string
+      ritm = string
     })
     platform = string
     os_type = string
