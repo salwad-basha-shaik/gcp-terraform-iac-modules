@@ -3,7 +3,9 @@ resource "google_secret_manager_secret" "main" {
   project   = var.project_id
   labels    = var.labels
 
-  replication {}
+  replication {
+    auto = true
+  }
 }
 
 resource "google_secret_manager_secret_iam_binding" "binding" {
