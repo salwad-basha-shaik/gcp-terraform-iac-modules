@@ -1,8 +1,4 @@
 
-variable "platform" {
-  description = "The platform on which the compute resources are running."
-}
-
 variable "os_type" {
   description = "The operating system type of the compute instance."
   validation {
