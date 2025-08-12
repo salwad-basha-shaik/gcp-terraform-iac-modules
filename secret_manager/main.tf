@@ -37,9 +37,25 @@ resource "google_secret_manager_secret" "main" {
   }
 }
 
-resource "google_secret_manager_secret_iam_binding" "binding" {
-  for_each = { for b in var.iam_bindings : b.role => b }
-  secret_id = google_secret_manager_secret.main.id
-  role      = each.value.role
-  members   = each.value.members
+
+# --------------------------------------------------------------
+# IAM Role Bindings for the Secret
+# --------------------------------------------------------------
+
+# IAM Policy for the Secret
+data "google_iam_policy" "secret" {
+  dynamic "binding" {
+    for_each = var.iam_bindings != null ? var.iam_bindings : []
+    content {
+      role    = binding.value.role
+      members = binding.value.members
+    }
+  }
+}
+
+resource "google_secret_manager_secret_iam_policy" "policy" {
+  count       = var.iam_bindings != null && length(var.iam_bindings) > 0 ? 1 : 0
+  secret_id   = google_secret_manager_secret.main.secret_id
+  project     = var.project_id
+  policy_data = data.google_iam_policy.secret.policy_data
 }
