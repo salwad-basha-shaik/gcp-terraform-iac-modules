@@ -16,7 +16,7 @@ variable "zone" {
   description = "zones"
 }
 
-variable "name" {
+variable "instance_name" {
   type        = string
   description = "Name of the compute instance"  
 }

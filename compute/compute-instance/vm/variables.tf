@@ -11,7 +11,7 @@ variable "os_type" {
   }
 }
 
-variable "name" {
+variable "instance_name" {
   description = "The name of the compute instance."
   type = string
 }

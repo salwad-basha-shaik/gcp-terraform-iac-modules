@@ -1,7 +1,7 @@
 resource "google_compute_instance" "vm" {
   project                   = var.project_id
   zone                      = var.zone
-  name                      = var.name 
+  name                      = var.instance_name 
   hostname                  = var.hostname
   description               = var.description
   machine_type              = var.instance_type

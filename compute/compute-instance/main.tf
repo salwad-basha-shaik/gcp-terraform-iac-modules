@@ -1,5 +1,5 @@
 module "virtual_machine" {
-  for_each           = { for vm in var.vm : "var.name" => vm }
+  for_each           = { for vm in var.vm : "var.instance_name" => vm }
   source             = "./vm"
   project_id         = var.project_id
   region             = var.region
