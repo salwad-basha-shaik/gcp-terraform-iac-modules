@@ -16,6 +16,10 @@ variable "zone" {
   description = "zones"
 }
 
+variable "name" {
+  type        = string
+  description = "Name of the compute instance"  
+}
 
 variable "vm" {
   description = "Network interfaces configuration. Use self links for Shared VPC, set addresses to null if not needed."

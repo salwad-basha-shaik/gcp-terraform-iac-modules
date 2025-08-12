@@ -11,6 +11,11 @@ variable "os_type" {
   }
 }
 
+variable "name" {
+  description = "The name of the compute instance."
+  type = string
+}
+
 variable "application" {
   description = "The name of the application associated with the compute instance."
   validation {
