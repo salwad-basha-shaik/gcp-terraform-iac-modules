@@ -13,11 +13,11 @@ variable "environment" {
 }
 
 variable "composer_env_name" {
-  description = "Name for the Cloud Composer Environment."
+  description = "Name for the Cloud Composer Environment. Must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
   type        = string
   validation {
-    condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]$", var.composer_env_name))
-    error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by a digit (e.g., helix-platform-composer-poc02)."
+    condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]+$", var.composer_env_name))
+    error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
   }
 }
 
@@ -115,6 +115,8 @@ variable "airflow_config_overrides" {
       celery-worker_concurrency       = "16"
       celery-operation_timeout        = "240"
       scheduler-parsing_processes     = "4"
+      smtp-smtp_mail_from             = null
+      email-from_email                = null
     }
 
 }
