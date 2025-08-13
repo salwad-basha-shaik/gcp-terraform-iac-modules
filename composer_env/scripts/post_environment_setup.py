@@ -14,7 +14,7 @@ def validate_non_empty(value, name):
 
 def set_airflow_variable(api_url, key, value, token):
     print(f"Setting Airflow variable {key}")
-    url = f"{api_url}/variables"
+    url = f"{api_url}/api/v1/variables"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json"
@@ -27,7 +27,7 @@ def set_airflow_variable(api_url, key, value, token):
 
 def set_airflow_pool(api_url, name, slots, description, token):
     print(f"Setting Airflow pool {name}")
-    url = f"{api_url}/pools"
+    url = f"{api_url}/api/v1/pools"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json"
