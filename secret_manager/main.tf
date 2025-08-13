@@ -44,7 +44,6 @@ resource "google_secret_manager_secret" "main" {
 
 # IAM Policy for the Secret
 data "google_iam_policy" "secret" {
-  project = var.project_id
   dynamic "binding" {
     for_each = var.iam_bindings != null ? var.iam_bindings : []
     content {
