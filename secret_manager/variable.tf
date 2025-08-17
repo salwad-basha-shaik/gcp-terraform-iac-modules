@@ -3,6 +3,16 @@ variable "secret_id" {
   description = "Secret ID."
 }
 
+variable "environment" {
+  description = "The environment in which the resource is deployed."
+  type        = string
+}
+
+variable "platform" {
+  description = "Name of the platform to which the project belongs. Used in project naming."
+  type        = string
+}
+
 variable "project_id" {
   type        = string
   description = "GCP project ID"
