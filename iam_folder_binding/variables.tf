@@ -6,6 +6,7 @@ variable "folder_id" {
 variable "parent_type" {
   description = "Parent type for the project. Must be either 'organizations' or 'folders'."
   type        = string
+  default     = "folders"
 }
 
 variable "bindings" {
