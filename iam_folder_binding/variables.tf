@@ -3,10 +3,10 @@ variable "folder_id" {
   type        = string
 }
 
-# variable "parent_type" {
-#   description = "Parent type for the project. Must be either 'organizations' or 'folders'."
-#   type        = string
-# }
+variable "parent_type" {
+  description = "Parent type for the project. Must be either 'organizations' or 'folders'."
+  type        = string
+}
 
 variable "bindings" {
   description = "IAM bindings in the format [{role = ..., members = [...]}, ...]"
