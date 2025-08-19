@@ -12,7 +12,7 @@ data "google_iam_policy" "policy" {
       members = binding.value.members
 
       dynamic "condition" {
-        for_each = try([binding.value.condition], [])
+        for_each = binding.value.condition != null ? [binding.value.condition] : []
         content {
           title       = condition.value.title
           description = condition.value.description
