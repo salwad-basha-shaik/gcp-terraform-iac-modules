@@ -12,7 +12,7 @@ variable "bindings" {
       title       = string
       description = string
       expression  = string
-    }))
+    }), null)
   }))
   default = []
 }
