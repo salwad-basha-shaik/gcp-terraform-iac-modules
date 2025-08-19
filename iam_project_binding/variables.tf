@@ -25,5 +25,14 @@ variable "audit_configs" {
       log_type = string
     }))
   }))
-  default = []
+  default = [
+    {
+      service = "allServices"
+      audit_log_configs = []
+    },
+    {
+      service = "iam.googleapis.com"
+      audit_log_configs = []
+    }
+  ]
 }
