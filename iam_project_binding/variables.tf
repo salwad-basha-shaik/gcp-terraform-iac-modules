@@ -16,15 +16,3 @@ variable "bindings" {
   }))
   default = []
 }
-
-variable "audit_configs" {
-  description = "Audit configs in the format [{service = ..., audit_log_configs = [{log_type = ..., exempted_members = [...]}, ...]}, ...]"
-  type = list(object({
-    service = string
-    audit_log_configs = list(object({
-      log_type         = string
-      exempted_members = optional(list(string), null)
-    }))
-  }))
-  default = []
-}

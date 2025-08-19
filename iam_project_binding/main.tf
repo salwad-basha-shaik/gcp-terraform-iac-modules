@@ -4,6 +4,7 @@ resource "google_project_iam_policy" "policy" {
 }
 
 data "google_iam_policy" "policy" {
+  # Dynamically create bindings from variable
   dynamic "binding" {
     for_each = var.bindings
     content {
@@ -21,18 +22,24 @@ data "google_iam_policy" "policy" {
     }
   }
 
-  dynamic "audit_config" {
-    for_each = var.audit_configs
-    content {
-      service = audit_config.value.service
+  # Static audit_config blocks
+  audit_config {
+    service = "allServices"
+    audit_log_config {
+      log_type = "DATA_READ"
+    }
+    audit_log_config {
+      log_type = "DATA_WRITE"
+    }
+  }
 
-      dynamic "audit_log_config" {
-        for_each = audit_config.value.audit_log_configs
-        content {
-          log_type          = audit_log_config.value.log_type
-          exempted_members  = lookup(audit_log_config.value, "exempted_members", null)
-        }
-      }
+  audit_config {
+    service = "iam.googleapis.com"
+    audit_log_config {
+      log_type = "ADMIN_READ"
+    }
+    audit_log_config {
+      log_type = "DATA_WRITE"
     }
   }
 }
