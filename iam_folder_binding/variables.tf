@@ -12,7 +12,7 @@ variable "bindings" {
 }
 
 variable "parent_type" {
-  description = "Parent type for the project. Must be either 'organizations' or 'folders'."
+  description = "Parent type for the folder. Must be 'folders'."
   type        = string
   default     = "folders"
 }
