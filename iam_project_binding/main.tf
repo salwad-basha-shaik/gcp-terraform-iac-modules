@@ -15,7 +15,7 @@ data "google_iam_policy" "policy" {
         for_each = try([binding.value.condition], [])
         content {
           title       = condition.value.title
-          description = condition.value.description != null ? condition.value.description : null
+          description = condition.value.description
           expression  = condition.value.expression
         }
       }
