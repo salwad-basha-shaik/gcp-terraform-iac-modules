@@ -25,20 +25,5 @@ variable "audit_configs" {
       log_type = string
     }))
   }))
-  default = [
-    {
-      service = "allServices"
-      audit_log_configs = [
-        { log_type = "DATA_READ" },
-        { log_type = "DATA_WRITE" }
-      ]
-    },
-    {
-      service = "iam.googleapis.com"
-      audit_log_configs = [
-        { log_type = "ADMIN_READ" },
-        { log_type = "DATA_WRITE" }
-      ]
-    }
-  ]
+  default = []
 }
