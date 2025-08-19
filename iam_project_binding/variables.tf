@@ -18,7 +18,7 @@ variable "bindings" {
 }
 
 variable "audit_configs" {
-  description = "List of audit configs, each with a service and a list of audit_log_configs. Each audit_log_configs must be provided, even if empty."
+  description = "List of audit configs, each with a service and a list of audit_log_configs. Each object must include audit_log_configs, even if empty. If not provided, defaults to an empty list."
   type = list(object({
     service = string
     audit_log_configs = list(object({
