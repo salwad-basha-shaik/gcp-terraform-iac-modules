@@ -22,7 +22,7 @@ data "google_iam_policy" "policy" {
   }
 
   dynamic "audit_config" {
-    for_each = var.audit_configs != "" && length(var.audit_configs) > 0 ? var.audit_configs : []
+    for_each = var.audit_configs
     content {
       service = audit_config.value.service
       dynamic "audit_log_configs" {
