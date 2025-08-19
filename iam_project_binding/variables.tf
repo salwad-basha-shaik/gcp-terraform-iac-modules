@@ -16,3 +16,29 @@ variable "bindings" {
   }))
   default = []
 }
+
+variable "audit_configs" {
+  description = "List of audit configs, each with a service and a list of audit_log_configs."
+  type = list(object({
+    service = string
+    audit_log_configs = list(object({
+      log_type = string
+    }))
+  }))
+  default = [
+    {
+      service = "allServices"
+      audit_log_configs = [
+        { log_type = "DATA_READ" },
+        { log_type = "DATA_WRITE" }
+      ]
+    },
+    {
+      service = "iam.googleapis.com"
+      audit_log_configs = [
+        { log_type = "ADMIN_READ" },
+        { log_type = "DATA_WRITE" }
+      ]
+    }
+  ]
+}

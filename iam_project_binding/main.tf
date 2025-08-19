@@ -21,23 +21,16 @@ data "google_iam_policy" "policy" {
     }
   }
 
-  audit_config {
-    service = "allServices"
-    audit_log_configs {
-      log_type = "DATA_READ"
-    }
-    audit_log_configs {
-      log_type = "DATA_WRITE"
-    }
-  }
-
-  audit_config {
-    service = "iam.googleapis.com"
-    audit_log_configs {
-      log_type = "ADMIN_READ"
-    }
-    audit_log_configs {
-      log_type = "DATA_WRITE"
+  dynamic "audit_config" {
+    for_each = var.audit_configs
+    content {
+      service = audit_config.value.service
+      dynamic "audit_log_configs" {
+        for_each = audit_config.value.audit_log_configs
+        content {
+          log_type = audit_log_configs.value.log_type
+        }
+      }
     }
   }
 }
