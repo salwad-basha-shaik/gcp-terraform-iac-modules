@@ -4,13 +4,13 @@ variable "project_id" {
 }
 
 variable "bindings" {
-  description = "IAM bindings in the format [{role = ..., members = [...], condition = {title, description, expression}}, ...]. The condition block is optional. If not specified, it will be omitted."
+  description = "IAM bindings in the format [{role = ..., members = [...], condition = {title, description?, expression}}, ...]. The condition block and description field are optional. If not specified, they will be null."
   type = list(object({
     role    = string
     members = list(string)
     condition = optional(object({
       title       = string
-      description = string
+      description = optional(string, null)
       expression  = string
     }), null)
   }))
