@@ -1,5 +1,6 @@
-resource "google_folder_iam_policy" "policy" {
-  folder     = var.folder_id
+
+resource "google_project_iam_policy" "policy" {
+  project      = var.project_id
   policy_data = data.google_iam_policy.policy.policy_data
 }
 
@@ -9,6 +10,15 @@ data "google_iam_policy" "policy" {
     content {
       role    = binding.value.role
       members = binding.value.members
+
+      dynamic "condition" {
+        for_each = try([binding.value.condition], [])
+        content {
+          title       = condition.value.title
+          description = condition.value.description
+          expression  = condition.value.expression
+        }
+      }
     }
   }
 }
