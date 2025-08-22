@@ -3,7 +3,7 @@ variable "role_id" {
   description = "ID of the Custom Role."
 }
 
-variable "role_name" {
+variable "title" {
   type        = string
   description = "Human-readable name of the Custom Role, defaults to role_id."
   default     = ""
@@ -54,3 +54,4 @@ variable "parent_type" {
     error_message = "Invalid parent_type. Must be either 'org' or 'project'."
   }
 }
+
