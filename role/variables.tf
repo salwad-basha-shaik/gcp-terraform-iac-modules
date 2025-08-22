@@ -3,13 +3,13 @@ variable "role_id" {
   description = "ID of the Custom Role."
 }
 
-variable "title" {
+variable "role_name" {
   type        = string
-  description = "Human-readable title of the Custom Role, defaults to role_id."
+  description = "Human-readable name of the Custom Role, defaults to role_id."
   default     = ""
 }
 
-variable "base_roles" {
+variable "roles" {
   type        = list(string)
   description = "List of base predefined roles to use to compose custom role."
   default     = []
@@ -39,13 +39,18 @@ variable "stages" {
   default     = "GA"
 }
 
-variable "target_id" {
+variable "parent_id" {
   type        = string
   description = "Variable for project or organization ID."
 }
 
-variable "target_level" {
+variable "parent_type" {
   type        = string
-  description = "String variable to denote if custom role being created is at project or organization level."
+  description = "String variable to denote if custom role is at project or organization level."
   default     = "project"
+
+  validation {
+    condition     = contains(["org", "project"], var.parent_type)
+    error_message = "Invalid parent_type. Must be either 'org' or 'project'."
+  }
 }
