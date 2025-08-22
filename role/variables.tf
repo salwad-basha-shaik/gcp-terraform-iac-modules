@@ -3,7 +3,7 @@ variable "role_id" {
   description = "ID of the Custom Role."
 }
 
-variable "title" {
+variable "role_name" {
   type        = string
   description = "Human-readable name of the Custom Role, defaults to role_id."
   default     = ""

@@ -21,7 +21,7 @@ resource "google_organization_iam_custom_role" "org-custom-role" {
 
   org_id      = var.parent_id
   role_id     = var.role_id
-  title       = var.title == "" ? var.role_id : var.title
+  title       = var.role_name == "" ? var.role_id : var.role_name
   description = var.description
   permissions = local.permissions
 }
@@ -31,7 +31,7 @@ resource "google_project_iam_custom_role" "project-custom-role" {
 
   project     = var.parent_id
   role_id     = var.role_id
-  title       = var.title == "" ? var.role_id : var.title
+  title       = var.role_name == "" ? var.role_id : var.role_name
   description = var.description
   permissions = local.permissions
 }
