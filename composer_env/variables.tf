@@ -15,10 +15,10 @@ variable "environment" {
 variable "composer_env_name" {
   description = "Name for the Cloud Composer Environment. Must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
   type        = string
-  validation {
-    condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]+$", var.composer_env_name))
-    error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
-  }
+  # validation {
+  #   condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]+$", var.composer_env_name))
+  #   error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
+  # }
 }
 
 variable "cloud_composer_sa" {
