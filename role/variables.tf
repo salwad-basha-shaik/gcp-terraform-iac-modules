@@ -33,12 +33,6 @@ variable "description" {
   default     = ""
 }
 
-variable "stages" {
-  type        = string
-  description = "The current launch stage of the role. Defaults to GA."
-  default     = "GA"
-}
-
 variable "parent_id" {
   type        = string
   description = "Variable for project or organization ID."
