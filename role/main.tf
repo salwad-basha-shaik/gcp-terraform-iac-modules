@@ -38,6 +38,6 @@ resource "google_project_iam_custom_role" "project-custom-role" {
   description = var.description
   permissions = local.permissions
   lifecycle {
-    ignore_changes = [stage, description]
+    ignore_changes = [stage]
   }
 }
