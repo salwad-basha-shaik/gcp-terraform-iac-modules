@@ -226,11 +226,11 @@ resource "google_composer_environment" "composer_env" {
 
 }
 
-resource "null_resource" "post_environment_setup" {
-  depends_on = [google_composer_environment.composer_env]
+# resource "null_resource" "post_environment_setup" {
+#   depends_on = [google_composer_environment.composer_env]
 
-  provisioner "local-exec" {
-    command = "python3 scripts/post_environment_setup.py --airflow_uri=${google_composer_environment.composer_env.config[0].airflow_uri}"
-  }
-}
+#   provisioner "local-exec" {
+#     command = "python3 scripts/post_environment_setup.py --airflow_uri=${google_composer_environment.composer_env.config[0].airflow_uri}"
+#   }
+# }
 

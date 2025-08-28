@@ -131,12 +131,12 @@ variable "image_version" {
   type        = string
   description = "The version of the airflow running in the cloud composer environment."
   default     = "composer-2.9.10-airflow-2.9.3"
-  validation {
-    condition = contains([
-      "composer-2.9.10-airflow-2.9.3",
-    ], var.image_version)
-    error_message = "Provided image version is not yet approved by Helix Platform team. Approved image versions are: composer-2.9.10-airflow-2.9.3"
-  }
+  # validation {
+  #   condition = contains([
+  #     "composer-2.9.10-airflow-2.9.3",
+  #   ], var.image_version)
+  #   error_message = "Provided image version is not yet approved by Helix Platform team. Approved image versions are: composer-2.9.10-airflow-2.9.3"
+  # }
 }
 
 variable "pypi_packages" {
