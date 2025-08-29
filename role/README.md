@@ -12,57 +12,50 @@ No requirements.
 ## Example
 
 ```hcl
+
 for project level custom role creation:
-locals {
-  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
-  project      = local.project_vars.locals.project_id
-}
-
-
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/custom_roles_with_roles?ref=main"
-}
-include {
-  path = find_in_parent_folders()
-}
-inputs = {
-  target_level         = "project"
-  target_id            = local.project
-  role_id              = "custom_role_id_testing"
-  title                = "Custom Role testing Title"
-  description          = "Custom Role testing Description"
-  base_roles           = ["roles/iam.serviceAccountAdmin"]
-  permissions          = ["iam.roles.list", "iam.roles.create", "iam.roles.delete"]
-  excluded_permissions = ["iam.serviceAccounts.setIamPolicy","iam.serviceAccounts.delete"]
-}
+parent_type: project  # Where the role is created — 'org' means organization-level, 'project' means project-level.
+parent_id: "protostar-uat" # The organization ID or project ID where the role is created.
+role_id: "Customreadwritenodelete" # The unique ID used to identify the role in GCP.
+role_name: "role_gtc_no_delete" # A readable name for the role. Often the same as role_id.
+description: "Created on: 2021-05-04 Based on: read/write/nodelete" # A short description of what the role is for.
+permissions: # The list of permissions this role gives access to.
+  - storage.buckets.get
+  - storage.objects.create
+  - storage.objects.list
+labels: # Tags to help organize and identify the role.
+    application: "ccoe"
+    data-classification: "internal"
+    department: "cloud"
+    owner: "vnarayanan-equinix-com"
+    team-email: "global-it-cloudops-equinix-com"
+excluded_permissions: [] # Permissions you want to exclude from the role.
+roles: [] # Existing roles you want to use as a base to build this custom role.
 
 ```
 ```hcl
 for org level custom role creation:
 
-locals {
-  project_vars = can(file("${get_terragrunt_dir()}/project.hcl")) ? read_terragrunt_config("project.hcl") : read_terragrunt_config(find_in_parent_folders("project.hcl"))
-  project      = local.project_vars.locals.project_id
-}
+parent_type: org  # Where the role is created — 'org' means organization-level, 'project' means project-level.
+parent_id: "177206826703" # The organization ID or project ID where the role is created.
+role_id: "Eqx_Bq_Read_Write" # The unique ID used to identify the role in GCP.
+role_name: "Custom Eqx_Bq_Read_Write" # A readable name for the role. Often the same as role_id.
+description: "Created on: 2025-01-07 Based on: Eqx_Bq_Read_Write" # A short description of what the role is for.
+permissions: # The list of permissions this role gives access to.
+  - bigquery.bireservations.get
+  - bigquery.bireservations.update
+  - bigquery.capacityCommitments.create
+  - dataform.releaseConfigs.get
+  - dataform.releaseConfigs.list
 
-
-terraform {
-  source = "git::https://${get_env("GITHUB_USER", "")}:${get_env("GITHUB_TOKEN", "")}@github.com/equinix-enterpriseapps/eqx-gcp-iac-modules.git//iam/custom_roles_with_roles?ref=main"
-}
-include {
-  path = find_in_parent_folders()
-}
-inputs = {
-  target_level         = "org"
-  target_id            = local.project
-  role_id              = "custom_role_id_testing_org"
-  title                = "Custom Role testing org"
-  description          = "Custom Role testing Description"
-  base_roles           = ["roles/bigquery.jobUser","roles/bigquery.dataOwner"]
-  permissions          = ["iam.roles.list", "iam.roles.create"]
-  excluded_permissions = ["bigquery.jobs.create","bigquery.datasets.delete"]
-}
-
+labels: # Tags to help organize and identify the role.
+    application: "ccoe"
+    data-classification: "internal"
+    department: "cloud"
+    owner: "vnarayanan-equinix-com"
+    team-email: "global-it-cloudops-equinix-com"
+excluded_permissions: [] # Permissions you want to exclude from the role.
+roles: [] # Existing roles you want to use as a base to build this custom role.
 
 ```
 
@@ -79,15 +72,14 @@ inputs = {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_base_roles"></a> [base\_roles](#input\_base\_roles) | List of base predefined roles to use to compose custom role. | `list(string)` | `[]` | no |
 | <a name="input_description"></a> [description](#input\_description) | Description of Custom role. | `string` | `""` | no |
 | <a name="input_excluded_permissions"></a> [excluded\_permissions](#input\_excluded\_permissions) | List of permissions to exclude from custom role. | `list(string)` | `[]` | no |
-| <a name="input_permissions"></a> [permissions](#input\_permissions) | IAM permissions assigned to Custom Role. | `list(string)` | n/a | yes |
+| <a name="input_parent_id"></a> [parent\_id](#input\_parent\_id) | Variable for project or organization ID. | `string` | n/a | yes |
+| <a name="input_parent_type"></a> [parent\_type](#input\_parent\_type) | String variable to denote if custom role is at project or organization level. | `string` | `"project"` | no |
+| <a name="input_permissions"></a> [permissions](#input\_permissions) | IAM permissions assigned to Custom Role. | `list(string)` | `[]` | no |
 | <a name="input_role_id"></a> [role\_id](#input\_role\_id) | ID of the Custom Role. | `string` | n/a | yes |
-| <a name="input_stage"></a> [stage](#input\_stage) | The current launch stage of the role. Defaults to GA. | `string` | `"GA"` | no |
-| <a name="input_target_id"></a> [target\_id](#input\_target\_id) | Variable for project or organization ID. | `string` | n/a | yes |
-| <a name="input_target_level"></a> [target\_level](#input\_target\_level) | String variable to denote if custom role being created is at project or organization level. | `string` | `"project"` | no |
-| <a name="input_title"></a> [title](#input\_title) | Human-readable title of the Custom Role, defaults to role\_id. | `string` | `""` | no |
+| <a name="input_role_name"></a> [role\_name](#input\_role\_name) | Human-readable name of the Custom Role, defaults to role\_id. | `string` | `""` | no |
+| <a name="input_roles"></a> [roles](#input\_roles) | List of base predefined roles to use to compose custom role. | `list(string)` | `[]` | no |
 
 ## Outputs
 
