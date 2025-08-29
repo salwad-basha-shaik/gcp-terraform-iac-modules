@@ -1,0 +1,36 @@
+resource "google_folder_iam_policy" "policy" {
+  folder      = "folders/${var.folder_id}"
+  policy_data = data.google_iam_policy.policy.policy_data
+}
+
+data "google_iam_policy" "policy" {
+  dynamic "binding" {
+    for_each = var.bindings
+    content {
+      role    = binding.value.role
+      members = binding.value.members
+
+      dynamic "condition" {
+        for_each = binding.value.condition != null ? [binding.value.condition] : []
+        content {
+          title       = condition.value.title
+          description = condition.value.description
+          expression  = condition.value.expression
+        }
+      }
+    }
+  }
+
+  dynamic "audit_config" {
+    for_each = length(var.audit_configs) > 0 ? var.audit_configs : []
+    content {
+      service = audit_config.value.service
+      dynamic "audit_log_configs" {
+        for_each = audit_config.value.audit_log_configs
+        content {
+          log_type = audit_log_configs.value.log_type
+        }
+      }
+    }
+  }
+}
