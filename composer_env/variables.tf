@@ -15,10 +15,10 @@ variable "environment" {
 variable "composer_env_name" {
   description = "Name for the Cloud Composer Environment. Must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
   type        = string
-  # validation {
-  #   condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]+$", var.composer_env_name))
-  #   error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
-  # }
+  validation {
+    condition     = can(regex("^helix-[a-zA-Z0-9-]+-composer-[a-zA-Z]+[0-9]+$", var.composer_env_name))
+    error_message = "composer_env_name must start with 'helix-', contain '-composer-', and end with an alphabetic name followed by one or more digits (e.g., helix-platform-composer-poc02)."
+  }
 }
 
 variable "cloud_composer_sa" {
@@ -131,12 +131,12 @@ variable "image_version" {
   type        = string
   description = "The version of the airflow running in the cloud composer environment."
   default     = "composer-2.9.10-airflow-2.9.3"
-  # validation {
-  #   condition = contains([
-  #     "composer-2.9.10-airflow-2.9.3",
-  #   ], var.image_version)
-  #   error_message = "Provided image version is not yet approved by Helix Platform team. Approved image versions are: composer-2.9.10-airflow-2.9.3"
-  # }
+  validation {
+    condition = contains([
+      "composer-2.9.10-airflow-2.9.3",
+    ], var.image_version)
+    error_message = "Provided image version is not yet approved by Helix Platform team. Approved image versions are: composer-2.9.10-airflow-2.9.3"
+  }
 }
 
 variable "pypi_packages" {
