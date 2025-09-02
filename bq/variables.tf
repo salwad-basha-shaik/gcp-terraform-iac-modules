@@ -99,11 +99,6 @@ variable "access" {
   }]
 }
 
-  default = [{
-    role          = "roles/bigquery.dataOwner"
-    special_group = "projectOwners"
-  }]
-}
 
 variable "default_table_expiration_ms" {
   description = "TTL of tables using the dataset in MS"
