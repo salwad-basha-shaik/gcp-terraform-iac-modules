@@ -25,18 +25,4 @@ resource "google_bigquery_dataset" "dataset" {
       special_group  = try(access.value.special_group, null)
     }
   }
-
-  # This block is for authorized datasets.
-  # The dataset and target_types arguments must be nested within the 'access' block.
-  dynamic "access" {
-    for_each = var.authorized_datasets
-    content {
-      # The `dataset` and `target_types` blocks are correctly nested here.
-      dataset {
-        project_id = access.value.project_id
-        dataset_id = access.value.dataset_id
-      }
-      target_types = ["VIEWS"]
-    }
-  }
 }
