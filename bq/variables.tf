@@ -99,5 +99,16 @@ variable "access" {
   }]
 }
 
+variable "default_table_expiration_ms" {
+  description = "TTL of tables using the dataset in MS"
+  type        = number
+  default     = null
+}
+
+variable "max_time_travel_hours" {
+  description = "Defines the time travel window in hours"
+  type        = number
+  default     = null
+}
 
 
