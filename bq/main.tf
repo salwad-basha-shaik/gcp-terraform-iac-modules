@@ -25,4 +25,15 @@ resource "google_bigquery_dataset" "dataset" {
       special_group  = access.value.special_group
     }
   }
+
+  dynamic "access" {
+    for_each = var.authorized_datasets
+    content {
+      dataset {
+        project_id = access.value.project_id
+        dataset_id = access.value.dataset_id
+      }
+      target_types = ["VIEWS"]
+    }
+  }
 }
