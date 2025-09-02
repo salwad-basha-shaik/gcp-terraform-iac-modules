@@ -1,3 +1,7 @@
+variable "create_dataset" {
+  type    = bool
+  default = true
+}
 
 variable "dataset_id" {
   description = "Unique ID for the dataset being provisioned."
@@ -64,26 +68,20 @@ variable "max_time_travel_hours" {
   default     = null
 }
 
-variable "access_roles" {
-  type = list(object({
-    role          = string
-    user_by_email = optional(string)
-    group_by_email = optional(string)
-    domain        = optional(string)
-    special_group = optional(string)
-  }))
+variable "roles" {
+  description = "An array of objects that define dataset access for one or more entities."
+  type        = any
   default     = []
-  description = "List of IAM role assignments for the dataset. Each object specifies a role and one type of member (user_by_email, group_by_email, domain, or special_group)."
 }
 
 variable "authorized_views" {
+  description = "An array of views to give authorize for the dataset"
   type = list(object({
-    project_id = string
-    dataset_id = string
-    table_id   = string
+    dataset_id = string,
+    project_id = string,
+    table_id   = string # this is the view id, but we keep table_id to stay consistent as the resource
   }))
-  default     = []
-  description = "List of authorized views to grant access to the dataset. Each object specifies the project_id, dataset_id, and table_id (view ID) of the view to authorize."
+  default = []
 }
 
 variable "authorized_datasets" {
