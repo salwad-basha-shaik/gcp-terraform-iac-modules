@@ -1,22 +1,21 @@
 locals {
-
   iam_to_primitive = {
-    "roles/bigquery.dataOwner" : "OWNER"
-    "roles/bigquery.dataEditor" : "WRITER"
-    "roles/bigquery.dataViewer" : "READER"
+    "roles/bigquery.dataOwner"  = "OWNER"
+    "roles/bigquery.dataEditor" = "WRITER"
+    "roles/bigquery.dataViewer" = "READER"
   }
 }
 
 resource "google_bigquery_dataset" "dataset" {
-  dataset_id                  = var.dataset_id
-  friendly_name               = var.dataset_name
-  description                 = var.description
-  location                    = var.location
-  delete_contents_on_destroy  = var.delete_contents_on_destroy
-  default_table_expiration_ms = var.default_table_expiration_ms
-  max_time_travel_hours       = var.max_time_travel_hours
-  project                     = var.project_id
-  labels                      = var.labels
+  dataset_id                   = var.dataset_id
+  friendly_name                = var.dataset_name
+  description                  = var.description
+  location                     = var.location
+  delete_contents_on_destroy   = var.delete_contents_on_destroy
+  default_table_expiration_ms  = var.default_table_expiration_ms
+  max_time_travel_hours        = var.max_time_travel_hours
+  project                      = var.project_id
+  labels                       = var.labels
 
   dynamic "default_encryption_configuration" {
     for_each = var.encryption_key == null ? [] : [var.encryption_key]
@@ -28,23 +27,31 @@ resource "google_bigquery_dataset" "dataset" {
   dynamic "access" {
     for_each = var.access
     content {
-      role = lookup(local.iam_to_primitive, access.value.role, access.value.role)
-      domain         = lookup(access.value, "domain", "")
-      group_by_email = lookup(access.value, "group_by_email", "")
-      user_by_email  = lookup(access.value, "user_by_email", "")
-      special_group  = lookup(access.value, "special_group", "")
+      role           = lookup(local.iam_to_primitive, access.value.role, access.value.role)
+      domain         = try(access.value.domain, null)
+      group_by_email = try(access.value.group_by_email, null)
+      user_by_email  = try(access.value.user_by_email, null)
+      special_group  = try(access.value.special_group, null)
 
       dynamic "view" {
-        for_each = contains(keys(access.value), "view") ? [access.value.view] : []
+        for_each = access.value.view != null ? [access.value.view] : []
         content {
-          project_id = view.value.project_id
-          dataset_id = view.value.dataset_id
-          table_id   = view.value.table_id
+          project_id = try(view.value.project_id, null)
+          dataset_id = try(view.value.dataset_id, null)
+          table_id   = try(view.value.table_id, null)
+        }
+      }
+
+      dynamic "dataset" {
+        for_each = access.value.dataset != null ? [access.value.dataset] : []
+        content {
+          dataset {
+            project_id = try(dataset.value.dataset.project_id, null)
+            dataset_id = try(dataset.value.dataset.dataset_id, null)
+          }
+          target_types = try(dataset.value.target_types, [])
         }
       }
     }
   }
 }
-
-
-

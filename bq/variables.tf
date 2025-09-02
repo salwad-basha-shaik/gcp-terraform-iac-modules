@@ -89,9 +89,15 @@ variable "access" {
         project_id = string
         dataset_id = string
       })
-      target_types = list(string) # e.g. ["VIEWS"]
+      target_types = list(string)
     }))
   }))
+
+  default = [{
+    role          = "roles/bigquery.dataOwner"
+    special_group = "projectOwners"
+  }]
+}
 
   default = [{
     role          = "roles/bigquery.dataOwner"
