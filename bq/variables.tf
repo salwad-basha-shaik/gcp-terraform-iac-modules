@@ -53,49 +53,6 @@ variable "encryption_key" {
 variable "labels" {
   description = "Instance network tags for firewall rule targets."
   type        = map(string)
-  validation {
-    condition = contains(keys(var.labels), "costcenter")  && contains(keys(var.labels), "department") && contains(keys(var.labels), "projectcode") && contains(keys(var.labels), "projectname") && contains(keys(var.labels), "environment") && contains(keys(var.labels), "application") && contains(keys(var.labels), "application-role") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version")
-    error_message = "Labels must include  'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
-  }
-}
-
-#  description = <<EOT
-#An array of objects that define dataset access for one or more entities.
-
-#Supported identity types:
-#- domain: A domain to grant access to.
-#- group_by_email: An email address of a Google Group to grant access to.
-#- user_by_email: An email address of a user to grant access to.
-#- special_group: A special group to grant access to.
-#- view: An authorized view that can access this dataset.
-#- dataset: An authorized dataset that can access views in this dataset.
-
-#At least one OWNER access is required.
-
-variable "access" {
-  type = list(object({
-    role           = optional(string)
-    domain         = optional(string)
-    group_by_email = optional(string)
-    user_by_email  = optional(string)
-    special_group  = optional(string)
-    view = optional(object({
-      project_id = string
-      dataset_id = string
-      table_id   = string
-    }))
-    dataset = optional(object({
-      dataset = object({
-        project_id = string
-        dataset_id = string
-      })
-      target_types = list(string)
-    }))
-  }))
-  default = [{
-    role          = "roles/bigquery.dataOwner"
-    special_group = "projectOwners"
-  }]
 }
 
 
@@ -111,4 +68,28 @@ variable "max_time_travel_hours" {
   default     = null
 }
 
+variable "roles" {
+  description = "An array of objects that define dataset access for one or more entities."
+  type        = any
+  default     = []
+}
+
+variable "authorized_views" {
+  description = "An array of views to give authorize for the dataset"
+  type = list(object({
+    dataset_id = string,
+    project_id = string,
+    table_id   = string # this is the view id, but we keep table_id to stay consistent as the resource
+  }))
+  default = []
+}
+
+variable "authorized_datasets" {
+  description = "An array of datasets to be authorized on the dataset"
+  type = list(object({
+    dataset_id = string,
+    project_id = string,
+  }))
+  default = []
+}
 

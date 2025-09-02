@@ -1,8 +1,23 @@
 locals {
+  role_keys = [
+    for role in var.roles :
+    join("_", compact([
+      role["role"],
+      lookup(role, "domain", null),
+      lookup(role, "group_by_email", null),
+      lookup(role, "user_by_email", null),
+      lookup(role, "special_group", null)
+    ]))
+  ]
+  roles    = zipmap(local.role_keys, var.roles)
+  views    = { for view in var.authorized_views : "${view["project_id"]}_${view["dataset_id"]}_${view["table_id"]}" => view }
+  datasets = { for dataset in var.authorized_datasets : "${dataset["project_id"]}_${dataset["dataset_id"]}" => dataset }
+  routines = { for routine in var.authorized_routines : "${routine["project_id"]}_${routine["dataset_id"]}_${routine["routine_id"]}" => routine }
+
   iam_to_primitive = {
-    "roles/bigquery.dataOwner"  = "OWNER"
-    "roles/bigquery.dataEditor" = "WRITER"
-    "roles/bigquery.dataViewer" = "READER"
+    "roles/bigquery.dataOwner" : "OWNER"
+    "roles/bigquery.dataEditor" : "WRITER"
+    "roles/bigquery.dataViewer" : "READER"
   }
 }
 
@@ -23,35 +38,43 @@ resource "google_bigquery_dataset" "dataset" {
       kms_key_name = var.encryption_key
     }
   }
+}
 
-  dynamic "access" {
-    for_each = var.access
-    content {
-      role           = lookup(local.iam_to_primitive, access.value.role, access.value.role)
-      domain         = try(access.value.domain, null)
-      group_by_email = try(access.value.group_by_email, null)
-      user_by_email  = try(access.value.user_by_email, null)
-      special_group  = try(access.value.special_group, null)
 
-      dynamic "view" {
-        for_each = access.value.view != null ? [access.value.view] : []
-        content {
-          project_id = try(view.value.project_id, null)
-          dataset_id = try(view.value.dataset_id, null)
-          table_id   = try(view.value.table_id, null)
-        }
-      }
+resource "google_bigquery_dataset_access" "authorized_view" {
+  for_each   = local.views
+  dataset_id = var.dataset_id
+  project    = var.project_id
+  view {
+    project_id = each.value.project_id
+    dataset_id = each.value.dataset_id
+    table_id   = each.value.table_id
+  }
+}
 
-      dynamic "dataset" {
-        for_each = access.value.dataset != null ? [access.value.dataset] : []
-        content {
-          dataset {
-            project_id = try(dataset.value.dataset.project_id, null)
-            dataset_id = try(dataset.value.dataset.dataset_id, null)
-          }
-          target_types = try(dataset.value.target_types, [])
-        }
-      }
+resource "google_bigquery_dataset_access" "access_role" {
+  for_each   = local.roles
+  dataset_id = var.dataset_id
+  project    = var.project_id
+  # BigQuery API converts IAM to primitive roles in its backend.
+  # This causes Terraform to show a diff on every plan that uses IAM equivalent roles.
+  # Thus, do the conversion between IAM to primitive role here to prevent the diff.
+  role           = lookup(local.iam_to_primitive, each.value.role, each.value.role)
+  domain         = lookup(each.value, "domain", null)
+  group_by_email = lookup(each.value, "group_by_email", null)
+  user_by_email  = lookup(each.value, "user_by_email", null)
+  special_group  = lookup(each.value, "special_group", null)
+}
+
+resource "google_bigquery_dataset_access" "authorized_dataset" {
+  for_each   = local.datasets
+  dataset_id = var.dataset_id
+  project    = var.project_id
+  dataset {
+    dataset {
+      project_id = each.value.project_id
+      dataset_id = each.value.dataset_id
     }
+    target_types = ["VIEWS"]
   }
 }
