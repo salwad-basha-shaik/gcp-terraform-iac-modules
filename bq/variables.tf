@@ -87,8 +87,9 @@ variable "authorized_views" {
 
 variable "authorized_datasets" {
   type = list(object({
-    project_id = string
-    dataset_id = string
+    project_id   = string
+    dataset_id   = string
+    target_types = optional(list(string)) # <-- Add this line
   }))
   default     = []
   description = "List of datasets to be authorized. Views within these datasets are granted access to the tables in this dataset."
