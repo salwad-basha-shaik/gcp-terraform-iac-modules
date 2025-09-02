@@ -74,7 +74,7 @@ variable "labels" {
 
 variable "access" {
   type = list(object({
-    role           = string
+    role           = optional(string)
     domain         = optional(string)
     group_by_email = optional(string)
     user_by_email  = optional(string)
@@ -92,7 +92,6 @@ variable "access" {
       target_types = list(string)
     }))
   }))
-
   default = [{
     role          = "roles/bigquery.dataOwner"
     special_group = "projectOwners"
