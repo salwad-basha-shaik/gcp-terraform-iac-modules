@@ -50,6 +50,7 @@ resource "google_bigquery_dataset_access" "authorized_view" {
     dataset_id = each.value.dataset_id
     table_id   = each.value.table_id
   }
+  depends_on = [google_bigquery_dataset.dataset]
 }
 
 resource "google_bigquery_dataset_access" "access_role" {
@@ -64,6 +65,7 @@ resource "google_bigquery_dataset_access" "access_role" {
   group_by_email = lookup(each.value, "group_by_email", null)
   user_by_email  = lookup(each.value, "user_by_email", null)
   special_group  = lookup(each.value, "special_group", null)
+  depends_on = [google_bigquery_dataset.dataset]
 }
 
 resource "google_bigquery_dataset_access" "authorized_dataset" {
@@ -77,4 +79,5 @@ resource "google_bigquery_dataset_access" "authorized_dataset" {
     }
     target_types = ["VIEWS"]
   }
+  depends_on = [google_bigquery_dataset.dataset]
 }
