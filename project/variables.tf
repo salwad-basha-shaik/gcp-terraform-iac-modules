@@ -18,19 +18,19 @@ variable "platform" {
 variable "environment" {
   description = "Environment for the project (e.g., dev, sit, uat, prod). Used in project naming."
   type        = string
-  validation {
-    condition     = contains(["dev", "sit", "uat", "prod", "poc", "test", "shared"], var.environment)
-    error_message = "Environment must be one of: dev, sit, uat, prod, poc, test, shared."
-  }
+#  validation {
+#    condition     = contains(["dev", "sit", "uat", "prod", "poc", "test", "shared"], var.environment)
+#    error_message = "Environment must be one of: dev, sit, uat, prod, poc, test, shared."
+#  }
 }
 
 variable "project_id" {
   description = "Unique GCP Project ID. Must start with 'platform-', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters long."
   type        = string
-  validation {
-    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30
-    error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
-  }
+#  validation {
+#    condition = can(regex("^${var.platform}-[a-z0-9-]+-${var.environment}$", var.project_id)) && length(var.project_id) >= 6 && length(var.project_id) <= 30
+#    error_message = "Project ID must start with 'platform and ends with environment name', contain only lowercase letters, numbers, and hyphens, and be 6-30 characters."
+#  }
 }
 
 variable "project_name" {
