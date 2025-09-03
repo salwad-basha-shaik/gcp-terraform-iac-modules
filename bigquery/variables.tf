@@ -39,12 +39,6 @@ variable "project_id" {
   type        = string
 }
 
-variable "encryption_key" {
-  description = "Default encryption key to apply to the dataset. Defaults to null (Google-managed)."
-  type        = string
-  default     = null
-}
-
 variable "labels" {
   description = "Instance network tags for firewall rule targets."
   type        = map(string)
@@ -93,5 +87,33 @@ variable "authorized_datasets" {
     target_types = list(string)
   }))
   default = []
+}
+variable "default_partition_expiration_ms" {
+  description = "The default partition expiration for all partitioned tables in the dataset, in MS"
+  type        = number
+  default     = null
+}
+
+variable "resource_tags" {
+  description = "A map of resource tags to add to the dataset"
+  type        = map(string)
+  default     = {}
+}
+
+variable "storage_billing_model" {
+  description = "Specifies the storage billing model for the dataset. Set this flag value to LOGICAL to use logical bytes for storage billing, or to PHYSICAL to use physical bytes instead. LOGICAL is the default if this flag isn't specified."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.storage_billing_model == null || var.storage_billing_model == "LOGICAL" || var.storage_billing_model == "PHYSICAL"
+    error_message = "storage_billing_model must be null, \"LOGICAL\" or \"PHYSICAL\"."
+  }
+}
+
+variable "delete_contents_on_destroy" {
+  description = "(Optional) If set to true, delete all the tables in the dataset when destroying the resource; otherwise, destroying the resource will fail if tables are present."
+  type        = bool
+  default     = null
 }
 
