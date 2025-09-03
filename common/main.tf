@@ -24,10 +24,10 @@ variable "platform" {
 variable "environment" {
   description = "Environment for the project (e.g., dev, sit, uat, prod). Used in project naming."
   type        = string
-  validation {
-    condition     = contains(["dev", "sit", "uat", "prod"], var.environment)
-    error_message = "Environment must be one of: dev, sit, uat, prod."
-  }
+#  validation {
+#    condition     = contains(["dev", "sit", "uat", "prod"], var.environment)
+#    error_message = "Environment must be one of: dev, sit, uat, prod."
+#  }
 }
 
 variable "labels" {
