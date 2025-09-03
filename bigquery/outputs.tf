@@ -1,11 +1,4 @@
-output "dataset_id" {
-  value = google_bigquery_dataset.dataset.dataset_id
-}
-
-output "dataset_name" {
-  value = google_bigquery_dataset.dataset.dataset_id
-}
-
-output "table_names" {
-  value = [for t in google_bigquery_table.table : t.table_id]
+output "dataset_self_link" {
+  value       = google_bigquery_dataset.dataset.self_link
+  description = "The self-link of the managed BigQuery dataset."
 }
