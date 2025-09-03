@@ -8,7 +8,6 @@ resource "google_bigquery_dataset" "dataset" {
   default_table_expiration_ms     = var.default_table_expiration_ms
   max_time_travel_hours           = var.max_time_travel_hours
   storage_billing_model           = var.storage_billing_model
-  project                         = var.project_id
   labels                          = var.labels
   resource_tags                   = var.resource_tags
   default_partition_expiration_ms = var.default_partition_expiration_ms
