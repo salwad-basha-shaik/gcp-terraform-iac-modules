@@ -25,7 +25,7 @@ resource "google_bigquery_dataset" "dataset" {
   }
   
   dynamic "access" {
-    for_each = var.access_roles
+    for_each = var.access_permissions
     content {
       role           = access.value.role
       user_by_email  = try(access.value.user_by_email, null)

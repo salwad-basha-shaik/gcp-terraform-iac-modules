@@ -57,7 +57,7 @@ variable "max_time_travel_hours" {
   default     = null
 }
 
-variable "access_roles" {
+variable "access_permissions" {
   type = list(object({
     role          = string
     user_by_email = optional(string)
