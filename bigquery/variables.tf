@@ -111,8 +111,3 @@ variable "storage_billing_model" {
   }
 }
 
-variable "resource_tags" {
-  description = "A map of resource tags to add to the dataset"
-  type        = map(string)
-  default     = {}
-}
