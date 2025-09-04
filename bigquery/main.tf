@@ -1,7 +1,16 @@
 resource "google_bigquery_dataset" "dataset" {
   project    = var.project_id
   dataset_id = var.dataset_id
-  location   = var.location
+  friendly_name                   = var.dataset_name
+  description                     = var.description
+  location                        = var.location
+  delete_contents_on_destroy      = var.delete_contents_on_destroy
+  default_table_expiration_ms     = var.default_table_expiration_ms
+  max_time_travel_hours           = var.max_time_travel_hours
+  storage_billing_model           = var.storage_billing_model
+  labels                          = var.labels
+  resource_tags                   = var.resource_tags
+  default_partition_expiration_ms = var.default_partition_expiration_ms
   
   # Manage both IAM roles and authorized views in the access block
   dynamic "access" {
@@ -16,7 +25,7 @@ resource "google_bigquery_dataset" "dataset" {
   }
   
   dynamic "access" {
-    for_each = var.access_roles
+    for_each = var.access_permissions
     content {
       role           = access.value.role
       user_by_email  = try(access.value.user_by_email, null)
