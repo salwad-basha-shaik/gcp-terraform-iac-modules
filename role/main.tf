@@ -24,6 +24,9 @@ resource "google_organization_iam_custom_role" "org-custom-role" {
   title       = var.role_name == "" ? var.role_id : var.role_name
   description = var.description
   permissions = local.permissions
+  lifecycle {
+    ignore_changes = [stage]
+  }
 }
 
 resource "google_project_iam_custom_role" "project-custom-role" {
@@ -34,4 +37,7 @@ resource "google_project_iam_custom_role" "project-custom-role" {
   title       = var.role_name == "" ? var.role_id : var.role_name
   description = var.description
   permissions = local.permissions
+  lifecycle {
+    ignore_changes = [stage]
+  }
 }
