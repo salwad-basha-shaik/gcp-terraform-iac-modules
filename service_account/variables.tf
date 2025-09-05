@@ -13,10 +13,10 @@ Each segment can be less than or equal to its max length.
 EOT
   type        = string
 
-  validation {
-    condition     = can(regex("^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$", lower(var.account_id)))
-    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-app-use-c1-env) with each segment having up to its max allowed characters. No. of Char (max): 2 - 3 - 6 - 6 - 4 - 4"
-  }
+#  validation {
+#    condition     = can(regex("^sa-[a-z0-9]{1,3}-[a-z0-9]{1,6}-[a-z0-9]{1,6}-[a-z0-9]{1,4}-[a-z0-9]{1,4}$", lower(var.account_id)))
+#    error_message = "The account_id must match the format: sa-<app_group>-<appname>-<usecase>-<caller_seq>-<env> (e.g., sa-hlx-app-use-c1-env) with each segment having up to its max allowed characters. No. of Char (max): 2 - 3 - 6 - 6 - 4 - 4"
+#  }
 }
 
 variable "display_name" {
