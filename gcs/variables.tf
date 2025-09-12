@@ -96,51 +96,27 @@ variable "encryption" {
 }
 
 variable "lifecycle_rules" {
-  description = "The bucket's Lifecycle Rules configuration."
+  description = "List of lifecycle rules for the bucket."
   type = list(object({
-    # Object with keys:
-    # - type - The type of the action of this Lifecycle Rule. Supported values: Delete and SetStorageClass.
-    # - storage_class - (Required if action type is SetStorageClass) The target Storage Class of objects affected by this Lifecycle Rule.
-    action = any
-
-    # Object with keys:
-    # - age - (Optional) Minimum age of an object in days to satisfy this condition.
-    # - created_before - (Optional) Creation date of an object in RFC 3339 (e.g. 2017-06-13) to satisfy this condition.
-    # - with_state - (Optional) Match to live and/or archived objects. Supported values include: "LIVE", "ARCHIVED", "ANY".
-    # - matches_storage_class - (Optional) Storage Class of objects to satisfy this condition. Supported values include: MULTI_REGIONAL, REGIONAL, NEARLINE, COLDLINE, STANDARD, DURABLE_REDUCED_AVAILABILITY.
-    # - matches_prefix - (Optional) One or more matching name prefixes to satisfy this condition.
-    # - matches_suffix - (Optional) One or more matching name suffixes to satisfy this condition
-    # - num_newer_versions - (Optional) Relevant only for versioned objects. The number of newer versions of an object to satisfy this condition.
-    condition = any
+    action = object({
+      type          = string
+      storage_class = optional(string)
+    })
+    condition = object({
+      age                        = optional(number)
+      created_before             = optional(string)
+      with_state                 = optional(string)
+      matches_storage_class      = optional(string)
+      matches_prefix             = optional(string)
+      matches_suffix             = optional(string)
+      num_newer_versions         = optional(number)
+      custom_time_before         = optional(string)
+      days_since_custom_time     = optional(number)
+      days_since_noncurrent_time = optional(number)
+      noncurrent_time_before     = optional(string)
+    })
   }))
-  default = [{
-    action = {
-      type = "SetStorageClass"
-      storage_class = "NEARLINE"
-    }
-    condition = {
-      age = 30
-    }
-  },
-  {
-    action = {
-      type = "SetStorageClass"
-      storage_class = "COLDLINE"
-    }
-    condition = {
-      age = 90
-    }
-  },
-  {
-    action = {
-      type = "SetStorageClass"
-      storage_class = "ARCHIVE"
-    }
-    condition = {
-      age = 365
-    }
-  }
-]
+  default = []
 }
 
 variable "log_bucket" {
