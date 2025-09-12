@@ -11,7 +11,9 @@ resource "google_bigquery_dataset" "dataset" {
   labels                          = var.labels
   resource_tags                   = var.resource_tags
   default_partition_expiration_ms = var.default_partition_expiration_ms
-  
+  lifecycle {
+    prevent_destroy = true
+  }
   # Manage both IAM roles and authorized views in the access block
   dynamic "access" {
     for_each = var.authorized_views
