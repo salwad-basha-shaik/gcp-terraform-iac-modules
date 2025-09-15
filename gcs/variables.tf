@@ -8,6 +8,11 @@ variable "environment" {
   type        = string
 }
 
+variable "platform" {
+  description = "Name of the platform to which the project belongs. Used in project naming."
+  type        = string
+}
+
 variable "project_id" {
   description = "The ID of the project to create the bucket in."
   type        = string
@@ -21,26 +26,12 @@ variable "location" {
 variable "storage_class" {
   description = "The Storage Class of the new bucket."
   type        = string
-  default     = null
-}
-
-# Define locals directly in this variables.tf file (alongside variable blocks)
-locals {
-  # NOTE: The path '../common/labels.yaml' is relative to THIS module's directory.
-  # This path is still fragile if your directory structure changes.
-  all_labels_from_yaml  = yamldecode(file("../common/labels.yaml"))
-  mandatory_labels_keys = local.all_labels_from_yaml.mandatory_labels_keys
+  default     = "STANDARD"
 }
 
 variable "labels" {
-  description = "A set of key/value label pairs to assign to the GCP project."
+  description = "Labels"
   type        = map(string)
-  default     = {}
-
-  validation {
-    condition     = length(var.labels) == 0 && length(local.mandatory_labels_keys) > 0 ? false : alltrue([for label_key in local.mandatory_labels_keys : contains(keys(var.labels), label_key)])
-    error_message = "Labels for the project must include all of the following: ${join(", ", local.mandatory_labels_keys)}. Please ensure all mandatory labels are provided."
-  }
 }
 
 variable "bucket_policy_only" {
@@ -62,11 +53,14 @@ variable "force_destroy" {
 }
 
 
-variable "iam_bindings" {
+variable "access_permissions" {
+  description = "List of access permissions for the GCS bucket. Each element is a map with a role and a list of members."
   type = list(object({
     role    = string
     members = list(string)
   }))
+  default = null
+  nullable = true
 }
 
 
@@ -170,5 +164,5 @@ variable "website" {
 variable "public_access_prevention" {
   description = "Prevents public access to a bucket. Acceptable values are inherited or enforced. If inherited, the bucket uses public access prevention, only if the bucket is subject to the public access prevention organization policy constraint."
   type        = string
-  default     = "inherited"
+  default     = "enforced"
 }
