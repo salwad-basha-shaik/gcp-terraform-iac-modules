@@ -1,5 +1,18 @@
 
 # --------------------------------------------------------------
+# Validation Checks
+# --------------------------------------------------------------
+module "validation" {
+  source              = "../common/"
+  labels              = var.labels
+  platform            = var.platform
+  environment         = var.environment
+  # bucket_name         = var.bucket_name
+  # storage_class       = var.storage_class
+ # access_permissions  = var.access_permissions
+}
+
+# --------------------------------------------------------------
 # Google Cloud Bucket Creation
 # --------------------------------------------------------------
 
@@ -11,10 +24,9 @@ resource "google_storage_bucket" "bucket" {
   uniform_bucket_level_access = var.bucket_policy_only
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
+  labels                      = var.labels
 
-  labels = merge(var.labels, {
-    environment = var.environment
-  })
+
 
   versioning {
     enabled = var.versioning
@@ -96,12 +108,18 @@ resource "google_storage_bucket" "bucket" {
 # IAM Role Bindings for the Bucket
 # --------------------------------------------------------------
 
-resource "google_storage_bucket_iam_binding" "bindings" {
-  for_each = {
-    for binding in var.iam_bindings : binding.role => binding
+data "google_iam_policy" "bucket" {
+  dynamic "binding" {
+    for_each = var.access_permissions != null ? var.access_permissions : []
+    content {
+      role    = binding.value.role
+      members = binding.value.members
+    }
   }
+}
 
-  bucket = google_storage_bucket.bucket.name
-  role   = each.value.role
-  members = each.value.members
+resource "google_storage_bucket_iam_policy" "policy" {
+  count       = var.access_permissions != null && length(var.access_permissions) > 0 ? 1 : 0
+  bucket      = google_storage_bucket.bucket.name
+  policy_data = data.google_iam_policy.bucket.policy_data
 }

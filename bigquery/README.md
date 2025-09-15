@@ -1,71 +1,81 @@
-# BigQuery Module
+# IAM Organization IAM Policy Module
 
-This Terraform module allows you to create and manage Google BigQuery resources, including datasets and tables. It is designed to be reusable and configurable through input variables.
+This module manages IAM policies for a GCP organization, supporting conditional bindings and audit logging configuration.
 
-## Prerequisites
+## Inputs
 
-- Ensure you have Terraform installed on your machine.
-- You must have a Google Cloud account and the necessary permissions to create BigQuery resources.
-- Set up Google Cloud SDK and authenticate using `gcloud auth login`.
+| Name           | Description                                                                 | Type         | Default | Required |
+|----------------|-----------------------------------------------------------------------------|--------------|---------|----------|
+| org_id         | The GCP organization ID                                                     | string       |         | yes      |
+| bindings       | List of IAM bindings. Each binding is an object with role, members, and optional condition (title, description, expression). | list(object) | []      | no       |
+| audit_configs  | List of audit configs, each with a service and a list of audit_log_configs. Each object must include audit_log_configs, even if empty. | list(object) | []      | no       |
 
-## Usage
-
-To use this module, include it in your Terraform configuration as follows:
+## Example bindings input
 
 ```hcl
-module "bigquery" {
-  source     = "path/to/your/module"
-  dataset_id = var.dataset_id
-  # Add other variables as needed
-}
+bindings = [
+  {
+    role    = "roles/viewer"
+    members = ["user:alice@example.com", "user:bob@example.com"]
+  },
+  {
+    role    = "roles/editor"
+    members = ["user:carol@example.com"]
+    condition = {
+      title       = "Expires soon"
+      description = "Access expires at end of month"
+      expression  = "request.time < timestamp('2025-08-31T23:59:59Z')"
+    }
+  }
+]
 ```
 
-## Input Variables
+## Example audit_configs input
 
-The following input variables are available for configuration:
-
-- `dataset_id`: (string) The ID of the dataset to create.
-- `location`: (string) The geographic location for the dataset.
-- `description`: (string) A description of the dataset.
-
-Refer to `variables.tf` for a complete list of input variables and their descriptions.
+```hcl
+audit_configs = [
+  {
+    service = "allServices"
+    audit_log_configs = [
+      { log_type = "DATA_READ" },
+      { log_type = "DATA_WRITE" }
+    ]
+  },
+  {
+    service = "iam.googleapis.com"
+    audit_log_configs = [
+      { log_type = "ADMIN_READ" },
+      { log_type = "DATA_WRITE" }
+    ]
+  }
+]
+```
 
 ## Outputs
 
-This module will return the following outputs:
+| Name              | Description                                 |
+|-------------------|---------------------------------------------|
+| policy_etag       | The etag of the created IAM policy          |
+| policy_id         | The ID of the IAM policy resource           |
+| policy_org_id     | The organization ID where the IAM policy applied |
+| policy_policy_data| The IAM policy data applied to the organization  |
 
-- `dataset_id`: The ID of the created dataset.
-- `table_names`: A list of names of the created tables.
-
-Refer to `outputs.tf` for more details on the outputs.
-
-## Examples
-
-Here are some example configurations for using this module:
-
-### Basic Example
+## Usage with Terragrunt
 
 ```hcl
-module "bigquery" {
-  source     = "path/to/your/module"
-  dataset_id = "my_dataset"
-  location   = "US"
-  description = "This is my BigQuery dataset."
+locals {
+  bindings = yamldecode(file("${get_terragrunt_dir()}/iam_bindings.yaml")).bindings
+  audit_configs = yamldecode(file("${get_terragrunt_dir()}/iam_audit_configs.yaml")).audit_configs
+}
+
+inputs = {
+  org_id        = "your-gcp-org-id"
+  bindings      = local.bindings
+  audit_configs = local.audit_configs
 }
 ```
 
-### Advanced Example
-
-```hcl
-module "bigquery" {
-  source     = "path/to/your/module"
-  dataset_id = "my_advanced_dataset"
-  location   = "EU"
-  description = "This dataset is used for advanced analytics."
-  # Additional variables can be added here
-}
-```
-
-## License
-
-This module is licensed under the MIT License. See the LICENSE file for more information.
+## Notes
+- All objects in `audit_configs` must include `audit_log_configs`, even if empty.
+- The `condition` block in `bindings` is optional.
+- Outputs provide details about the applied IAM policy.
