@@ -6,11 +6,18 @@ resource "google_bigquery_dataset" "this" {
 
   # IAM access permissions
   dynamic "access" {
-    for_each = var.access_permissions
+    for_each = flatten([
+      for perm in var.access_permissions : [
+        for member in perm.members : {
+          role   = perm.role
+          member = member
+        }
+      ]
+    ])
     content {
-      role           = access.value.role
-      user_by_email  = [for m in access.value.members : m if startswith(m, "user:")]
-      group_by_email = [for m in access.value.members : m if startswith(m, "group:")]
+      role = access.value.role
+      user_by_email  = startswith(access.value.member, "user:")  ? replace(access.value.member, "user:", "")  : null
+      group_by_email = startswith(access.value.member, "group:") ? replace(access.value.member, "group:", "") : null
     }
   }
 
