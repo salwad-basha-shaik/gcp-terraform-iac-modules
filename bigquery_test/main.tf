@@ -1,9 +1,8 @@
 locals {
-  # Safely flatten access_permissions into individual role-member mappings
   flattened_access_permissions = flatten([
     for entry in var.access_permissions : [
       for member in entry.members : (
-        length(split(member, ":")) == 2 ? {
+        can(regex("^[^:]+:.+$", member)) ? {
           role         = entry.role
           member_type  = split(member, ":")[0]
           member_value = split(member, ":")[1]
@@ -14,6 +13,7 @@ locals {
     ]
   ])
 }
+
 
 resource "google_bigquery_dataset" "dataset" {
   project                     = var.project_id
