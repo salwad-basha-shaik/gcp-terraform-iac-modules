@@ -6,13 +6,16 @@ locals {
           role         = entry.role
           member_type  = split(member, ":")[0]
           member_value = split(member, ":")[1]
-        } : (
-          throw("Invalid member format: '${member}'. Expected format 'type:value', e.g., 'user:someone@example.com'")
-        )
+        } : null
       )
     ]
   ])
+
+  valid_access_permissions = [
+    for item in local.flattened_access_permissions : item if item != null
+  ]
 }
+
 
 
 
@@ -49,7 +52,7 @@ resource "google_bigquery_dataset" "dataset" {
 
   # Flattened IAM access permissions
   dynamic "access" {
-    for_each = local.flattened_access_permissions
+    for_each = local.valid_access_permissions
     content {
       role = access.value.role
 
@@ -59,6 +62,7 @@ resource "google_bigquery_dataset" "dataset" {
       special_group  = access.value.member_type == "specialGroup" ? access.value.member_value : null
     }
   }
+
 
   # Authorized datasets
   dynamic "access" {
