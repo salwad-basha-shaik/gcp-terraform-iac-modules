@@ -62,12 +62,12 @@ variable "force_destroy" {
 }
 
 
-variable "iam_bindings" {
-  type = list(object({
-    role    = string
-    members = list(string)
-  }))
-}
+#variable "iam_bindings" {
+#  type = list(object({
+#    role    = string
+#    members = list(string)
+#  }))
+#}
 
 
 variable "retention_policy" {
