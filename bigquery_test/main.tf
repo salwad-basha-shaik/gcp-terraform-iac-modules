@@ -25,9 +25,6 @@ resource "google_bigquery_dataset" "dataset" {
   resource_tags                   = var.resource_tags
   default_partition_expiration_ms = var.default_partition_expiration_ms
 
-  lifecycle {
-    prevent_destroy = var.deletion_protection
-  }
 
   # Authorized views
   dynamic "access" {
