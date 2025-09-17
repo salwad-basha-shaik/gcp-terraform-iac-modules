@@ -80,33 +80,32 @@ dynamic "lifecycle_rule" {
       storage_class = lookup(lifecycle_rule.value.action, "storage_class", null)
     }
     condition {
-      # Only include fields that are explicitly provided and have non-null values
-      age                        = lookup(lifecycle_rule.value.condition, "age", null)
+      # Only include fields that are explicitly provided and have non-null/non-zero values
+      age                        = lookup(lifecycle_rule.value.condition, "age", null) != 0 ? lookup(lifecycle_rule.value.condition, "age", null) : null
       created_before             = lookup(lifecycle_rule.value.condition, "created_before", null) != "" ? lookup(lifecycle_rule.value.condition, "created_before", null) : null
       with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null) != "" ? lookup(lifecycle_rule.value.condition, "with_state", null) : null
-      num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null)
+      num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null) != 0 ? lookup(lifecycle_rule.value.condition, "num_newer_versions", null) : null
       custom_time_before         = lookup(lifecycle_rule.value.condition, "custom_time_before", null) != "" ? lookup(lifecycle_rule.value.condition, "custom_time_before", null) : null
-      days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null)
-      days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null)
+      days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null) != 0 ? lookup(lifecycle_rule.value.condition, "days_since_custom_time", null) : null
+      days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null) != 0 ? lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null) : null
       noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null) != "" ? lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null) : null
       is_live                    = lookup(lifecycle_rule.value.condition, "is_live", null)
       
-      # Handle arrays only if they exist and aren't empty - FIXED: Remove extra spaces
+      # Handle arrays only if they exist and aren't empty - FIXED: Only set when actually present
       matches_storage_class = contains(keys(lifecycle_rule.value.condition), "matches_storage_class") && lifecycle_rule.value.condition.matches_storage_class != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(item)
+        for item in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(item) if trimspace(item) != ""
       ] : null
       
       matches_prefix = contains(keys(lifecycle_rule.value.condition), "matches_prefix") && lifecycle_rule.value.condition.matches_prefix != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(item)
+        for item in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(item) if trimspace(item) != ""
       ] : null
       
       matches_suffix = contains(keys(lifecycle_rule.value.condition), "matches_suffix") && lifecycle_rule.value.condition.matches_suffix != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(item)
+        for item in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(item) if trimspace(item) != ""
       ] : null
     }
   }
 }
-
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
