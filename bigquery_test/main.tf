@@ -4,6 +4,7 @@ resource "google_bigquery_dataset" "this" {
   location   = var.location
   labels     = var.labels
 
+  # IAM access permissions
   dynamic "access" {
     for_each = var.access_permissions
     content {
@@ -13,24 +14,29 @@ resource "google_bigquery_dataset" "this" {
     }
   }
 
+  # Authorized views
+  dynamic "access" {
+    for_each = var.authorized_views
+    content {
+      view {
+        project_id = access.value.project_id
+        dataset_id = access.value.dataset_id
+        table_id   = access.value.table_id
+      }
+      role = "roles/bigquery.dataViewer"
+    }
+  }
+
+  # Authorized datasets
   dynamic "access" {
     for_each = var.authorized_datasets
     content {
-      role = access.value.role
       dataset {
         project_id = access.value.project_id
         dataset_id = access.value.dataset_id
       }
       target_types = access.value.target_types
-    }
-  }
-
-  dynamic "authorized_view" {
-    for_each = var.authorized_views
-    content {
-      project_id = authorized_view.value.project_id
-      dataset_id = authorized_view.value.dataset_id
-      table_id   = authorized_view.value.table_id
+      role         = access.value.role
     }
   }
 }
