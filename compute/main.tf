@@ -60,9 +60,9 @@ resource "google_compute_instance" "vm" {
   }
 
   service_account {
-    #email  = var.service_account_email
-    #scopes = var.service_account_scopes
-    scopes = ["https://www.googleapis.com/auth/cloud-platform"]
+    email  = var.service_account_email
+    scopes = var.service_account_scopes
+    #scopes = ["https://www.googleapis.com/auth/cloud-platform"]
   }
 
   metadata = {
