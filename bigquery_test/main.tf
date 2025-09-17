@@ -34,9 +34,10 @@ resource "google_bigquery_dataset" "this" {
   }
 
   # Authorized datasets
-  dynamic "access" {
-    for_each = var.authorized_datasets
-    content {
+dynamic "access" {
+  for_each = var.authorized_datasets
+  content {
+    dataset {
       dataset {
         project_id = access.value.project_id
         dataset_id = access.value.dataset_id
@@ -44,4 +45,5 @@ resource "google_bigquery_dataset" "this" {
       target_types = access.value.target_types
     }
   }
+}
 }
