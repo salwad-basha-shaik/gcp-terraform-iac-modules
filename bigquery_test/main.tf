@@ -1,12 +1,16 @@
 locals {
-  # Flatten access_permissions into individual role-member mappings
+  # Safely flatten access_permissions into individual role-member mappings
   flattened_access_permissions = flatten([
     for entry in var.access_permissions : [
-      for member in entry.members : {
-        role         = entry.role
-        member_type  = split(member, ":")[0]
-        member_value = split(member, ":")[1]
-      }
+      for member in entry.members : (
+        length(split(member, ":")) == 2 ? {
+          role         = entry.role
+          member_type  = split(member, ":")[0]
+          member_value = split(member, ":")[1]
+        } : (
+          throw("Invalid member format: '${member}'. Expected format 'type:value', e.g., 'user:someone@example.com'")
+        )
+      )
     ]
   ])
 }
@@ -25,6 +29,9 @@ resource "google_bigquery_dataset" "dataset" {
   resource_tags                   = var.resource_tags
   default_partition_expiration_ms = var.default_partition_expiration_ms
 
+  lifecycle {
+    prevent_destroy = true
+  }
 
   # Authorized views
   dynamic "access" {
