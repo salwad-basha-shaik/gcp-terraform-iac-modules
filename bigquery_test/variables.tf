@@ -43,7 +43,6 @@ variable "authorized_datasets" {
     project_id   = string
     dataset_id   = string
     target_types = list(string)
-    role         = string
   }))
   description = "Authorized datasets"
   default     = []
