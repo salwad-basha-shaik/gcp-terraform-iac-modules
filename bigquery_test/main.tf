@@ -1,80 +1,30 @@
-locals {
-  flattened_access_permissions = flatten([
-    for entry in var.access_permissions : [
-      for member in entry.members : (
-        can(split(member, ":")[1]) ? {
-          role         = entry.role
-          member_type  = split(member, ":")[0]
-          member_value = split(member, ":")[1]
-        } : null
-      )
-    ]
-  ])
+resource "google_bigquery_dataset" "this" {
+  project      = var.project_id
+  dataset_id   = var.dataset_id
+  location     = var.location
+  labels       = var.labels
 
-  valid_access_permissions = [
-    for item in local.flattened_access_permissions : item if item != null
-  ]
-}
-
-
-
-
-
-resource "google_bigquery_dataset" "dataset" {
-  project                     = var.project_id
-  dataset_id                  = var.dataset_id
-  friendly_name               = var.dataset_name
-  description                 = var.description
-  location                    = var.location
-  delete_contents_on_destroy = var.delete_contents_on_destroy
-  default_table_expiration_ms     = var.default_table_expiration_ms
-  max_time_travel_hours           = var.max_time_travel_hours
-  storage_billing_model           = var.storage_billing_model
-  labels                          = var.labels
-  resource_tags                   = var.resource_tags
-  default_partition_expiration_ms = var.default_partition_expiration_ms
-
-  lifecycle {
-    prevent_destroy = true
+  access {
+    for_each = { for idx, perm in var.access_permissions : idx => perm }
+    role     = each.value.role
+    user_by_email  = [for m in each.value.members : m if startswith(m, "user:")]
+    group_by_email = [for m in each.value.members : m if startswith(m, "group:")]
   }
 
-  # Authorized views
-  dynamic "access" {
-    for_each = var.authorized_views
-    content {
-      view {
-        project_id = access.value.project_id
-        dataset_id = access.value.dataset_id
-        table_id   = access.value.table_id
-      }
+  authorized_view {
+    for av in var.authorized_views : 
+    {
+      project_id = av.project_id
+      dataset_id = av.dataset_id
+      table_id   = av.table_id
     }
   }
 
-  # Flattened IAM access permissions
-  dynamic "access" {
-    for_each = local.valid_access_permissions
-    content {
-      role = access.value.role
-
-      user_by_email  = access.value.member_type == "user"  ? access.value.member_value : null
-      group_by_email = access.value.member_type == "group" ? access.value.member_value : null
-      domain         = access.value.member_type == "domain" ? access.value.member_value : null
-      special_group  = access.value.member_type == "specialGroup" ? access.value.member_value : null
-    }
-  }
-
-
-  # Authorized datasets
-  dynamic "access" {
-    for_each = var.authorized_datasets
-    content {
-      dataset {
-        dataset {
-          project_id = access.value.project_id
-          dataset_id = access.value.dataset_id
-        }
-        target_types = access.value.target_types
-      }
+  authorized_dataset {
+    for ad in var.authorized_datasets : 
+    {
+      project_id = ad.project_id
+      dataset_id = ad.dataset_id
     }
   }
 }
