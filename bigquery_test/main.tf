@@ -30,7 +30,6 @@ resource "google_bigquery_dataset" "this" {
         dataset_id = access.value.dataset_id
         table_id   = access.value.table_id
       }
-      role = "roles/bigquery.dataViewer"
     }
   }
 
