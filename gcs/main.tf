@@ -89,7 +89,6 @@ dynamic "lifecycle_rule" {
       days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null) != 0 ? lookup(lifecycle_rule.value.condition, "days_since_custom_time", null) : null
       days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null) != 0 ? lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null) : null
       noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null) != "" ? lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null) : null
-      is_live                    = lookup(lifecycle_rule.value.condition, "is_live", null)
       
       # Handle arrays only if they exist and aren't empty - FIXED: Only set when actually present
       matches_storage_class = contains(keys(lifecycle_rule.value.condition), "matches_storage_class") && lifecycle_rule.value.condition.matches_storage_class != "" ? [
