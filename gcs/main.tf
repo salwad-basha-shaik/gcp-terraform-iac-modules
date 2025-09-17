@@ -80,19 +80,20 @@ dynamic "lifecycle_rule" {
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
     condition {
-      # Only set non-null values to avoid unintended 0 values
-      age                        = lookup(lifecycle_rule.value.condition, "age", null)
-      created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
-      with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null)
-      num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null)
-      custom_time_before         = lookup(lifecycle_rule.value.condition, "custom_time_before", null)
-      days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null)
-      days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null)
-      noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null)
+      # Only include fields that are actually provided (not null)
+      age                        = lifecycle_rule.value.condition.age != null ? lifecycle_rule.value.condition.age : null
+      created_before             = lifecycle_rule.value.condition.created_before != null ? lifecycle_rule.value.condition.created_before : null
+      with_state                 = lifecycle_rule.value.condition.with_state != null ? lifecycle_rule.value.condition.with_state : null
+      num_newer_versions         = lifecycle_rule.value.condition.num_newer_versions != null ? lifecycle_rule.value.condition.num_newer_versions : null
+      custom_time_before         = lifecycle_rule.value.condition.custom_time_before != null ? lifecycle_rule.value.condition.custom_time_before : null
+      days_since_custom_time     = lifecycle_rule.value.condition.days_since_custom_time != null ? lifecycle_rule.value.condition.days_since_custom_time : null
+      days_since_noncurrent_time = lifecycle_rule.value.condition.days_since_noncurrent_time != null ? lifecycle_rule.value.condition.days_since_noncurrent_time : null
+      noncurrent_time_before     = lifecycle_rule.value.condition.noncurrent_time_before != null ? lifecycle_rule.value.condition.noncurrent_time_before : null
       
-      matches_storage_class = lookup(lifecycle_rule.value.condition, "matches_storage_class", null) != null ? split(",", lifecycle_rule.value.condition.matches_storage_class) : null
-      matches_prefix        = lookup(lifecycle_rule.value.condition, "matches_prefix", null) != null ? split(",", lifecycle_rule.value.condition.matches_prefix) : null
-      matches_suffix        = lookup(lifecycle_rule.value.condition, "matches_suffix", null) != null ? split(",", lifecycle_rule.value.condition.matches_suffix) : null
+      # Handle comma-separated strings properly
+      matches_storage_class = lifecycle_rule.value.condition.matches_storage_class != null ? split(",", lifecycle_rule.value.condition.matches_storage_class) : null
+      matches_prefix        = lifecycle_rule.value.condition.matches_prefix != null ? split(",", lifecycle_rule.value.condition.matches_prefix) : null
+      matches_suffix        = lifecycle_rule.value.condition.matches_suffix != null ? split(",", lifecycle_rule.value.condition.matches_suffix) : null
     }
   }
 }
