@@ -1,8 +1,19 @@
 resource "google_bigquery_dataset" "this" {
   project    = var.project_id
   dataset_id = var.dataset_id
-  location   = var.location
-  labels     = var.labels
+  friendly_name                   = var.dataset_name
+  description                     = var.description
+  location                        = var.location
+  delete_contents_on_destroy      = var.delete_contents_on_destroy
+  default_table_expiration_ms     = var.default_table_expiration_ms
+  max_time_travel_hours           = var.max_time_travel_hours
+  storage_billing_model           = var.storage_billing_model
+  labels                          = var.labels
+  resource_tags                   = var.resource_tags
+  default_partition_expiration_ms = var.default_partition_expiration_ms
+  lifecycle {
+    prevent_destroy = true
+  }
 
   # IAM access permissions
   dynamic "access" {
