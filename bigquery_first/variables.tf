@@ -59,11 +59,14 @@ variable "max_time_travel_hours" {
 
 variable "access_permissions" {
   type = list(object({
-    role    = string
-    members = list(string)
+    role          = string
+    user_by_email = optional(string)
+    group_by_email = optional(string)
+    domain        = optional(string)
+    special_group = optional(string)
   }))
-  description = "IAM roles and members for dataset access"
   default     = []
+  description = "List of IAM role assignments for the dataset. Each object specifies a role and one type of member (user_by_email, group_by_email, domain, or special_group)."
 }
 
 variable "authorized_views" {
@@ -72,8 +75,8 @@ variable "authorized_views" {
     dataset_id = string
     table_id   = string
   }))
-  description = "Authorized views"
   default     = []
+  description = "List of authorized views to grant access to the dataset. Each object specifies the project_id, dataset_id, and table_id (view ID) of the view to authorize."
 }
 
 variable "authorized_datasets" {
@@ -85,8 +88,6 @@ variable "authorized_datasets" {
   }))
   default = []
 }
-
-
 variable "default_partition_expiration_ms" {
   description = "The default partition expiration for all partitioned tables in the dataset, in MS"
   type        = number
@@ -109,3 +110,4 @@ variable "storage_billing_model" {
     error_message = "storage_billing_model must be null, \"LOGICAL\" or \"PHYSICAL\"."
   }
 }
+
