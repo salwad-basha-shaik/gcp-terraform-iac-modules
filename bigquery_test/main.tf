@@ -2,7 +2,7 @@ locals {
   flattened_access_permissions = flatten([
     for entry in var.access_permissions : [
       for member in entry.members : (
-        contains(member, ":") ? {
+        can(split(member, ":")[1]) ? {
           role         = entry.role
           member_type  = split(member, ":")[0]
           member_value = split(member, ":")[1]
@@ -13,6 +13,7 @@ locals {
     ]
   ])
 }
+
 
 
 
