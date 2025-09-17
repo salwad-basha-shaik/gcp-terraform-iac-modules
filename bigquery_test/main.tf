@@ -42,7 +42,6 @@ resource "google_bigquery_dataset" "this" {
         dataset_id = access.value.dataset_id
       }
       target_types = access.value.target_types
-      role         = access.value.role
     }
   }
 }
