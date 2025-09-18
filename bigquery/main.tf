@@ -14,7 +14,25 @@ resource "google_bigquery_dataset" "dataset" {
   lifecycle {
     prevent_destroy = true
   }
-  # Manage both IAM roles and authorized views in the access block
+
+  # IAM access permissions
+  dynamic "access" {
+    for_each = flatten([
+      for perm in var.access_permissions : [
+        for member in perm.members : {
+          role   = perm.role
+          member = member
+        }
+      ]
+    ])
+    content {
+      role = access.value.role
+      user_by_email  = startswith(access.value.member, "user:")  ? replace(access.value.member, "user:", "")  : null
+      group_by_email = startswith(access.value.member, "group:") ? replace(access.value.member, "group:", "") : null
+    }
+  }
+
+  # Authorized views
   dynamic "access" {
     for_each = var.authorized_views
     content {
@@ -25,29 +43,18 @@ resource "google_bigquery_dataset" "dataset" {
       }
     }
   }
-  
-  dynamic "access" {
-    for_each = var.access_permissions
-    content {
-      role           = access.value.role
-      user_by_email  = try(access.value.user_by_email, null)
-      group_by_email = try(access.value.group_by_email, null)
-      domain         = try(access.value.domain, null)
-      special_group  = try(access.value.special_group, null)
-    }
-  }
-  
-    # Authorized datasets
-  dynamic "access" {
-    for_each = var.authorized_datasets
-    content {
+
+  # Authorized datasets
+dynamic "access" {
+  for_each = var.authorized_datasets
+  content {
+    dataset {
       dataset {
-        dataset {
-          project_id = access.value.project_id
-          dataset_id = access.value.dataset_id
-        }
-        target_types = access.value.target_types
+        project_id = access.value.project_id
+        dataset_id = access.value.dataset_id
       }
+      target_types = access.value.target_types
     }
   }
+}
 }
