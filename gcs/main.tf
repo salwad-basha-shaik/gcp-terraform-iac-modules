@@ -77,25 +77,27 @@ dynamic "lifecycle_rule" {
   content {
     action {
       type          = lifecycle_rule.value.action.type
-      storage_class = lookup(lifecycle_rule.value.action, "storage_class", null)
+      storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
     condition {
-      age                        = contains(keys(lifecycle_rule.value.condition), "age") && lookup(lifecycle_rule.value.condition, "age", 0) > 0 ? lifecycle_rule.value.condition.age : null
-      created_before             = contains(keys(lifecycle_rule.value.condition), "created_before") && lookup(lifecycle_rule.value.condition, "created_before", "") != "" ? lifecycle_rule.value.condition.created_before : null
-      with_state                 = contains(keys(lifecycle_rule.value.condition), "with_state") && lookup(lifecycle_rule.value.condition, "with_state", "") != "" ? lifecycle_rule.value.condition.with_state : null
-      num_newer_versions         = contains(keys(lifecycle_rule.value.condition), "num_newer_versions") && lookup(lifecycle_rule.value.condition, "num_newer_versions", 0) > 0 ? lifecycle_rule.value.condition.num_newer_versions : null
-      custom_time_before         = contains(keys(lifecycle_rule.value.condition), "custom_time_before") && lookup(lifecycle_rule.value.condition, "custom_time_before", "") != "" ? lifecycle_rule.value.condition.custom_time_before : null
-      days_since_custom_time     = contains(keys(lifecycle_rule.value.condition), "days_since_custom_time") && lookup(lifecycle_rule.value.condition, "days_since_custom_time", 0) > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null
-      days_since_noncurrent_time = contains(keys(lifecycle_rule.value.condition), "days_since_noncurrent_time") && lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", 0) > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null
-      noncurrent_time_before     = contains(keys(lifecycle_rule.value.condition), "noncurrent_time_before") && lookup(lifecycle_rule.value.condition, "noncurrent_time_before", "") != "" ? lifecycle_rule.value.condition.noncurrent_time_before : null
-      matches_storage_class = contains(keys(lifecycle_rule.value.condition), "matches_storage_class") && lifecycle_rule.value.condition.matches_storage_class != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(item) if trimspace(item) != ""
+      # Use can() so we never evaluate > or split() on null values.
+      age                        = can(lifecycle_rule.value.condition.age > 0) && lifecycle_rule.value.condition.age > 0 ? lifecycle_rule.value.condition.age : null
+      created_before             = can(lifecycle_rule.value.condition.created_before) && lifecycle_rule.value.condition.created_before != null && trimspace(lifecycle_rule.value.condition.created_before) != "" ? lifecycle_rule.value.condition.created_before : null
+      with_state                 = can(lifecycle_rule.value.condition.with_state) && lifecycle_rule.value.condition.with_state != null && trimspace(lifecycle_rule.value.condition.with_state) != "" ? lifecycle_rule.value.condition.with_state : null
+      num_newer_versions         = can(lifecycle_rule.value.condition.num_newer_versions > 0) && lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null
+      custom_time_before         = can(lifecycle_rule.value.condition.custom_time_before) && lifecycle_rule.value.condition.custom_time_before != null && trimspace(lifecycle_rule.value.condition.custom_time_before) != "" ? lifecycle_rule.value.condition.custom_time_before : null
+      days_since_custom_time     = can(lifecycle_rule.value.condition.days_since_custom_time > 0) && lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null
+      days_since_noncurrent_time = can(lifecycle_rule.value.condition.days_since_noncurrent_time > 0) && lifecycle_rule.value.condition.days_since_noncurrent_time > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null
+      noncurrent_time_before     = can(lifecycle_rule.value.condition.noncurrent_time_before) && lifecycle_rule.value.condition.noncurrent_time_before != null && trimspace(lifecycle_rule.value.condition.noncurrent_time_before) != "" ? lifecycle_rule.value.condition.noncurrent_time_before : null
+
+      matches_storage_class = can(lifecycle_rule.value.condition.matches_storage_class) && lifecycle_rule.value.condition.matches_storage_class != null && trimspace(lifecycle_rule.value.condition.matches_storage_class) != "" ? [
+        for v in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(v) if trimspace(v) != ""
       ] : null
-      matches_prefix = contains(keys(lifecycle_rule.value.condition), "matches_prefix") && lifecycle_rule.value.condition.matches_prefix != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(item) if trimspace(item) != ""
+      matches_prefix = can(lifecycle_rule.value.condition.matches_prefix) && lifecycle_rule.value.condition.matches_prefix != null && trimspace(lifecycle_rule.value.condition.matches_prefix) != "" ? [
+        for v in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(v) if trimspace(v) != ""
       ] : null
-      matches_suffix = contains(keys(lifecycle_rule.value.condition), "matches_suffix") && lifecycle_rule.value.condition.matches_suffix != "" ? [
-        for item in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(item) if trimspace(item) != ""
+      matches_suffix = can(lifecycle_rule.value.condition.matches_suffix) && lifecycle_rule.value.condition.matches_suffix != null && trimspace(lifecycle_rule.value.condition.matches_suffix) != "" ? [
+        for v in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(v) if trimspace(v) != ""
       ] : null
     }
   }
