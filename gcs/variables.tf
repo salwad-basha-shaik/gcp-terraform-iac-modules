@@ -95,34 +95,51 @@ variable "encryption" {
   default = null
 }
 
+# Lifecycle rules input.
+# Omit any condition attribute you do not need; DO NOT write `age:` blank if you want it absent.
 variable "lifecycle_rules" {
+  description = <<EOT
+List of lifecycle rules. Each rule has:
+  action.type          (required) e.g. Delete, SetStorageClass
+  action.storage_class (only when type = SetStorageClass)
+
+  condition.* all optional. Only include keys you want. Example:
+  {
+    action = { type = "Delete" }
+    condition = { age = 30 }
+  }
+EOT
   type = list(object({
     action = object({
       type          = string
       storage_class = optional(string)
     })
-    # Let condition be a loose map so absent keys truly are absent
-    condition = map(any)
+    condition = object({
+      age                        = optional(number)
+      created_before             = optional(string)
+      custom_time_before         = optional(string)
+      days_since_custom_time     = optional(number)
+      days_since_noncurrent_time = optional(number)
+      matches_prefix             = optional(list(string))
+      matches_storage_class      = optional(list(string))
+      matches_suffix             = optional(list(string))
+      noncurrent_time_before     = optional(string)
+      num_newer_versions         = optional(number)
+      with_state                 = optional(string)
+    })
   }))
-}
 
-locals {
-  sanitized_lifecycle_rules = [
-    for rule in var.lifecycle_rules : {
-      action = rule.action
-      condition = {
-        for k, v in rule.condition :
-        k => v
-        if v != null
-          &&
-          # If it can be treated as a string, ensure it's not all whitespace
-          (can(trimspace(v)) ? trimspace(v) != "" : true)
-          &&
-          # If it can be measured for length (list/map/string), ensure not empty
-          (can(length(v)) ? length(v) > 0 : true)
-      }
-    }
-  ]
+  # Validation: disallow simultaneous age & num_newer_versions per rule (commonly mutually exclusive in intent)
+  validation {
+    condition = alltrue([
+      for r in var.lifecycle_rules :
+      !(
+        try(r.condition.age, null) != null &&
+        try(r.condition.num_newer_versions, null) != null
+      )
+    ])
+    error_message = "Do not set both 'age' and 'num_newer_versions' in the same lifecycle rule."
+  }
 }
 
 

@@ -81,6 +81,7 @@ dynamic "lifecycle_rule" {
         type          = lifecycle_rule.value.action.type
         storage_class = try(lifecycle_rule.value.action.storage_class, null)
       }
+      # Note: Attributes appear in plan if line exists. Remove lines you never want displayed.
       condition {
         age                        = lookup(lifecycle_rule.value.condition, "age", null)
         created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
@@ -96,6 +97,7 @@ dynamic "lifecycle_rule" {
       }
     }
   }
+}
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
