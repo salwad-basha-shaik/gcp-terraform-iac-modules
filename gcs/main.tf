@@ -1,4 +1,16 @@
 
+locals {
+  sanitized_lifecycle_rules = [
+    for rule in var.lifecycle_rules : {
+      action = rule.action
+      condition = {
+        for k, v in rule.condition : k => v if v != null
+      }
+    }
+  ]
+}
+
+
 # --------------------------------------------------------------
 # Validation Checks
 # --------------------------------------------------------------
@@ -72,16 +84,7 @@ resource "google_storage_bucket" "bucket" {
     }
   }
 
-locals {
-  sanitized_lifecycle_rules = [
-    for rule in var.lifecycle_rules : {
-      action = rule.action
-      condition = {
-        for k, v in rule.condition : k => v if v != null
-      }
-    }
-  ]
-}
+
 
   dynamic "lifecycle_rule" {
     for_each = local.sanitized_lifecycle_rules
