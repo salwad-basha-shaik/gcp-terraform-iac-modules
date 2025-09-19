@@ -74,33 +74,19 @@ resource "google_storage_bucket" "bucket" {
 
 
 dynamic "lifecycle_rule" {
-  for_each = [
-    for r in var.lifecycle_rules : r
-    if (
-      (contains(["Delete","SetStorageClass"], r.action.type) ? try(r.condition.age, 0) > 0 : true)
-      ||
-      try(length(trimspace(r.condition.created_before)) > 0, false) ||
-      try(length(trimspace(r.condition.with_state)) > 0, false) ||
-      try(r.condition.num_newer_versions, 0) > 0 ||
-      try(length(trimspace(r.condition.custom_time_before)) > 0, false) ||
-      try(r.condition.days_since_custom_time, 0) > 0 ||
-      try(r.condition.days_since_noncurrent_time, 0) > 0 ||
-      try(length(trimspace(r.condition.noncurrent_time_before)) > 0, false) ||
-      try(length(trimspace(r.condition.matches_storage_class)) > 0, false) ||
-      try(length(trimspace(r.condition.matches_prefix)) > 0, false) ||
-      try(length(trimspace(r.condition.matches_suffix)) > 0, false)
-    )
-  ]
+  # All rules already validated; no need to filter further unless you want to drop totally empty (already prevented)
+  for_each = var.lifecycle_rules
 
   content {
     action {
       type          = lifecycle_rule.value.action.type
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
+
     condition {
       age                        = try(lifecycle_rule.value.condition.age > 0 ? lifecycle_rule.value.condition.age : null, null)
       created_before             = try(length(trimspace(lifecycle_rule.value.condition.created_before)) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
-      with_state                 = try(length(trimspace(lifecycle_rule.value.condition.with_state)) > 0 ? lifecycle_rule.value.condition.with_state : null, null)
+      with_state                 = try(length(trimspace(lifecycle_rule.value.condition.with_state)) > 0 ? trimspace(lifecycle_rule.value.condition.with_state) : null, null)
       num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null, null)
       custom_time_before         = try(length(trimspace(lifecycle_rule.value.condition.custom_time_before)) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
       days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null, null)
