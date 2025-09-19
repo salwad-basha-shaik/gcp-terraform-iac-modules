@@ -12,3 +12,7 @@ output "url" {
   description = "Bucket URL."
   value       = google_storage_bucket.bucket.url
 }
+
+output "debug_lifecycle_rules" {
+  value = var.lifecycle_rules
+}
