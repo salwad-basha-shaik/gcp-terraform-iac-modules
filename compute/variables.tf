@@ -221,7 +221,6 @@ variable "service_account_email" {
 variable "service_account_scopes" {
   description = "Scopes applied to service account."
   type        = list(string)
-  default     = []
 }
 
 variable "shielded_config" {
