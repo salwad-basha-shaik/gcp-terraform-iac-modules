@@ -3,19 +3,19 @@ locals {
   sanitized_lifecycle_rules = [
     for rule in var.lifecycle_rules : {
       action = rule.action
-      condition = {
-        age                        = lookup(rule.condition, "age", null)
-        created_before             = lookup(rule.condition, "created_before", null)
-        matches_storage_class      = lookup(rule.condition, "matches_storage_class", null)
-        num_newer_versions         = lookup(rule.condition, "num_newer_versions", null)
-        days_since_noncurrent_time = lookup(rule.condition, "days_since_noncurrent_time", null)
-        noncurrent_time_before     = lookup(rule.condition, "noncurrent_time_before", null)
-        with_state                 = lookup(rule.condition, "with_state", null)
-        days_since_custom_time     = lookup(rule.condition, "days_since_custom_time", null)
-        custom_time_before         = lookup(rule.condition, "custom_time_before", null)
-        matches_prefix             = lookup(rule.condition, "matches_prefix", null)
-        matches_suffix             = lookup(rule.condition, "matches_suffix", null)
-      }
+      condition = merge(
+        rule.condition.age != null ? { age = rule.condition.age } : {},
+        rule.condition.created_before != null && length(trimspace(rule.condition.created_before)) > 0 ? { created_before = rule.condition.created_before } : {},
+        rule.condition.custom_time_before != null && length(trimspace(rule.condition.custom_time_before)) > 0 ? { custom_time_before = rule.condition.custom_time_before } : {},
+        rule.condition.days_since_custom_time != null ? { days_since_custom_time = rule.condition.days_since_custom_time } : {},
+        rule.condition.days_since_noncurrent_time != null ? { days_since_noncurrent_time = rule.condition.days_since_noncurrent_time } : {},
+        rule.condition.matches_prefix != null && length(rule.condition.matches_prefix) > 0 ? { matches_prefix = rule.condition.matches_prefix } : {},
+        rule.condition.matches_storage_class != null && length(rule.condition.matches_storage_class) > 0 ? { matches_storage_class = rule.condition.matches_storage_class } : {},
+        rule.condition.matches_suffix != null && length(rule.condition.matches_suffix) > 0 ? { matches_suffix = rule.condition.matches_suffix } : {},
+        rule.condition.noncurrent_time_before != null && length(trimspace(rule.condition.noncurrent_time_before)) > 0 ? { noncurrent_time_before = rule.condition.noncurrent_time_before } : {},
+        rule.condition.num_newer_versions != null ? { num_newer_versions = rule.condition.num_newer_versions } : {},
+        rule.condition.with_state != null && length(trimspace(rule.condition.with_state)) > 0 ? { with_state = rule.condition.with_state } : {}
+      )
     }
   ]
 }
@@ -103,17 +103,17 @@ dynamic "lifecycle_rule" {
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
     condition {
-      age                        = try(lifecycle_rule.value.condition.age, null)
-      created_before             = try(lifecycle_rule.value.condition.created_before, null)
-      matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
-      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
-      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
-      noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
-      with_state                 = try(lifecycle_rule.value.condition.with_state, null)
-      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
-      custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
-      matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
-      matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
+      age                        = lookup(lifecycle_rule.value.condition, "age", null)
+      created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
+      custom_time_before         = lookup(lifecycle_rule.value.condition, "custom_time_before", null)
+      days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null)
+      days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null)
+      matches_prefix             = lookup(lifecycle_rule.value.condition, "matches_prefix", null)
+      matches_storage_class      = lookup(lifecycle_rule.value.condition, "matches_storage_class", null)
+      matches_suffix             = lookup(lifecycle_rule.value.condition, "matches_suffix", null)
+      noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null)
+      num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null)
+      with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null)
     }
   }
 }
