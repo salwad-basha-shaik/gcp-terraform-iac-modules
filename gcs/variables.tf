@@ -129,7 +129,7 @@ variable "lifecycle_rules" {
     ])
     error_message = "If you specify 'age', it must be a positive number. Remove the 'age:' line or set a positive number."
   }
-}}
+}
 
 variable "log_bucket" {
   description = "The bucket that will receive log objects."
