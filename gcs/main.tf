@@ -73,7 +73,8 @@ resource "google_storage_bucket" "bucket" {
   }
 
 dynamic "lifecycle_rule" {
-  for_each = var.lifecycle_rules == null ? [] : [
+  # var.lifecycle_rules is always a list (never null)
+  for_each = [
     for r in var.lifecycle_rules : r
     if (
       try(r.condition.age, 0) > 0
