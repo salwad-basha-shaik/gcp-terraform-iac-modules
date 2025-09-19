@@ -101,18 +101,28 @@ variable "lifecycle_rules" {
       type          = string
       storage_class = optional(string)
     })
-    condition = object({
-      age                        = optional(number)
-      created_before             = optional(string)
-      matches_storage_class      = optional(list(string))
-      num_newer_versions         = optional(number)
-      days_since_noncurrent_time = optional(number)
-      noncurrent_time_before     = optional(string)
-      with_state                 = optional(string)
-      days_since_custom_time     = optional(number)
-      custom_time_before         = optional(string)
-    })
+    # Let condition be a loose map so absent keys truly are absent
+    condition = map(any)
   }))
+}
+
+locals {
+  sanitized_lifecycle_rules = [
+    for rule in var.lifecycle_rules : {
+      action = rule.action
+      condition = {
+        for k, v in rule.condition :
+        k => v
+        if v != null
+          &&
+          # If it can be treated as a string, ensure it's not all whitespace
+          (can(trimspace(v)) ? trimspace(v) != "" : true)
+          &&
+          # If it can be measured for length (list/map/string), ensure not empty
+          (can(length(v)) ? length(v) > 0 : true)
+      }
+    }
+  ]
 }
 
 
