@@ -80,33 +80,129 @@ resource "google_storage_bucket" "bucket" {
         storage_class = try(lifecycle_rule.value.action.storage_class, null)
       }
       condition {
-        age                        = try(lifecycle_rule.value.condition.age > 0 ? lifecycle_rule.value.condition.age : null, null)
-        created_before             = try(length(trimspace(coalesce(lifecycle_rule.value.condition.created_before, ""))) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
-        with_state                 = try(length(trimspace(coalesce(lifecycle_rule.value.condition.with_state, ""))) > 0 ? lifecycle_rule.value.condition.with_state : null, null)
-        num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null, null)
-        custom_time_before         = try(length(trimspace(coalesce(lifecycle_rule.value.condition.custom_time_before, ""))) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
-        days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null, null)
-        days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null, null)
-        noncurrent_time_before     = try(length(trimspace(coalesce(lifecycle_rule.value.condition.noncurrent_time_before, ""))) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
+        # Required or commonly set field (example)
+        # If you want to conditionally include even num_newer_versions, use a dynamic block as well!
 
-        matches_storage_class = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_storage_class, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
-        matches_prefix = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_prefix, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
-        matches_suffix = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_suffix, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
+        dynamic "age" {
+          for_each = (
+            lifecycle_rule.value.condition.age != null && lifecycle_rule.value.condition.age > 0
+            ? [lifecycle_rule.value.condition.age]
+            : []
+          )
+          content {
+            age = age.value
+          }
+        }
+
+        dynamic "created_before" {
+          for_each = (
+            lifecycle_rule.value.condition.created_before != null
+            ? [lifecycle_rule.value.condition.created_before]
+            : []
+          )
+          content {
+            created_before = created_before.value
+          }
+        }
+
+        dynamic "custom_time_before" {
+          for_each = (
+            lifecycle_rule.value.condition.custom_time_before != null
+            ? [lifecycle_rule.value.condition.custom_time_before]
+            : []
+          )
+          content {
+            custom_time_before = custom_time_before.value
+          }
+        }
+
+        dynamic "days_since_custom_time" {
+          for_each = (
+            lifecycle_rule.value.condition.days_since_custom_time != null
+            ? [lifecycle_rule.value.condition.days_since_custom_time]
+            : []
+          )
+          content {
+            days_since_custom_time = days_since_custom_time.value
+          }
+        }
+
+        dynamic "days_since_noncurrent_time" {
+          for_each = (
+            lifecycle_rule.value.condition.days_since_noncurrent_time != null
+            ? [lifecycle_rule.value.condition.days_since_noncurrent_time]
+            : []
+          )
+          content {
+            days_since_noncurrent_time = days_since_noncurrent_time.value
+          }
+        }
+
+        dynamic "matches_prefix" {
+          for_each = (
+            lifecycle_rule.value.condition.matches_prefix != null
+            ? [lifecycle_rule.value.condition.matches_prefix]
+            : []
+          )
+          content {
+            matches_prefix = matches_prefix.value
+          }
+        }
+
+        dynamic "matches_storage_class" {
+          for_each = (
+            lifecycle_rule.value.condition.matches_storage_class != null
+            ? [lifecycle_rule.value.condition.matches_storage_class]
+            : []
+          )
+          content {
+            matches_storage_class = matches_storage_class.value
+          }
+        }
+
+        dynamic "matches_suffix" {
+          for_each = (
+            lifecycle_rule.value.condition.matches_suffix != null
+            ? [lifecycle_rule.value.condition.matches_suffix]
+            : []
+          )
+          content {
+            matches_suffix = matches_suffix.value
+          }
+        }
+
+        dynamic "noncurrent_time_before" {
+          for_each = (
+            lifecycle_rule.value.condition.noncurrent_time_before != null
+            ? [lifecycle_rule.value.condition.noncurrent_time_before]
+            : []
+          )
+          content {
+            noncurrent_time_before = noncurrent_time_before.value
+          }
+        }
+
+        dynamic "num_newer_versions" {
+          for_each = (
+            lifecycle_rule.value.condition.num_newer_versions != null
+            ? [lifecycle_rule.value.condition.num_newer_versions]
+            : []
+          )
+          content {
+            num_newer_versions = num_newer_versions.value
+          }
+        }
+
+        dynamic "with_state" {
+          for_each = (
+            lifecycle_rule.value.condition.with_state != null
+            ? [lifecycle_rule.value.condition.with_state]
+            : []
+          )
+          content {
+            with_state = with_state.value
+          }
+        }
       }
     }
   }
