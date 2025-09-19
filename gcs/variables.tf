@@ -120,26 +120,37 @@ variable "lifecycle_rules" {
   default  = []
   nullable = false
 
-  validation {
-    condition = alltrue([
-      for r in var.lifecycle_rules :
-      (
-        # Days fields (optional) if present must be > 0
-        (r.condition.age == null || r.condition.age > 0) &&
-        (r.condition.days_since_custom_time == null || r.condition.days_since_custom_time > 0) &&
-        (r.condition.days_since_noncurrent_time == null || r.condition.days_since_noncurrent_time > 0) &&
+  // Inside variable "lifecycle_rules" replace existing validations with these two.
 
-        # At least one meaningful condition
-        (
-          (r.condition.age != null && r.condition.age > 0) ||
-          (r.condition.num_newer_versions != null && r.condition.num_newer_versions > 0) ||
-          length(trimspace(coalesce(r.condition.created_before, ""))) > 0 ||
-          length(trimspace(coalesce(r.condition.with_state, ""))) > 0
-        )
+validation {
+  condition = alltrue([
+    for r in var.lifecycle_rules :
+    (
+      # If 'age' key is present it must be a numeric > 0 (null / empty / 0 invalid)
+      (!contains(keys(r.condition), "age"))
+      ||
+      (
+        r.condition.age != null
+        && can(tonumber(r.condition.age))
+        && tonumber(r.condition.age) > 0
       )
-    ])
-    error_message = "Each lifecycle rule needs one valid condition (age>0, num_newer_versions>0, created_before, or with_state). Any age/days fields present must be > 0."
-  }
+    )
+  ])
+  error_message = "If 'age' is specified it must be a number > 0. Remove the 'age:' line or set a positive number."
+}
+
+validation {
+  condition = alltrue([
+    for r in var.lifecycle_rules :
+    (
+      (r.condition.age != null && can(tonumber(r.condition.age)) && tonumber(r.condition.age) > 0)
+      || (r.condition.num_newer_versions != null && can(tonumber(r.condition.num_newer_versions)) && tonumber(r.condition.num_newer_versions) > 0)
+      || length(trimspace(coalesce(r.condition.created_before, ""))) > 0
+      || length(trimspace(coalesce(r.condition.with_state, ""))) > 0
+    )
+  ])
+  error_message = "Each lifecycle rule needs one valid condition (age>0, num_newer_versions>0, created_before, or with_state)."
+}
 }
 
 variable "log_bucket" {
