@@ -73,43 +73,50 @@ resource "google_storage_bucket" "bucket" {
   }
 
   dynamic "lifecycle_rule" {
-    for_each = var.lifecycle_rules
-    content {
-      action {
-        type          = lifecycle_rule.value.action.type
-        storage_class = try(lifecycle_rule.value.action.storage_class, null)
-      }
-      condition {
-        age                        = try(lifecycle_rule.value.condition.age > 0 ? lifecycle_rule.value.condition.age : null, null)
-        created_before             = try(length(trimspace(coalesce(lifecycle_rule.value.condition.created_before, ""))) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
-        with_state                 = try(length(trimspace(coalesce(lifecycle_rule.value.condition.with_state, ""))) > 0 ? lifecycle_rule.value.condition.with_state : null, null)
-        num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null, null)
-        custom_time_before         = try(length(trimspace(coalesce(lifecycle_rule.value.condition.custom_time_before, ""))) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
-        days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null, null)
-        days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null, null)
-        noncurrent_time_before     = try(length(trimspace(coalesce(lifecycle_rule.value.condition.noncurrent_time_before, ""))) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
+  for_each = var.lifecycle_rules
+  content {
+    action {
+      type          = lifecycle_rule.value.action.type
+      storage_class = try(lifecycle_rule.value.action.storage_class, null)
+    }
+    condition {
 
-        matches_storage_class = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_storage_class, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
-        matches_prefix = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_prefix, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
-        matches_suffix = try(
-          length(trimspace(coalesce(lifecycle_rule.value.condition.matches_suffix, ""))) > 0 ?
-            [for v in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(v) if trimspace(v) != ""] :
-            null,
-          null
-        )
+      dynamic "age" {
+        for_each = lifecycle_rule.value.condition.age != null && lifecycle_rule.value.condition.age > 0 ? [lifecycle_rule.value.condition.age] : []
+        content {
+          age = age.value
+        }
       }
+
+      created_before             = try(length(trimspace(coalesce(lifecycle_rule.value.condition.created_before, ""))) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
+      with_state                 = try(length(trimspace(coalesce(lifecycle_rule.value.condition.with_state, ""))) > 0 ? lifecycle_rule.value.condition.with_state : null, null)
+      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null, null)
+      custom_time_before         = try(length(trimspace(coalesce(lifecycle_rule.value.condition.custom_time_before, ""))) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
+      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null, null)
+      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null, null)
+      noncurrent_time_before     = try(length(trimspace(coalesce(lifecycle_rule.value.condition.noncurrent_time_before, ""))) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
+
+      matches_storage_class = try(
+        length(trimspace(coalesce(lifecycle_rule.value.condition.matches_storage_class, ""))) > 0 ?
+          [for v in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(v) if trimspace(v) != ""] :
+          null,
+        null
+      )
+      matches_prefix = try(
+        length(trimspace(coalesce(lifecycle_rule.value.condition.matches_prefix, ""))) > 0 ?
+          [for v in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(v) if trimspace(v) != ""] :
+          null,
+        null
+      )
+      matches_suffix = try(
+        length(trimspace(coalesce(lifecycle_rule.value.condition.matches_suffix, ""))) > 0 ?
+          [for v in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(v) if trimspace(v) != ""] :
+          null,
+        null
+      )
     }
   }
+}
 
 
   dynamic "logging" {
