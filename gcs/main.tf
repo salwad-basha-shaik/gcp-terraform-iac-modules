@@ -3,19 +3,10 @@ locals {
   sanitized_lifecycle_rules = [
     for rule in var.lifecycle_rules : {
       action = rule.action
-      condition = merge(
-        lookup(rule.condition, "age", null) != null ? { age = lookup(rule.condition, "age", null) } : {},
-        lookup(rule.condition, "created_before", null) != null && length(trimspace(lookup(rule.condition, "created_before", ""))) > 0 ? { created_before = lookup(rule.condition, "created_before", "") } : {},
-        lookup(rule.condition, "custom_time_before", null) != null && length(trimspace(lookup(rule.condition, "custom_time_before", ""))) > 0 ? { custom_time_before = lookup(rule.condition, "custom_time_before", "") } : {},
-        lookup(rule.condition, "days_since_custom_time", null) != null ? { days_since_custom_time = lookup(rule.condition, "days_since_custom_time", null) } : {},
-        lookup(rule.condition, "days_since_noncurrent_time", null) != null ? { days_since_noncurrent_time = lookup(rule.condition, "days_since_noncurrent_time", null) } : {},
-        lookup(rule.condition, "matches_prefix", null) != null && length(lookup(rule.condition, "matches_prefix", [])) > 0 ? { matches_prefix = lookup(rule.condition, "matches_prefix", []) } : {},
-        lookup(rule.condition, "matches_storage_class", null) != null && length(lookup(rule.condition, "matches_storage_class", [])) > 0 ? { matches_storage_class = lookup(rule.condition, "matches_storage_class", []) } : {},
-        lookup(rule.condition, "matches_suffix", null) != null && length(lookup(rule.condition, "matches_suffix", [])) > 0 ? { matches_suffix = lookup(rule.condition, "matches_suffix", []) } : {},
-        lookup(rule.condition, "noncurrent_time_before", null) != null && length(trimspace(lookup(rule.condition, "noncurrent_time_before", ""))) > 0 ? { noncurrent_time_before = lookup(rule.condition, "noncurrent_time_before", "") } : {},
-        lookup(rule.condition, "num_newer_versions", null) != null ? { num_newer_versions = lookup(rule.condition, "num_newer_versions", null) } : {},
-        lookup(rule.condition, "with_state", null) != null && length(trimspace(lookup(rule.condition, "with_state", ""))) > 0 ? { with_state = lookup(rule.condition, "with_state", "") } : {}
-      )
+      condition = {
+        for k, v in rule.condition : k => v
+        if v != null && !(type(v) == string && trimspace(v) == "") && !(type(v) == list && length(v) == 0)
+      }
     }
   ]
 }
