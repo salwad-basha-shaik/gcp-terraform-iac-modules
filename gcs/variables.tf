@@ -120,25 +120,15 @@ variable "lifecycle_rules" {
   nullable = false
 
   validation {
-    condition = alltrue([
-      for r in var.lifecycle_rules :
-        (
-          (r.condition.age == null || r.condition.age > 0)
-          &&
-          (r.condition.days_since_custom_time == null || r.condition.days_since_custom_time > 0)
-          &&
-          (r.condition.days_since_noncurrent_time == null || r.condition.days_since_noncurrent_time > 0)
-          &&
-          (
-            (r.condition.age != null && r.condition.age > 0)
-            || (r.condition.num_newer_versions != null && r.condition.num_newer_versions > 0)
-            || length(trimspace(coalesce(r.condition.created_before, ""))) > 0
-            || length(trimspace(coalesce(r.condition.with_state, ""))) > 0
-          )
-        )
-    ])
-    error_message = "Each lifecycle rule needs one valid condition (age>0, num_newer_versions>0, created_before, or with_state). Any age/days fields present must be > 0."
-  }
+  condition = alltrue([
+    for r in var.lifecycle_rules :
+      !(
+        contains(keys(r.condition), "age") &&
+        (r.condition.age == null || r.condition.age == "" || r.condition.age == 0)
+      )
+  ])
+  error_message = "If you specify 'age', it must be a positive number. Remove the 'age:' line or set a positive number."
+ }
 }
 
 variable "log_bucket" {
