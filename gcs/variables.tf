@@ -95,6 +95,8 @@ variable "encryption" {
   default = null
 }
 
+// Add or replace a validation block inside your existing variable "lifecycle_rules".
+// This FAILS if age key is present but null/empty/<=0. Age is optional if the key is omitted.
 
 variable "lifecycle_rules" {
   description = "Lifecycle rules."
@@ -120,20 +122,30 @@ variable "lifecycle_rules" {
   default  = []
   nullable = false
 
+  # Validation 1: if age is mentioned it must be > 0
+  validation {
+    condition = length([
+      for r in var.lifecycle_rules :
+      r
+      if contains(keys(r.condition), "age") && (r.condition.age == null || r.condition.age <= 0)
+    ]) == 0
+    error_message = "Invalid lifecycle rule: 'age' must be a positive number if specified. Remove the 'age:' line or set it to > 0."
+  }
 
+  # (Optional) Validation 2: each rule must have at least one other usable condition
   validation {
     condition = alltrue([
       for r in var.lifecycle_rules :
       (
-        (r.condition.age == null || (can(tonumber(r.condition.age)) && tonumber(r.condition.age) > 0)) &&
-        (r.condition.days_since_custom_time == null || (can(tonumber(r.condition.days_since_custom_time)) && tonumber(r.condition.days_since_custom_time) > 0)) &&
-        (r.condition.days_since_noncurrent_time == null || (can(tonumber(r.condition.days_since_noncurrent_time)) && tonumber(r.condition.days_since_noncurrent_time) > 0))
+        (contains(keys(r.condition), "age") && r.condition.age != null && r.condition.age > 0) ||
+        (contains(keys(r.condition), "num_newer_versions") && try(r.condition.num_newer_versions, 0) > 0) ||
+        try(length(trimspace(r.condition.created_before)) > 0, false) ||
+        try(length(trimspace(r.condition.with_state)) > 0, false)
       )
     ])
-    error_message = "age, days_since_custom_time, days_since_noncurrent_time must be omitted or > 0 numeric."
+    error_message = "Each lifecycle rule needs at least one valid condition (age>0, num_newer_versions>0, created_before, or with_state)."
   }
 }
-
 
 variable "log_bucket" {
   description = "The bucket that will receive log objects."
