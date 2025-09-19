@@ -3,19 +3,19 @@ locals {
   sanitized_lifecycle_rules = [
     for rule in var.lifecycle_rules : {
       action = rule.action
-      condition = merge(
-        rule.condition.age != null ? { age = rule.condition.age } : {},
-        rule.condition.created_before != null && length(trimspace(rule.condition.created_before)) > 0 ? { created_before = rule.condition.created_before } : {},
-        rule.condition.matches_storage_class != null && length(rule.condition.matches_storage_class) > 0 ? { matches_storage_class = rule.condition.matches_storage_class } : {},
-        rule.condition.num_newer_versions != null ? { num_newer_versions = rule.condition.num_newer_versions } : {},
-        rule.condition.days_since_noncurrent_time != null ? { days_since_noncurrent_time = rule.condition.days_since_noncurrent_time } : {},
-        rule.condition.noncurrent_time_before != null && length(trimspace(rule.condition.noncurrent_time_before)) > 0 ? { noncurrent_time_before = rule.condition.noncurrent_time_before } : {},
-        rule.condition.with_state != null && length(trimspace(rule.condition.with_state)) > 0 ? { with_state = rule.condition.with_state } : {},
-        rule.condition.days_since_custom_time != null ? { days_since_custom_time = rule.condition.days_since_custom_time } : {},
-        rule.condition.custom_time_before != null && length(trimspace(rule.condition.custom_time_before)) > 0 ? { custom_time_before = rule.condition.custom_time_before } : {},
-        rule.condition.matches_prefix != null && length(rule.condition.matches_prefix) > 0 ? { matches_prefix = rule.condition.matches_prefix } : {},
-        rule.condition.matches_suffix != null && length(rule.condition.matches_suffix) > 0 ? { matches_suffix = rule.condition.matches_suffix } : {}
-      )
+      condition = {
+        age                        = rule.condition.age
+        created_before             = rule.condition.created_before
+        matches_storage_class      = rule.condition.matches_storage_class
+        num_newer_versions         = rule.condition.num_newer_versions
+        days_since_noncurrent_time = rule.condition.days_since_noncurrent_time
+        noncurrent_time_before     = rule.condition.noncurrent_time_before
+        with_state                 = rule.condition.with_state
+        days_since_custom_time     = rule.condition.days_since_custom_time
+        custom_time_before         = rule.condition.custom_time_before
+        matches_prefix             = rule.condition.matches_prefix
+        matches_suffix             = rule.condition.matches_suffix
+      }
     }
   ]
 }
@@ -102,7 +102,19 @@ dynamic "lifecycle_rule" {
       type          = lifecycle_rule.value.action.type
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
-    condition = lifecycle_rule.value.condition
+    condition {
+      age                        = try(lifecycle_rule.value.condition.age, null)
+      created_before             = try(lifecycle_rule.value.condition.created_before, null)
+      matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
+      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
+      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
+      noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
+      with_state                 = try(lifecycle_rule.value.condition.with_state, null)
+      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
+      custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
+      matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
+      matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
+    }
   }
 }
 
