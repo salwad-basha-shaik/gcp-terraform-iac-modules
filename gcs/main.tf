@@ -97,7 +97,6 @@ dynamic "lifecycle_rule" {
       }
     }
   }
-}
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
