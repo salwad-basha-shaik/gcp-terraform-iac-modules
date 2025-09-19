@@ -2,25 +2,20 @@
 locals {
   sanitized_lifecycle_rules = [
     for rule in var.lifecycle_rules : {
-      action = {
-        type          = rule.action.type
-        storage_class = lookup(rule.action, "storage_class", null)
-      }
-      condition = {
-        for k, v in rule.condition : k => v
-        if (
-          v != null
-          && (
-            !(k == "created_before" || k == "custom_time_before" || k == "noncurrent_time_before" || k == "with_state") || length(trimspace(v)) > 0
-          )
-          && (
-            !(k == "matches_prefix" || k == "matches_storage_class" || k == "matches_suffix") || (can(length(v)) ? length(v) > 0 : false)
-          )
-          && (
-            !(k == "age" || k == "days_since_custom_time" || k == "days_since_noncurrent_time" || k == "num_newer_versions") || v > 0
-          )
-        )
-      }
+      action = rule.action
+      condition = merge(
+        rule.condition.age != null ? { age = rule.condition.age } : {},
+        rule.condition.created_before != null && length(trimspace(rule.condition.created_before)) > 0 ? { created_before = rule.condition.created_before } : {},
+        rule.condition.matches_storage_class != null && length(rule.condition.matches_storage_class) > 0 ? { matches_storage_class = rule.condition.matches_storage_class } : {},
+        rule.condition.num_newer_versions != null ? { num_newer_versions = rule.condition.num_newer_versions } : {},
+        rule.condition.days_since_noncurrent_time != null ? { days_since_noncurrent_time = rule.condition.days_since_noncurrent_time } : {},
+        rule.condition.noncurrent_time_before != null && length(trimspace(rule.condition.noncurrent_time_before)) > 0 ? { noncurrent_time_before = rule.condition.noncurrent_time_before } : {},
+        rule.condition.with_state != null && length(trimspace(rule.condition.with_state)) > 0 ? { with_state = rule.condition.with_state } : {},
+        rule.condition.days_since_custom_time != null ? { days_since_custom_time = rule.condition.days_since_custom_time } : {},
+        rule.condition.custom_time_before != null && length(trimspace(rule.condition.custom_time_before)) > 0 ? { custom_time_before = rule.condition.custom_time_before } : {},
+        rule.condition.matches_prefix != null && length(rule.condition.matches_prefix) > 0 ? { matches_prefix = rule.condition.matches_prefix } : {},
+        rule.condition.matches_suffix != null && length(rule.condition.matches_suffix) > 0 ? { matches_suffix = rule.condition.matches_suffix } : {}
+      )
     }
   ]
 }
@@ -100,29 +95,16 @@ resource "google_storage_bucket" "bucket" {
   }
 
 
-
 dynamic "lifecycle_rule" {
-    for_each = local.sanitized_lifecycle_rules
-    content {
-      action {
-        type          = lifecycle_rule.value.action.type
-        storage_class = lifecycle_rule.value.action.storage_class
-      }
-      condition {
-        age                        = try(lifecycle_rule.value.condition.age, null)
-        created_before             = try(lifecycle_rule.value.condition.created_before, null)
-        matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
-        num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
-        days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
-        noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
-        with_state                 = try(lifecycle_rule.value.condition.with_state, null)
-        days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
-        custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
-        matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
-        matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
-      }
+  for_each = local.sanitized_lifecycle_rules
+  content {
+    action {
+      type          = lifecycle_rule.value.action.type
+      storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
+    condition = lifecycle_rule.value.condition
   }
+}
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
