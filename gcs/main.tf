@@ -3,10 +3,20 @@ locals {
   sanitized_lifecycle_rules = [
     for rule in var.lifecycle_rules : {
       action = rule.action
-      condition = {
-        for k, v in rule.condition : k => v
-        if v != null && !(type(v) == string && trimspace(v) == "") && !(type(v) == list && length(v) == 0)
-      }
+      condition = merge(
+        # Only include age if present and not null
+        contains(keys(rule.condition), "age") && rule.condition.age != null ? { age = rule.condition.age } : {},
+        contains(keys(rule.condition), "created_before") && length(trimspace(try(rule.condition.created_before, ""))) > 0 ? { created_before = rule.condition.created_before } : {},
+        contains(keys(rule.condition), "custom_time_before") && length(trimspace(try(rule.condition.custom_time_before, ""))) > 0 ? { custom_time_before = rule.condition.custom_time_before } : {},
+        contains(keys(rule.condition), "days_since_custom_time") && rule.condition.days_since_custom_time != null ? { days_since_custom_time = rule.condition.days_since_custom_time } : {},
+        contains(keys(rule.condition), "days_since_noncurrent_time") && rule.condition.days_since_noncurrent_time != null ? { days_since_noncurrent_time = rule.condition.days_since_noncurrent_time } : {},
+        contains(keys(rule.condition), "matches_prefix") && length(try(rule.condition.matches_prefix, [])) > 0 ? { matches_prefix = rule.condition.matches_prefix } : {},
+        contains(keys(rule.condition), "matches_storage_class") && length(try(rule.condition.matches_storage_class, [])) > 0 ? { matches_storage_class = rule.condition.matches_storage_class } : {},
+        contains(keys(rule.condition), "matches_suffix") && length(try(rule.condition.matches_suffix, [])) > 0 ? { matches_suffix = rule.condition.matches_suffix } : {},
+        contains(keys(rule.condition), "noncurrent_time_before") && length(trimspace(try(rule.condition.noncurrent_time_before, ""))) > 0 ? { noncurrent_time_before = rule.condition.noncurrent_time_before } : {},
+        contains(keys(rule.condition), "num_newer_versions") && rule.condition.num_newer_versions != null ? { num_newer_versions = rule.condition.num_newer_versions } : {},
+        contains(keys(rule.condition), "with_state") && length(trimspace(try(rule.condition.with_state, ""))) > 0 ? { with_state = rule.condition.with_state } : {}
+      )
     }
   ]
 }
