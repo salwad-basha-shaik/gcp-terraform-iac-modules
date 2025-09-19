@@ -86,19 +86,26 @@ resource "google_storage_bucket" "bucket" {
 
 
 
-  dynamic "lifecycle_rule" {
-    for_each = local.sanitized_lifecycle_rules
-    content {
-      action {
-        type          = lifecycle_rule.value.action.type
-        storage_class = try(lifecycle_rule.value.action.storage_class, null)
-      }
-      condition {
-        # This block dynamically sets only the keys present in the map!
-        for k, v in lifecycle_rule.value.condition : k => v
-      }
+dynamic "lifecycle_rule" {
+  for_each = local.sanitized_lifecycle_rules
+  content {
+    action {
+      type          = lifecycle_rule.value.action.type
+      storage_class = try(lifecycle_rule.value.action.storage_class, null)
+    }
+    condition {
+      age                        = try(lifecycle_rule.value.condition.age, null)
+      created_before             = try(lifecycle_rule.value.condition.created_before, null)
+      matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
+      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
+      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
+      noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
+      with_state                 = try(lifecycle_rule.value.condition.with_state, null)
+      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
+      custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
     }
   }
+}
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
