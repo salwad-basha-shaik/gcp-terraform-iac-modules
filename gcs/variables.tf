@@ -87,16 +87,8 @@ variable "cors" {
   default     = []
 }
 
-variable "encryption" {
-  description = "A Cloud KMS key that will be used to encrypt objects inserted into this bucket"
-  type = object({
-    default_kms_key_name = string
-  })
-  default = null
-}
-
 variable "lifecycle_rules" {
-  description = "List of GCS bucket lifecycle rules."
+  description = "Lifecycle rules. Need at least one valid condition. SetStorageClass requires storage_class. with_state (if set) must be LIVE or ARCHIVED."
   type = list(object({
     action = object({
       type          = string
@@ -121,13 +113,33 @@ variable "lifecycle_rules" {
 
   validation {
     condition = alltrue([
-      for r in var.lifecycle_rules :
+      for r in var.lifecycle_rules : (
         (
-          !contains(keys(r.condition), "age")                                # age key not present: OK
-          || (r.condition.age != null && r.condition.age != "" && r.condition.age > 0) # age present: must be positive number
+          # Any positive numeric condition
+          try(r.condition.age, 0) > 0 ||
+          try(r.condition.num_newer_versions, 0) > 0 ||
+          try(r.condition.days_since_custom_time, 0) > 0 ||
+          try(r.condition.days_since_noncurrent_time, 0) > 0
+        ) ||
+        (
+          # Any non-empty string condition
+          try(length(trimspace(r.condition.created_before)) > 0, false) ||
+          try(length(trimspace(r.condition.custom_time_before)) > 0, false) ||
+          try(length(trimspace(r.condition.noncurrent_time_before)) > 0, false) ||
+          try(length(trimspace(r.condition.with_state)) > 0, false) ||
+          try(length(trimspace(r.condition.matches_storage_class)) > 0, false) ||
+          try(length(trimspace(r.condition.matches_prefix)) > 0, false) ||
+          try(length(trimspace(r.condition.matches_suffix)) > 0, false)
         )
+      )
+      &&
+      # SetStorageClass must have storage_class
+      (r.action.type != "SetStorageClass" || try(length(trimspace(r.action.storage_class)) > 0, false))
+      &&
+      # with_state if present must be LIVE/ARCHIVED
+      (!can(r.condition.with_state) || !try(length(r.condition.with_state) > 0, false) || contains(["LIVE","ARCHIVED"], upper(trimspace(r.condition.with_state))))
     ])
-    error_message = "If you specify 'age', it must be a positive number. Remove the 'age:' line or set a positive number."
+    error_message = "Each lifecycle rule needs at least one valid condition; SetStorageClass requires storage_class; with_state must be LIVE or ARCHIVED."
   }
 }
 
