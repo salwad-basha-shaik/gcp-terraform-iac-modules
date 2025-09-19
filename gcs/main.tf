@@ -73,45 +73,62 @@ resource "google_storage_bucket" "bucket" {
   }
 
 
-dynamic "lifecycle_rule" {
-  # All rules already validated; no need to filter further unless you want to drop totally empty (already prevented)
-  for_each = var.lifecycle_rules
+// ...existing code above...
+variable "lifecycle_rules" {
+  description = "Lifecycle rules. Each rule must have at least one valid condition. SetStorageClass requires storage_class. with_state must be LIVE or ARCHIVED if set."
+  type = list(object({
+    action = object({
+      type          = string
+      storage_class = optional(string)
+    })
+    condition = object({
+      age                        = optional(number)
+      created_before             = optional(string)
+      with_state                 = optional(string)
+      num_newer_versions         = optional(number)
+      custom_time_before         = optional(string)
+      days_since_custom_time     = optional(number)
+      days_since_noncurrent_time = optional(number)
+      noncurrent_time_before     = optional(string)
+      matches_storage_class      = optional(string)
+      matches_prefix             = optional(string)
+      matches_suffix             = optional(string)
+    })
+  }))
+  default  = []
+  nullable = false
 
-  content {
-    action {
-      type          = lifecycle_rule.value.action.type
-      storage_class = try(lifecycle_rule.value.action.storage_class, null)
-    }
-
-    condition {
-      age                        = try(lifecycle_rule.value.condition.age > 0 ? lifecycle_rule.value.condition.age : null, null)
-      created_before             = try(length(trimspace(lifecycle_rule.value.condition.created_before)) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
-      with_state                 = try(length(trimspace(lifecycle_rule.value.condition.with_state)) > 0 ? trimspace(lifecycle_rule.value.condition.with_state) : null, null)
-      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions > 0 ? lifecycle_rule.value.condition.num_newer_versions : null, null)
-      custom_time_before         = try(length(trimspace(lifecycle_rule.value.condition.custom_time_before)) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
-      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null, null)
-      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null, null)
-      noncurrent_time_before     = try(length(trimspace(lifecycle_rule.value.condition.noncurrent_time_before)) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
-
-      matches_storage_class = try(
-        length(trimspace(lifecycle_rule.value.condition.matches_storage_class)) > 0 ?
-          [for v in split(",", lifecycle_rule.value.condition.matches_storage_class) : trimspace(v) if trimspace(v) != ""] :
-          null,
-        null
+  validation {
+    condition = alltrue([
+      for r in var.lifecycle_rules :
+      (
+        length([
+          for k, v in r.condition :
+          k
+          if (
+            (
+              contains([
+                "age","num_newer_versions",
+                "days_since_noncurrent_time","days_since_custom_time"
+              ], k) && try(tonumber(v), 0) > 0
+            )
+            ||
+            (
+              contains([
+                "created_before","custom_time_before",
+                "noncurrent_time_before","with_state",
+                "matches_storage_class","matches_prefix","matches_suffix"
+              ], k) && try(length(trimspace(v)) > 0, false)
+            )
+          )
+        ]) > 0
       )
-      matches_prefix = try(
-        length(trimspace(lifecycle_rule.value.condition.matches_prefix)) > 0 ?
-          [for v in split(",", lifecycle_rule.value.condition.matches_prefix) : trimspace(v) if trimspace(v) != ""] :
-          null,
-        null
-      )
-      matches_suffix = try(
-        length(trimspace(lifecycle_rule.value.condition.matches_suffix)) > 0 ?
-          [for v in split(",", lifecycle_rule.value.condition.matches_suffix) : trimspace(v) if trimspace(v) != ""] :
-          null,
-        null
-      )
-    }
+      &&
+      (r.action.type != "SetStorageClass" || try(length(trimspace(r.action.storage_class)) > 0, false))
+      &&
+      (!can(r.condition.with_state) || try(contains(["LIVE","ARCHIVED"], upper(trimspace(r.condition.with_state))), false))
+    ])
+    error_message = "Each lifecycle rule needs at least one valid condition; SetStorageClass requires storage_class; with_state must be LIVE or ARCHIVED."
   }
 }
 

@@ -95,61 +95,60 @@ variable "encryption" {
   default = null
 }
 
+
 variable "lifecycle_rules" {
-  description = "Lifecycle rules. Each rule must have at least one valid condition. SetStorageClass requires storage_class."
+  description = "Lifecycle rules. Each rule must have at least one valid condition. SetStorageClass requires storage_class. with_state must be LIVE or ARCHIVED if set."
   type = list(object({
     action = object({
-      type          = string                  # Delete | SetStorageClass
-      storage_class = optional(string)        # Required when type=SetStorageClass
+      type          = string
+      storage_class = optional(string)
     })
     condition = object({
       age                        = optional(number)
-      created_before             = optional(string)  # RFC3339 date (yyyy-mm-dd)
-      with_state                 = optional(string)  # LIVE or ARCHIVED
+      created_before             = optional(string)
+      with_state                 = optional(string)
       num_newer_versions         = optional(number)
       custom_time_before         = optional(string)
       days_since_custom_time     = optional(number)
       days_since_noncurrent_time = optional(number)
       noncurrent_time_before     = optional(string)
-      matches_storage_class      = optional(string)  # comma-separated
-      matches_prefix             = optional(string)  # comma-separated
-      matches_suffix             = optional(string)  # comma-separated
+      matches_storage_class      = optional(string)
+      matches_prefix             = optional(string)
+      matches_suffix             = optional(string)
     })
   }))
   default  = []
   nullable = false
 
-  # Validation: at least one meaningful condition + storage_class when needed + valid with_state if provided
   validation {
     condition = alltrue([
       for r in var.lifecycle_rules :
       (
-        # Has >=1 meaningful condition
         length([
           for k, v in r.condition :
           k
           if (
-            # numeric positive
-            (contains([
-              "age","num_newer_versions",
-              "days_since_noncurrent_time","days_since_custom_time"
-            ], k) && try(v, 0) > 0)
+            (
+              contains([
+                "age","num_newer_versions",
+                "days_since_noncurrent_time","days_since_custom_time"
+              ], k) && try(tonumber(v), 0) > 0
+            )
             ||
-            # non-empty string/date/time/pattern
-            (contains([
-              "created_before","custom_time_before",
-              "noncurrent_time_before","with_state",
-              "matches_storage_class","matches_prefix","matches_suffix"
-            ], k) && try(length(trimspace(v)) > 0, false))
+            (
+              contains([
+                "created_before","custom_time_before",
+                "noncurrent_time_before","with_state",
+                "matches_storage_class","matches_prefix","matches_suffix"
+              ], k) && try(length(trimspace(v)) > 0, false)
+            )
           )
         ]) > 0
       )
       &&
-      # SetStorageClass must supply storage_class
       (r.action.type != "SetStorageClass" || try(length(trimspace(r.action.storage_class)) > 0, false))
       &&
-      # with_state if set must be LIVE or ARCHIVED
-      (!can(r.condition.with_state) || try(contains(["LIVE","ARCHIVED"], trimspace(r.condition.with_state)), false))
+      (!can(r.condition.with_state) || try(contains(["LIVE","ARCHIVED"], upper(trimspace(r.condition.with_state))), false))
     ])
     error_message = "Each lifecycle rule needs at least one valid condition; SetStorageClass requires storage_class; with_state must be LIVE or ARCHIVED."
   }
