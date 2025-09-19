@@ -87,6 +87,15 @@ variable "cors" {
   default     = []
 }
 
+variable "encryption" {
+  description = "A Cloud KMS key that will be used to encrypt objects inserted into this bucket"
+  type = object({
+    default_kms_key_name = string
+  })
+  default = null
+}
+
+
 variable "lifecycle_rules" {
   description = "Lifecycle rules. Need at least one valid condition. SetStorageClass requires storage_class. with_state (if set) must be LIVE or ARCHIVED."
   type = list(object({
