@@ -125,13 +125,12 @@ variable "lifecycle_rules" {
     condition = alltrue([
       for r in var.lifecycle_rules :
       (
-        # If a days field is present, it must be > 0
-        (!can(r.condition.age)                        || try(r.condition.age, 0) > 0) &&
-        (!can(r.condition.days_since_custom_time)     || try(r.condition.days_since_custom_time, 0) > 0) &&
-        (!can(r.condition.days_since_noncurrent_time) || try(r.condition.days_since_noncurrent_time, 0) > 0)
+        (r.condition.age == null || (can(tonumber(r.condition.age)) && tonumber(r.condition.age) > 0)) &&
+        (r.condition.days_since_custom_time == null || (can(tonumber(r.condition.days_since_custom_time)) && tonumber(r.condition.days_since_custom_time) > 0)) &&
+        (r.condition.days_since_noncurrent_time == null || (can(tonumber(r.condition.days_since_noncurrent_time)) && tonumber(r.condition.days_since_noncurrent_time) > 0))
       )
     ])
-    error_message = "age, days_since_custom_time, and days_since_noncurrent_time must be omitted or set to a number > 0 (not null/0)."
+    error_message = "age, days_since_custom_time, days_since_noncurrent_time must be omitted or > 0 numeric."
   }
 }
 
