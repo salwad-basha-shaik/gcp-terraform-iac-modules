@@ -95,26 +95,46 @@ variable "encryption" {
   default = null
 }
 
-# Lifecycle rules input.
-# Omit any condition attribute you do not need; DO NOT write `age:` blank if you want it absent.
+# Entire lifecycle_rules list optional.
+# Each rule's action + condition fields are fully optional;
+# If action.type omitted we default to "Delete".
+# All condition attributes optional.
 variable "lifecycle_rules" {
   description = <<EOT
-List of lifecycle rules. Each rule has:
-  action.type          (required) e.g. Delete, SetStorageClass
-  action.storage_class (only when type = SetStorageClass)
+Optional list of lifecycle rules.
 
-  condition.* all optional. Only include keys you want. Example:
+Example:
+lifecycle_rules = [
   {
     action = { type = "Delete" }
-    condition = { age = 30 }
+    condition = { age = 10 }
+  },
+  {
+    condition = { num_newer_versions = 3 } # action defaults to Delete
   }
+]
+
+All attributes are optional. Blank / null / empty values are ignored.
+Allowed condition keys (all optional):
+  age
+  created_before
+  custom_time_before
+  days_since_custom_time
+  days_since_noncurrent_time
+  matches_prefix
+  matches_storage_class
+  matches_suffix
+  noncurrent_time_before
+  num_newer_versions
+  with_state
 EOT
+
   type = list(object({
-    action = object({
-      type          = string
-      storage_class = optional(string)
-    })
-    condition = object({
+    action = optional(object({
+      type          = optional(string)  # default Delete
+      storage_class = optional(string)  # only for SetStorageClass
+    }))
+    condition = optional(object({
       age                        = optional(number)
       created_before             = optional(string)
       custom_time_before         = optional(string)
@@ -126,21 +146,11 @@ EOT
       noncurrent_time_before     = optional(string)
       num_newer_versions         = optional(number)
       with_state                 = optional(string)
-    })
+    }))
   }))
-
-  # Validation: disallow simultaneous age & num_newer_versions per rule (commonly mutually exclusive in intent)
-  validation {
-    condition = alltrue([
-      for r in var.lifecycle_rules :
-      !(
-        try(r.condition.age, null) != null &&
-        try(r.condition.num_newer_versions, null) != null
-      )
-    ])
-    error_message = "Do not set both 'age' and 'num_newer_versions' in the same lifecycle rule."
-  }
+  default = []
 }
+
 
 
 variable "log_bucket" {

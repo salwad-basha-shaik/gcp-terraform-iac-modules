@@ -1,17 +1,45 @@
-
 locals {
+  effective_bucket_name = coalesce(var.bucket_name, "auto-bkt-${random_id.bucket_suffix.hex}")
+
+  # Normalize lifecycle rules (all optional)
+  _raw_rules = var.lifecycle_rules
+
+  # Convert optional(rule.action) and optional(rule.condition) into maps for iteration
+  _normalized_rules = [
+    for r in local._raw_rules : {
+      action = coalesce(r.action, {})
+      condition = coalesce(r.condition, {})
+    }
+  ]
+
+  # Sanitization: drop null / blank-string / empty list values in condition
   sanitized_lifecycle_rules = [
-    for rule in var.lifecycle_rules : {
-      action = rule.action
+    for r in local._normalized_rules : {
+      action = {
+        # Only keep keys if set
+        type          = coalesce(r.action.type, "Delete")
+        storage_class = try(r.action.storage_class, null)
+      }
       condition = {
-        for k, v in rule.condition :
+        for k, v in r.condition :
         k => v
         if v != null
           &&
-          ( !(can(trimspace(v))) || trimspace(v) != "" )     # keep if not an all-whitespace string
+          ( !(can(trimspace(v))) || trimspace(v) != "" )
           &&
-          ( !(can(length(v))) || length(v) > 0 )             # keep if not an empty list/string/map
+          ( !(can(length(v))) || length(v) > 0 )
       }
+    }
+  ]
+
+  # (Optional) drop storage_class if action.type != SetStorageClass
+  lifecycle_rules_final = [
+    for r in local.sanitized_lifecycle_rules : {
+      action = {
+        type          = r.action.type
+        storage_class = r.action.type == "SetStorageClass" ? r.action.storage_class : null
+      }
+      condition = r.condition
     }
   ]
 }
@@ -91,25 +119,25 @@ resource "google_storage_bucket" "bucket" {
 
 
 dynamic "lifecycle_rule" {
-    for_each = local.sanitized_lifecycle_rules
+    for_each = local.lifecycle_rules_final
     content {
       action {
         type          = lifecycle_rule.value.action.type
-        storage_class = try(lifecycle_rule.value.action.storage_class, null)
+        storage_class = lifecycle_rule.value.action.type == "SetStorageClass" ? lifecycle_rule.value.action.storage_class : null
       }
-      # Note: Attributes appear in plan if line exists. Remove lines you never want displayed.
+      # Keep only the attributes you care about; everything is optional
       condition {
-        age                        = lookup(lifecycle_rule.value.condition, "age", null)
-        created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
-        custom_time_before         = lookup(lifecycle_rule.value.condition, "custom_time_before", null)
-        days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null)
-        days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null)
-        matches_prefix             = lookup(lifecycle_rule.value.condition, "matches_prefix", null)
-        matches_storage_class      = lookup(lifecycle_rule.value.condition, "matches_storage_class", null)
-        matches_suffix             = lookup(lifecycle_rule.value.condition, "matches_suffix", null)
-        noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null)
-        num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null)
-        with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null)
+        age                        = try(lifecycle_rule.value.condition.age, null)
+        created_before             = try(lifecycle_rule.value.condition.created_before, null)
+        custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
+        days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
+        days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
+        matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
+        matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
+        matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
+        noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
+        num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
+        with_state                 = try(lifecycle_rule.value.condition.with_state, null)
       }
     }
   }
