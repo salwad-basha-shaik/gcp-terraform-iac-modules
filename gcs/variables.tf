@@ -97,7 +97,7 @@ variable "encryption" {
 
 
 variable "lifecycle_rules" {
-  description = "Lifecycle rules. Each rule must have at least one valid condition. SetStorageClass requires storage_class. with_state must be LIVE or ARCHIVED if set."
+  description = "Lifecycle rules. Each rule must have at least one valid condition. SetStorageClass requires storage_class; with_state must be LIVE or ARCHIVED if set."
   type = list(object({
     action = object({
       type          = string
