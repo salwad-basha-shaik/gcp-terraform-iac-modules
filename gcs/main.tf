@@ -9,9 +9,9 @@ locals {
         rule.condition.custom_time_before != null && length(trimspace(rule.condition.custom_time_before)) > 0 ? { custom_time_before = rule.condition.custom_time_before } : {},
         rule.condition.days_since_custom_time != null ? { days_since_custom_time = rule.condition.days_since_custom_time } : {},
         rule.condition.days_since_noncurrent_time != null ? { days_since_noncurrent_time = rule.condition.days_since_noncurrent_time } : {},
-        rule.condition.matches_prefix != null && length(rule.condition.matches_prefix) > 0 ? { matches_prefix = rule.condition.matches_prefix } : {},
+        lookup(rule.condition, "matches_prefix", null) != null && length(lookup(rule.condition, "matches_prefix", [])) > 0 ? { matches_prefix = lookup(rule.condition, "matches_prefix", []) } : {},
         rule.condition.matches_storage_class != null && length(rule.condition.matches_storage_class) > 0 ? { matches_storage_class = rule.condition.matches_storage_class } : {},
-        rule.condition.matches_suffix != null && length(rule.condition.matches_suffix) > 0 ? { matches_suffix = rule.condition.matches_suffix } : {},
+        lookup(rule.condition, "matches_suffix", null) != null && length(lookup(rule.condition, "matches_suffix", [])) > 0 ? { matches_suffix = lookup(rule.condition, "matches_suffix", []) } : {},
         rule.condition.noncurrent_time_before != null && length(trimspace(rule.condition.noncurrent_time_before)) > 0 ? { noncurrent_time_before = rule.condition.noncurrent_time_before } : {},
         rule.condition.num_newer_versions != null ? { num_newer_versions = rule.condition.num_newer_versions } : {},
         rule.condition.with_state != null && length(trimspace(rule.condition.with_state)) > 0 ? { with_state = rule.condition.with_state } : {}
