@@ -81,10 +81,22 @@ dynamic "lifecycle_rule" {
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
     condition {
-      age                        = try(lifecycle_rule.value.condition.age, 0) > 0 ? lifecycle_rule.value.condition.age : null
-      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, 0) > 0 ? lifecycle_rule.value.condition.num_newer_versions : null
-      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, 0) > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null
-      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, 0) > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null
+      # Safe numeric handling
+      age = (
+        try(tonumber(lifecycle_rule.value.condition.age), 0) > 0
+      ) ? try(tonumber(lifecycle_rule.value.condition.age), 0) : null
+
+      num_newer_versions = (
+        try(tonumber(lifecycle_rule.value.condition.num_newer_versions), 0) > 0
+      ) ? try(tonumber(lifecycle_rule.value.condition.num_newer_versions), 0) : null
+
+      days_since_custom_time = (
+        try(tonumber(lifecycle_rule.value.condition.days_since_custom_time), 0) > 0
+      ) ? try(tonumber(lifecycle_rule.value.condition.days_since_custom_time), 0) : null
+
+      days_since_noncurrent_time = (
+        try(tonumber(lifecycle_rule.value.condition.days_since_noncurrent_time), 0) > 0
+      ) ? try(tonumber(lifecycle_rule.value.condition.days_since_noncurrent_time), 0) : null
 
       created_before         = try(length(trimspace(lifecycle_rule.value.condition.created_before)) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
       custom_time_before     = try(length(trimspace(lifecycle_rule.value.condition.custom_time_before)) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
@@ -112,7 +124,6 @@ dynamic "lifecycle_rule" {
     }
   }
 }
-
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
