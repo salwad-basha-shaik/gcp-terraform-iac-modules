@@ -73,6 +73,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
 
+
 dynamic "lifecycle_rule" {
   for_each = [
     for r in var.lifecycle_rules : r
