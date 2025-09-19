@@ -111,13 +111,21 @@ variable "lifecycle_rules" {
       days_since_custom_time     = optional(number)
       days_since_noncurrent_time = optional(number)
       noncurrent_time_before     = optional(string)
-      matches_storage_class      = optional(string) 
+      matches_storage_class      = optional(string)
       matches_prefix             = optional(string)
       matches_suffix             = optional(string)
     })
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for r in var.lifecycle_rules :
+      (contains(["Delete","SetStorageClass"], r.action.type) ? try(r.condition.age, 0) > 0 : true)
+    ])
+    error_message = "Delete / SetStorageClass lifecycle rules must have condition.age > 0 (not null/0/missing)."
+  }
 }
 
 variable "log_bucket" {

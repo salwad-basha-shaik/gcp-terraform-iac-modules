@@ -73,26 +73,12 @@ resource "google_storage_bucket" "bucket" {
   }
 
 
-# Fail fast if a Delete / SetStorageClass rule has missing / null / zero age
-precondition {
-  condition = length([
-    for r in var.lifecycle_rules :
-    r
-    if contains(["Delete","SetStorageClass"], r.action.type) &&
-       (!can(r.condition.age) || try(r.condition.age, 0) <= 0)
-  ]) == 0
-  error_message = "Lifecycle rule error: actions Delete/SetStorageClass must have condition.age > 0 (not blank/null/0)."
-}
-
 dynamic "lifecycle_rule" {
-  # Only keep rules that are valid (precondition already enforces required age)
   for_each = [
     for r in var.lifecycle_rules : r
     if (
-      # For Delete / SetStorageClass we already validated age > 0
       (contains(["Delete","SetStorageClass"], r.action.type) ? try(r.condition.age, 0) > 0 : true)
       ||
-      # Or any other rule that supplies at least one meaningful field
       try(length(trimspace(r.condition.created_before)) > 0, false) ||
       try(length(trimspace(r.condition.with_state)) > 0, false) ||
       try(r.condition.num_newer_versions, 0) > 0 ||
