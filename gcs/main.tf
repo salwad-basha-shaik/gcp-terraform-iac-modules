@@ -72,22 +72,37 @@ resource "google_storage_bucket" "bucket" {
     }
   }
 
+
+# Fail fast if a Delete / SetStorageClass rule has missing / null / zero age
+precondition {
+  condition = length([
+    for r in var.lifecycle_rules :
+    r
+    if contains(["Delete","SetStorageClass"], r.action.type) &&
+       (!can(r.condition.age) || try(r.condition.age, 0) <= 0)
+  ]) == 0
+  error_message = "Lifecycle rule error: actions Delete/SetStorageClass must have condition.age > 0 (not blank/null/0)."
+}
+
 dynamic "lifecycle_rule" {
-  # var.lifecycle_rules is always a list (never null)
+  # Only keep rules that are valid (precondition already enforces required age)
   for_each = [
     for r in var.lifecycle_rules : r
     if (
-      try(r.condition.age, 0) > 0
-      || try(length(trimspace(r.condition.created_before)) > 0, false)
-      || try(length(trimspace(r.condition.with_state)) > 0, false)
-      || try(r.condition.num_newer_versions, 0) > 0
-      || try(length(trimspace(r.condition.custom_time_before)) > 0, false)
-      || try(r.condition.days_since_custom_time, 0) > 0
-      || try(r.condition.days_since_noncurrent_time, 0) > 0
-      || try(length(trimspace(r.condition.noncurrent_time_before)) > 0, false)
-      || try(length(trimspace(r.condition.matches_storage_class)) > 0, false)
-      || try(length(trimspace(r.condition.matches_prefix)) > 0, false)
-      || try(length(trimspace(r.condition.matches_suffix)) > 0, false)
+      # For Delete / SetStorageClass we already validated age > 0
+      (contains(["Delete","SetStorageClass"], r.action.type) ? try(r.condition.age, 0) > 0 : true)
+      ||
+      # Or any other rule that supplies at least one meaningful field
+      try(length(trimspace(r.condition.created_before)) > 0, false) ||
+      try(length(trimspace(r.condition.with_state)) > 0, false) ||
+      try(r.condition.num_newer_versions, 0) > 0 ||
+      try(length(trimspace(r.condition.custom_time_before)) > 0, false) ||
+      try(r.condition.days_since_custom_time, 0) > 0 ||
+      try(r.condition.days_since_noncurrent_time, 0) > 0 ||
+      try(length(trimspace(r.condition.noncurrent_time_before)) > 0, false) ||
+      try(length(trimspace(r.condition.matches_storage_class)) > 0, false) ||
+      try(length(trimspace(r.condition.matches_prefix)) > 0, false) ||
+      try(length(trimspace(r.condition.matches_suffix)) > 0, false)
     )
   ]
 
@@ -127,6 +142,7 @@ dynamic "lifecycle_rule" {
     }
   }
 }
+
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
