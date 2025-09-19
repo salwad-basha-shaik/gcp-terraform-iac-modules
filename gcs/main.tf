@@ -4,17 +4,17 @@ locals {
     for rule in var.lifecycle_rules : {
       action = rule.action
       condition = {
-        age                        = rule.condition.age
-        created_before             = rule.condition.created_before
-        matches_storage_class      = rule.condition.matches_storage_class
-        num_newer_versions         = rule.condition.num_newer_versions
-        days_since_noncurrent_time = rule.condition.days_since_noncurrent_time
-        noncurrent_time_before     = rule.condition.noncurrent_time_before
-        with_state                 = rule.condition.with_state
-        days_since_custom_time     = rule.condition.days_since_custom_time
-        custom_time_before         = rule.condition.custom_time_before
-        matches_prefix             = rule.condition.matches_prefix
-        matches_suffix             = rule.condition.matches_suffix
+        age                        = lookup(rule.condition, "age", null)
+        created_before             = lookup(rule.condition, "created_before", null)
+        matches_storage_class      = lookup(rule.condition, "matches_storage_class", null)
+        num_newer_versions         = lookup(rule.condition, "num_newer_versions", null)
+        days_since_noncurrent_time = lookup(rule.condition, "days_since_noncurrent_time", null)
+        noncurrent_time_before     = lookup(rule.condition, "noncurrent_time_before", null)
+        with_state                 = lookup(rule.condition, "with_state", null)
+        days_since_custom_time     = lookup(rule.condition, "days_since_custom_time", null)
+        custom_time_before         = lookup(rule.condition, "custom_time_before", null)
+        matches_prefix             = lookup(rule.condition, "matches_prefix", null)
+        matches_suffix             = lookup(rule.condition, "matches_suffix", null)
       }
     }
   ]
