@@ -1,4 +1,20 @@
 
+locals {
+  sanitized_lifecycle_rules = [
+    for rule in var.lifecycle_rules : {
+      action = rule.action
+      condition = {
+        for k, v in rule.condition :
+        k => v
+        if v != null
+          &&
+          ( !(can(trimspace(v))) || trimspace(v) != "" )     # keep if not an all-whitespace string
+          &&
+          ( !(can(length(v))) || length(v) > 0 )             # keep if not an empty list/string/map
+      }
+    }
+  ]
+}
 
 # --------------------------------------------------------------
 # Validation Checks
