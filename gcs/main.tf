@@ -81,14 +81,15 @@ dynamic "lifecycle_rule" {
       storage_class = try(lifecycle_rule.value.action.storage_class, null)
     }
     condition {
-      age                        = try(tonumber(lifecycle_rule.value.condition.age), 0) > 0 ? tonumber(lifecycle_rule.value.condition.age) : null
-      created_before             = try(length(trimspace(lifecycle_rule.value.condition.created_before)) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
-      with_state                 = try(length(trimspace(lifecycle_rule.value.condition.with_state)) > 0 ? trimspace(lifecycle_rule.value.condition.with_state) : null, null)
-      num_newer_versions         = try(tonumber(lifecycle_rule.value.condition.num_newer_versions), 0) > 0 ? tonumber(lifecycle_rule.value.condition.num_newer_versions) : null
-      custom_time_before         = try(length(trimspace(lifecycle_rule.value.condition.custom_time_before)) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
-      days_since_custom_time     = try(tonumber(lifecycle_rule.value.condition.days_since_custom_time), 0) > 0 ? tonumber(lifecycle_rule.value.condition.days_since_custom_time) : null
-      days_since_noncurrent_time = try(tonumber(lifecycle_rule.value.condition.days_since_noncurrent_time), 0) > 0 ? tonumber(lifecycle_rule.value.condition.days_since_noncurrent_time) : null
-      noncurrent_time_before     = try(length(trimspace(lifecycle_rule.value.condition.noncurrent_time_before)) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
+      age                        = try(lifecycle_rule.value.condition.age, 0) > 0 ? lifecycle_rule.value.condition.age : null
+      num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, 0) > 0 ? lifecycle_rule.value.condition.num_newer_versions : null
+      days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, 0) > 0 ? lifecycle_rule.value.condition.days_since_custom_time : null
+      days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, 0) > 0 ? lifecycle_rule.value.condition.days_since_noncurrent_time : null
+
+      created_before         = try(length(trimspace(lifecycle_rule.value.condition.created_before)) > 0 ? lifecycle_rule.value.condition.created_before : null, null)
+      custom_time_before     = try(length(trimspace(lifecycle_rule.value.condition.custom_time_before)) > 0 ? lifecycle_rule.value.condition.custom_time_before : null, null)
+      noncurrent_time_before = try(length(trimspace(lifecycle_rule.value.condition.noncurrent_time_before)) > 0 ? lifecycle_rule.value.condition.noncurrent_time_before : null, null)
+      with_state             = try(length(trimspace(lifecycle_rule.value.condition.with_state)) > 0 ? trimspace(lifecycle_rule.value.condition.with_state) : null, null)
 
       matches_storage_class = try(
         length(trimspace(lifecycle_rule.value.condition.matches_storage_class)) > 0 ?
