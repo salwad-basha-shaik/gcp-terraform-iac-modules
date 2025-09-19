@@ -120,15 +120,16 @@ variable "lifecycle_rules" {
   nullable = false
 
   validation {
-    condition = alltrue([
-      for r in var.lifecycle_rules :
-        (
-          !contains(keys(r.condition), "age")                                # age key not present: OK
-          || (r.condition.age != null && r.condition.age != "" && r.condition.age > 0) # age present: must be positive number
-        )
-    ])
-    error_message = "If you specify 'age', it must be a positive number. Remove the 'age:' line or set a positive number."
-  }
+  condition = alltrue([
+    for r in var.lifecycle_rules :
+      (
+        !contains(keys(r.condition), "age")                       # age not present: OK
+        || r.condition.age == null                                # age is null: OK
+        || (r.condition.age != "" && r.condition.age > 0)         # age is positive number: OK
+      )
+  ])
+  error_message = "If you specify 'age', it must be a positive number. Remove the 'age:' line or set a positive number."
+ }
 }
 
 variable "log_bucket" {
