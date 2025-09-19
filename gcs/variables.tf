@@ -97,7 +97,7 @@ variable "encryption" {
 
 
 variable "lifecycle_rules" {
-  description = "Lifecycle rules. Need at least one valid condition. SetStorageClass requires storage_class. with_state (if set) must be LIVE or ARCHIVED."
+  description = "Lifecycle rules."
   type = list(object({
     action = object({
       type          = string
@@ -120,35 +120,18 @@ variable "lifecycle_rules" {
   default  = []
   nullable = false
 
+
   validation {
     condition = alltrue([
-      for r in var.lifecycle_rules : (
-        (
-          # Any positive numeric condition
-          try(r.condition.age, 0) > 0 ||
-          try(r.condition.num_newer_versions, 0) > 0 ||
-          try(r.condition.days_since_custom_time, 0) > 0 ||
-          try(r.condition.days_since_noncurrent_time, 0) > 0
-        ) ||
-        (
-          # Any non-empty string condition
-          try(length(trimspace(r.condition.created_before)) > 0, false) ||
-          try(length(trimspace(r.condition.custom_time_before)) > 0, false) ||
-          try(length(trimspace(r.condition.noncurrent_time_before)) > 0, false) ||
-          try(length(trimspace(r.condition.with_state)) > 0, false) ||
-          try(length(trimspace(r.condition.matches_storage_class)) > 0, false) ||
-          try(length(trimspace(r.condition.matches_prefix)) > 0, false) ||
-          try(length(trimspace(r.condition.matches_suffix)) > 0, false)
-        )
+      for r in var.lifecycle_rules :
+      (
+        # If a days field is present, it must be > 0
+        (!can(r.condition.age)                        || try(r.condition.age, 0) > 0) &&
+        (!can(r.condition.days_since_custom_time)     || try(r.condition.days_since_custom_time, 0) > 0) &&
+        (!can(r.condition.days_since_noncurrent_time) || try(r.condition.days_since_noncurrent_time, 0) > 0)
       )
-      &&
-      # SetStorageClass must have storage_class
-      (r.action.type != "SetStorageClass" || try(length(trimspace(r.action.storage_class)) > 0, false))
-      &&
-      # with_state if present must be LIVE/ARCHIVED
-      (!can(r.condition.with_state) || !try(length(r.condition.with_state) > 0, false) || contains(["LIVE","ARCHIVED"], upper(trimspace(r.condition.with_state))))
     ])
-    error_message = "Each lifecycle rule needs at least one valid condition; SetStorageClass requires storage_class; with_state must be LIVE or ARCHIVED."
+    error_message = "age, days_since_custom_time, and days_since_noncurrent_time must be omitted or set to a number > 0 (not null/0)."
   }
 }
 
