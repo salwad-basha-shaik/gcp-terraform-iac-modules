@@ -74,7 +74,7 @@ resource "google_storage_bucket" "bucket" {
   }
 
 dynamic "lifecycle_rule" {
-    for_each = setunion(var.lifecycle_rules, lookup(var.bucket_lifecycle_rules, each.value, toset([])))
+    for_each = setunion(var.lifecycle_rules, lookup(var.bucket_lifecycle_rules, var.bucket_name, toset([])))
     content {
       action {
         type          = lifecycle_rule.value.action.type
@@ -84,7 +84,7 @@ dynamic "lifecycle_rule" {
         age                        = lookup(lifecycle_rule.value.condition, "age", null)
         send_age_if_zero           = lookup(lifecycle_rule.value.condition, "send_age_if_zero", null)
         created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
-        with_state                 = lookup(lifecycle_rule.value.condition, "with_state", contains(keys(lifecycle_rule.value.condition), "is_live") ? (lifecycle_rule.value.condition["is_live"] ? "LIVE" : null) : null)
+        with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null)
         matches_storage_class      = lifecycle_rule.value.condition["matches_storage_class"] != null ? split(",", lifecycle_rule.value.condition["matches_storage_class"]) : null
         matches_prefix             = lifecycle_rule.value.condition["matches_prefix"] != null ? split(",", lifecycle_rule.value.condition["matches_prefix"]) : null
         matches_suffix             = lifecycle_rule.value.condition["matches_suffix"] != null ? split(",", lifecycle_rule.value.condition["matches_suffix"]) : null
