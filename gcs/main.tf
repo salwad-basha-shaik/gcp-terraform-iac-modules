@@ -1,48 +1,4 @@
-locals {
-  effective_bucket_name = coalesce(var.bucket_name, "auto-bkt-${random_id.bucket_suffix.hex}")
 
-  # Normalize lifecycle rules (all optional)
-  _raw_rules = var.lifecycle_rules
-
-  # Convert optional(rule.action) and optional(rule.condition) into maps for iteration
-  _normalized_rules = [
-    for r in local._raw_rules : {
-      action = coalesce(r.action, {})
-      condition = coalesce(r.condition, {})
-    }
-  ]
-
-  # Sanitization: drop null / blank-string / empty list values in condition
-  sanitized_lifecycle_rules = [
-    for r in local._normalized_rules : {
-      action = {
-        # Only keep keys if set
-        type          = coalesce(r.action.type, "Delete")
-        storage_class = try(r.action.storage_class, null)
-      }
-      condition = {
-        for k, v in r.condition :
-        k => v
-        if v != null
-          &&
-          ( !(can(trimspace(v))) || trimspace(v) != "" )
-          &&
-          ( !(can(length(v))) || length(v) > 0 )
-      }
-    }
-  ]
-
-  # (Optional) drop storage_class if action.type != SetStorageClass
-  lifecycle_rules_final = [
-    for r in local.sanitized_lifecycle_rules : {
-      action = {
-        type          = r.action.type
-        storage_class = r.action.type == "SetStorageClass" ? r.action.storage_class : null
-      }
-      condition = r.condition
-    }
-  ]
-}
 
 # --------------------------------------------------------------
 # Validation Checks
