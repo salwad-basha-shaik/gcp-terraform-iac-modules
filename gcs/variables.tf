@@ -95,60 +95,89 @@ variable "encryption" {
   default = null
 }
 
-# Entire lifecycle_rules list optional.
-# Each rule's action + condition fields are fully optional;
-# If action.type omitted we default to "Delete".
-# All condition attributes optional.
+
 variable "lifecycle_rules" {
-  description = <<EOT
-Optional list of lifecycle rules.
+  type = set(object({
+    # Object with keys:
+    # - type - The type of the action of this Lifecycle Rule. Supported values: Delete and SetStorageClass.
+    # - storage_class - (Required if action type is SetStorageClass) The target Storage Class of objects affected by this Lifecycle Rule.
+    action = object({
+      type          = string
+      storage_class = optional(string)
+    })
 
-Example:
-lifecycle_rules = [
-  {
-    action = { type = "Delete" }
-    condition = { age = 10 }
-  },
-  {
-    condition = { num_newer_versions = 3 } # action defaults to Delete
-  }
-]
-
-All attributes are optional. Blank / null / empty values are ignored.
-Allowed condition keys (all optional):
-  age
-  created_before
-  custom_time_before
-  days_since_custom_time
-  days_since_noncurrent_time
-  matches_prefix
-  matches_storage_class
-  matches_suffix
-  noncurrent_time_before
-  num_newer_versions
-  with_state
-EOT
-
-  type = list(object({
-    action = optional(object({
-      type          = optional(string)  # default Delete
-      storage_class = optional(string)  # only for SetStorageClass
-    }))
-    condition = optional(object({
+    # Object with keys:
+    # - age - (Optional) Minimum age of an object in days to satisfy this condition.
+    # - send_age_if_zero - (Optional) While set true, num_newer_versions value will be sent in the request even for zero value of the field.
+    # - created_before - (Optional) Creation date of an object in RFC 3339 (e.g. 2017-06-13) to satisfy this condition.
+    # - with_state - (Optional) Match to live and/or archived objects. Supported values include: "LIVE", "ARCHIVED", "ANY".
+    # - matches_storage_class - (Optional) Comma delimited string for storage class of objects to satisfy this condition. Supported values include: MULTI_REGIONAL, REGIONAL, NEARLINE, COLDLINE, STANDARD, DURABLE_REDUCED_AVAILABILITY.
+    # - matches_prefix - (Optional) One or more matching name prefixes to satisfy this condition.
+    # - matches_suffix - (Optional) One or more matching name suffixes to satisfy this condition.
+    # - num_newer_versions - (Optional) Relevant only for versioned objects. The number of newer versions of an object to satisfy this condition.
+    # - custom_time_before - (Optional) A date in the RFC 3339 format YYYY-MM-DD. This condition is satisfied when the customTime metadata for the object is set to an earlier date than the date used in this lifecycle condition.
+    # - days_since_custom_time - (Optional) The number of days from the Custom-Time metadata attribute after which this condition becomes true.
+    # - days_since_noncurrent_time - (Optional) Relevant only for versioned objects. Number of days elapsed since the noncurrent timestamp of an object.
+    # - noncurrent_time_before - (Optional) Relevant only for versioned objects. The date in RFC 3339 (e.g. 2017-06-13) when the object became nonconcurrent.
+    condition = object({
       age                        = optional(number)
+      send_age_if_zero           = optional(bool)
       created_before             = optional(string)
+      with_state                 = optional(string)
+      matches_storage_class      = optional(string)
+      matches_prefix             = optional(string)
+      matches_suffix             = optional(string)
+      num_newer_versions         = optional(number)
       custom_time_before         = optional(string)
       days_since_custom_time     = optional(number)
       days_since_noncurrent_time = optional(number)
-      matches_prefix             = optional(list(string))
-      matches_storage_class      = optional(list(string))
-      matches_suffix             = optional(list(string))
       noncurrent_time_before     = optional(string)
-      num_newer_versions         = optional(number)
-      with_state                 = optional(string)
-    }))
+    })
   }))
-  default = []
+  description = "List of lifecycle rules to configure. Format is the same as described in provider documentation https://www.terraform.io/docs/providers/google/r/storage_bucket.html#lifecycle_rule except condition.matches_storage_class should be a comma delimited string."
+  default     = []
+}
+
+variable "bucket_lifecycle_rules" {
+  type = map(set(object({
+    # Object with keys:
+    # - type - The type of the action of this Lifecycle Rule. Supported values: Delete and SetStorageClass.
+    # - storage_class - (Required if action type is SetStorageClass) The target Storage Class of objects affected by this Lifecycle Rule.
+    action = object({
+      type          = string
+      storage_class = optional(string)
+    })
+
+    # Object with keys:
+    # - age - (Optional) Minimum age of an object in days to satisfy this condition.
+    # - send_age_if_zero - (Optional) While set true, num_newer_versions value will be sent in the request even for zero value of the field.
+    # - created_before - (Optional) Creation date of an object in RFC 3339 (e.g. 2017-06-13) to satisfy this condition.
+    # - with_state - (Optional) Match to live and/or archived objects. Supported values include: "LIVE", "ARCHIVED", "ANY".
+    # - matches_storage_class - (Optional) Storage Class of objects to satisfy this condition. Supported values include: MULTI_REGIONAL, REGIONAL, NEARLINE, COLDLINE, STANDARD, DURABLE_REDUCED_AVAILABILITY.
+    # - matches_prefix - (Optional) One or more matching name prefixes to satisfy this condition.
+    # - matches_suffix - (Optional) One or more matching name suffixes to satisfy this condition
+    # - num_newer_versions - (Optional) Relevant only for versioned objects. The number of newer versions of an object to satisfy this condition.
+    # - custom_time_before - (Optional) A date in the RFC 3339 format YYYY-MM-DD. This condition is satisfied when the customTime metadata for the object is set to an earlier date than the date used in this lifecycle condition.
+    # - days_since_custom_time - (Optional) Days since the date set in the customTime metadata for the object.
+    # - days_since_noncurrent_time - (Optional) Relevant only for versioned objects. Number of days elapsed since the noncurrent timestamp of an object.
+    # - noncurrent_time_before - (Optional) Relevant only for versioned objects. The date in RFC 3339 (e.g. 2017-06-13) when the object became nonconcurrent.
+    condition = object({
+      age                        = optional(number)
+      send_age_if_zero           = optional(bool)
+      created_before             = optional(string)
+      with_state                 = optional(string)
+      matches_storage_class      = optional(string)
+      matches_prefix             = optional(string)
+      matches_suffix             = optional(string)
+      num_newer_versions         = optional(number)
+      custom_time_before         = optional(string)
+      days_since_custom_time     = optional(number)
+      days_since_noncurrent_time = optional(number)
+      noncurrent_time_before     = optional(string)
+    })
+  })))
+  description = "Additional lifecycle_rules for specific buckets. Map of lowercase unprefixed name => list of lifecycle rules to configure."
+  default     = {}
 }
 
 

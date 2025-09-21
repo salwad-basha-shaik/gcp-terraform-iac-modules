@@ -117,30 +117,30 @@ resource "google_storage_bucket" "bucket" {
     }
   }
 
-
 dynamic "lifecycle_rule" {
-    for_each = local.lifecycle_rules_final
+    for_each = setunion(var.lifecycle_rules, lookup(var.bucket_lifecycle_rules, each.value, toset([])))
     content {
       action {
         type          = lifecycle_rule.value.action.type
-        storage_class = lifecycle_rule.value.action.type == "SetStorageClass" ? lifecycle_rule.value.action.storage_class : null
+        storage_class = lookup(lifecycle_rule.value.action, "storage_class", null)
       }
-      # Keep only the attributes you care about; everything is optional
       condition {
-        age                        = try(lifecycle_rule.value.condition.age, null)
-        created_before             = try(lifecycle_rule.value.condition.created_before, null)
-        custom_time_before         = try(lifecycle_rule.value.condition.custom_time_before, null)
-        days_since_custom_time     = try(lifecycle_rule.value.condition.days_since_custom_time, null)
-        days_since_noncurrent_time = try(lifecycle_rule.value.condition.days_since_noncurrent_time, null)
-        matches_prefix             = try(lifecycle_rule.value.condition.matches_prefix, null)
-        matches_storage_class      = try(lifecycle_rule.value.condition.matches_storage_class, null)
-        matches_suffix             = try(lifecycle_rule.value.condition.matches_suffix, null)
-        noncurrent_time_before     = try(lifecycle_rule.value.condition.noncurrent_time_before, null)
-        num_newer_versions         = try(lifecycle_rule.value.condition.num_newer_versions, null)
-        with_state                 = try(lifecycle_rule.value.condition.with_state, null)
+        age                        = lookup(lifecycle_rule.value.condition, "age", null)
+        send_age_if_zero           = lookup(lifecycle_rule.value.condition, "send_age_if_zero", null)
+        created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
+        with_state                 = lookup(lifecycle_rule.value.condition, "with_state", contains(keys(lifecycle_rule.value.condition), "is_live") ? (lifecycle_rule.value.condition["is_live"] ? "LIVE" : null) : null)
+        matches_storage_class      = lifecycle_rule.value.condition["matches_storage_class"] != null ? split(",", lifecycle_rule.value.condition["matches_storage_class"]) : null
+        matches_prefix             = lifecycle_rule.value.condition["matches_prefix"] != null ? split(",", lifecycle_rule.value.condition["matches_prefix"]) : null
+        matches_suffix             = lifecycle_rule.value.condition["matches_suffix"] != null ? split(",", lifecycle_rule.value.condition["matches_suffix"]) : null
+        num_newer_versions         = lookup(lifecycle_rule.value.condition, "num_newer_versions", null)
+        custom_time_before         = lookup(lifecycle_rule.value.condition, "custom_time_before", null)
+        days_since_custom_time     = lookup(lifecycle_rule.value.condition, "days_since_custom_time", null)
+        days_since_noncurrent_time = lookup(lifecycle_rule.value.condition, "days_since_noncurrent_time", null)
+        noncurrent_time_before     = lookup(lifecycle_rule.value.condition, "noncurrent_time_before", null)
       }
     }
   }
+
 
   dynamic "logging" {
     for_each = var.log_bucket == null ? [] : [var.log_bucket]
