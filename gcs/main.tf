@@ -3,15 +3,12 @@
 # --------------------------------------------------------------
 # Validation Checks
 # --------------------------------------------------------------
-#module "validation" {
-#  source              = "../common/"
-#  labels              = var.labels
-#  platform            = var.platform
-#  environment         = var.environment
-  # bucket_name         = var.bucket_name
-  # storage_class       = var.storage_class
- # access_permissions  = var.access_permissions
-#}
+module "validation" {
+  source              = "../common/"
+  labels              = var.labels
+  platform            = var.platform
+  environment         = var.environment
+}
 
 # --------------------------------------------------------------
 # Google Cloud Bucket Creation
@@ -82,6 +79,7 @@ dynamic "lifecycle_rule" {
       }
       condition {
         age                        = lookup(lifecycle_rule.value.condition, "age", null)
+        send_age_if_zero           = lookup(lifecycle_rule.value.condition, "send_age_if_zero", null)
         created_before             = lookup(lifecycle_rule.value.condition, "created_before", null)
         with_state                 = lookup(lifecycle_rule.value.condition, "with_state", null)
         matches_storage_class      = lifecycle_rule.value.condition["matches_storage_class"] != null ? split(",", lifecycle_rule.value.condition["matches_storage_class"]) : null

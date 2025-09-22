@@ -2,15 +2,15 @@ locals {
   module-config  = yamldecode(file("../common/module-config.yaml"))
 }
 
-terraform {
-  required_version = ">= 1.12.2"
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = ">= 4.42, < 5.0"
-    }
-  }
-}
+#terraform {
+#  required_version = ">= 1.12.2"
+#  required_providers {
+#    google = {
+#      source  = "hashicorp/google"
+#      version = ">= 4.42, < 5.0"
+#    }
+#  }
+#}
 
 variable "platform" {
   description = "Name of the platform to which the project belongs. Used in project naming."
