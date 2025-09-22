@@ -18,6 +18,12 @@ variable "project_id" {
   type        = string
 }
 
+variable "set_project_arg" {
+  description = "If true, set project attribute on the bucket (forces creation under that project). For existing imported buckets leave false to avoid replacement."
+  type        = bool
+  default     = false
+}
+
 variable "location" {
   description = "The location of the bucket."
   type        = string
