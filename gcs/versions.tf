@@ -4,7 +4,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = ">= 4.42, < 5.0"
+      version = ">= 7.3.0, < 8.0.0"
     }
   }
 }
