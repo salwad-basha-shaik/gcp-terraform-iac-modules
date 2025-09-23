@@ -219,3 +219,9 @@ variable "soft_delete_policy" {
   default = null
   description = "If null, do not manage soft delete policy. Otherwise specify the retention duration (seconds)."
 }
+
+variable "resource_tags_map" {
+  description = "Shorthand map <org_or_folder_id>/<key_short_name> => <value_short_name>"
+  type        = map(string)
+  default     = {}
+}

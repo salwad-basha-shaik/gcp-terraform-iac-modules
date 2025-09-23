@@ -23,6 +23,7 @@ resource "google_storage_bucket" "bucket" {
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
   labels                      = var.labels
+  resource_tags_map           = var.resource_tags_map
 
 
 
