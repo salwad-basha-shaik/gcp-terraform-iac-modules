@@ -220,37 +220,26 @@ variable "soft_delete_policy" {
   description = "If null, do not manage soft delete policy. Otherwise specify the retention duration (seconds)."
 }
 
-# Shorthand governance tag map:
-#   "<org_id>/<key>" OR "organizations/<org_id>/<key>" OR "folders/<folder_id>/<key>" = "<value_short>"
 variable "resource_tags_map" {
   type        = map(string)
   default     = {}
-  description = "Shorthand governance tag inputs."
+  description = "Shorthand: <org_id>/<tag_key_short> or organizations/<org_id>/<tag_key_short> or folders/<folder_id>/<tag_key_short> = <tag_value_short>"
 }
 
-# Optional direct tag value IDs (already resolved). e.g. tagValues/123456789012
 variable "direct_tag_value_ids" {
   type        = list(string)
   default     = []
-  description = "Optional fully-qualified tagValues/* IDs to bind directly (bypasses key/value resolution)."
+  description = "Optional fully-qualified tagValues/######## IDs to bind directly."
 }
 
-# Only bucket-level in this pattern (each bucket has different tags). If you ever need inheritance, add a variable.
-variable "use_beta_provider" {
-  type        = bool
-  default     = true
-  description = "Use google-beta provider for tag bindings (safer for newest tag features)."
-}
-
-# Optional allowlists (tight governance) – leave empty for no restriction.
 variable "allowed_tag_keys" {
   type        = set(string)
   default     = []
-  description = "If non-empty, restrict tag key short names to this set."
+  description = "If non-empty, restrict tag key short names to this allowlist."
 }
 
 variable "allowed_tag_values" {
   type        = set(string)
   default     = []
-  description = "If non-empty, restrict tag value short names to this set."
+  description = "If non-empty, restrict tag value short names to this allowlist."
 }

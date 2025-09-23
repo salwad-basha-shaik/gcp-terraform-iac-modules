@@ -131,133 +131,132 @@ resource "google_storage_bucket_iam_policy" "policy" {
 
 
 # --------------------------------------------------------------
-# IAM Role Bindings for the Bucket
+# Governance Tag Parsing & Binding
 # --------------------------------------------------------------
 
-# 2. Parse & normalize shorthand map into triplets
 locals {
-  raw_triplets = [
+  # Convert shorthand to structured triplets
+  tag_triplets_raw = [
     for k, v in var.resource_tags_map : {
       original_key = k
       value_short  = v
       parts        = split("/", k)
-      key_parent = (
-        length(local.parts) == 3 && contains(["organizations","folders"], local.parts[0])
-          ? "${local.parts[0]}/${local.parts[1]}"
-          : length(local.parts) == 2 && can(regex("^[0-9]+$", local.parts[0]))
-            ? "organizations/${local.parts[0]}"
+      parent = (
+        length(split("/", k)) == 3 && contains(["organizations","folders"], element(split("/", k), 0))
+          ? "${element(split("/", k),0)}/${element(split("/", k),1)}"
+          : length(split("/", k)) == 2 && can(regex("^[0-9]+$", element(split("/", k),0)))
+            ? "organizations/${element(split("/", k),0)}"
             : ""
       )
       key_short = (
-        length(local.parts) == 3
-          ? local.parts[2]
-          : length(local.parts) == 2
-            ? local.parts[1]
+        length(split("/", k)) == 3
+          ? element(split("/", k),2)
+          : length(split("/", k)) == 2
+            ? element(split("/", k),1)
             : ""
       )
     }
   ]
 
-  valid_triplets = [
-    for t in local.raw_triplets : t
-    if t.key_parent != "" && t.key_short != "" && t.value_short != ""
+  # Keep only valid entries
+  tag_triplets_valid = [
+    for t in local.tag_triplets_raw :
+    t if t.parent != "" && t.key_short != "" && t.value_short != ""
   ]
 
-  # Deduplicate identical (parent,key,value)
-  dedup_map = {
-    for t in local.valid_triplets :
-    "${t.key_parent}|${t.key_short}|${t.value_short}" => t
-  }
-  triplets = values(local.dedup_map)
+  # Dedupe identical (parent,key,value)
+  tag_triplets_dedup = values({
+    for t in local.tag_triplets_valid :
+    "${t.parent}|${t.key_short}|${t.value_short}" => t
+  })
 
-  # Detect conflicts: same parent/key with multiple values
-  key_to_values = {
-    for group_key, group_items in groupby(local.triplets, t -> "${t.key_parent}|${t.key_short}") :
-    group_key => distinct([for gi in group_items : gi.value_short])
+  # Group by (parent,key) to detect conflicting multiple values
+  tag_key_to_values = {
+    for group_key, items in groupby(local.tag_triplets_dedup, t -> "${t.parent}|${t.key_short}") :
+    group_key => distinct([for i in items : i.value_short])
   }
-  conflicting_keys = [
-    for k, vals in local.key_to_values : k if length(vals) > 1
+
+  tag_conflicts = [
+    for k, vals in local.tag_key_to_values : k
+    if length(vals) > 1
   ]
 
-  # Validation: if allowlists set
   disallowed_keys = length(var.allowed_tag_keys) == 0 ? [] : [
-    for t in local.triplets : t.key_short
+    for t in local.tag_triplets_dedup : t.key_short
     if !contains(var.allowed_tag_keys, t.key_short)
   ]
+
   disallowed_values = length(var.allowed_tag_values) == 0 ? [] : [
-    for t in local.triplets : t.value_short
+    for t in local.tag_triplets_dedup : t.value_short
     if !contains(var.allowed_tag_values, t.value_short)
   ]
 
-  # Only proceed with lookups for short-name triplets.
-  need_resolution = length(local.triplets) > 0
+  need_resolution = length(local.tag_triplets_dedup) > 0
 }
 
-# 3. Validation resource (fails fast)
-resource "null_resource" "validate" {
+resource "null_resource" "tag_validation" {
   lifecycle {
     precondition {
-      condition     = length(local.conflicting_keys) == 0
-      error_message = "Multiple different values specified for same tag key(s): ${local.conflicting_keys}"
+      condition     = length(local.tag_conflicts) == 0
+      error_message = "Conflicting governance tag values for the same key(s): ${local.tag_conflicts}"
     }
     precondition {
       condition = alltrue([
-        for t in local.triplets :
-        can(regex("^(organizations|folders)/[0-9]+$", t.key_parent))
+        for t in local.tag_triplets_dedup :
+        can(regex("^(organizations|folders)/[0-9]+$", t.parent))
       ])
-      error_message = "Invalid parent in resource_tags_map; must be organizations/<id> or folders/<id> (numeric IDs)."
+      error_message = "Invalid parent in resource_tags_map; expected organizations/<id> or folders/<id>."
     }
     precondition {
       condition     = length(local.disallowed_keys) == 0
-      error_message = "Disallowed tag keys detected: ${local.disallowed_keys}"
+      error_message = "Disallowed tag keys: ${local.disallowed_keys}"
     }
     precondition {
       condition     = length(local.disallowed_values) == 0
-      error_message = "Disallowed tag values detected: ${local.disallowed_values}"
+      error_message = "Disallowed tag values: ${local.disallowed_values}"
     }
   }
 }
 
-# 4. Resolve Tag Keys
-data "google_tags_tag_key" "keys" {
+data "google_tags_tag_key" "this" {
   for_each = local.need_resolution ? {
-    for t in local.triplets : "${t.key_parent}|${t.key_short}" => t
+    for t in local.tag_triplets_dedup : "${t.parent}|${t.key_short}" => t
   } : {}
-  parent     = each.value.key_parent
+  parent     = each.value.parent
   short_name = each.value.key_short
 }
 
-# 5. Resolve Tag Values (normalize parent – provider sometimes returns numeric ID)
-data "google_tags_tag_value" "values" {
+data "google_tags_tag_value" "this" {
   for_each = local.need_resolution ? {
-    for t in local.triplets :
-    "${t.key_parent}|${t.key_short}|${t.value_short}" => t
+    for t in local.tag_triplets_dedup :
+    "${t.parent}|${t.key_short}|${t.value_short}" => t
   } : {}
   parent = (
-    startswith(data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name, "tagKeys/")
-      ? data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name
-      : "tagKeys/${data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name}"
+    startswith(data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name, "tagKeys/")
+      ? data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name
+      : "tagKeys/${data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name}"
   )
   short_name = each.value.value_short
 }
 
 locals {
-  resolved_tag_value_names = [
-    for v in data.google_tags_tag_value.values : v.name
+  resolved_tag_value_ids = [
+    for v in data.google_tags_tag_value.this : v.name
   ]
 
-  # Combine with any direct tagValue IDs
-  all_tag_values = distinct(concat(
-    local.resolved_tag_value_names,
+  all_tag_value_ids = distinct(concat(
+    local.resolved_tag_value_ids,
     var.direct_tag_value_ids
   ))
 }
 
-# 6. Bind governance tags (bucket-level direct tags)
-resource "google_tags_tag_binding" "bindings" {
-  provider = var.use_beta_provider ? google-beta : google
-  for_each = toset(local.all_tag_values)
-
-  parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.this.name}"
+# Create bindings only if there are tag values (either resolved or direct)
+resource "google_tags_tag_binding" "bucket" {
+  for_each = length(local.all_tag_value_ids) > 0 ? toset(local.all_tag_value_ids) : toset([])
+  parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.bucket.name}"
   tag_value = each.value
+}
+
+output "governance_tag_values_bound" {
+  value = local.all_tag_value_ids
 }
