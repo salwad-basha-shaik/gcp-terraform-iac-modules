@@ -134,6 +134,12 @@ resource "google_storage_bucket_iam_policy" "policy" {
 # Governance Tag Parsing & Binding
 # --------------------------------------------------------------
 
+# Expect these variables in variables.tf:
+# variable "resource_tags_map"     { type = map(string) default = {} }
+# variable "direct_tag_value_ids"  { type = list(string) default = [] }
+# variable "allowed_tag_keys"      { type = set(string) default = [] }
+# variable "allowed_tag_values"    { type = set(string) default = [] }
+
 locals {
   # Convert shorthand to structured triplets
   tag_triplets_raw = [
