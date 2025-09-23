@@ -251,8 +251,7 @@ variable "zone" {
   }
 }
 
-variable "resource_tags" {
-  description = "A map of resource tags to add to the dataset"
-  type        = map(string)
-  default     = {}
+variable "resource_manager_tags" {
+  type    = map(string)
+  default = {}
 }
