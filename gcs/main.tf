@@ -131,14 +131,14 @@ resource "google_storage_bucket_iam_policy" "policy" {
 
 
 # --------------------------------------------------------------
-# Governance Tag Parsing & Binding (lambda/groupby removed)
+# Governance Tag Parsing & Binding (manual grouping; no lambdas)
 # --------------------------------------------------------------
 locals {
   # Convert resource_tags_map entries into structured triplets
-  # Accepted key patterns:
+  # Key formats:
   #   organizations/123456789012/environment
   #   folders/345678901234/app
-  #   123456789012/environment        (numeric shorthand -> organizations/<id>)
+  #   123456789012/environment  (numeric shorthand => organizations/<id>)
   tag_triplets_raw = [
     for k, v in var.resource_tags_map : {
       original_key = k
@@ -146,42 +146,42 @@ locals {
       parts        = split("/", k)
 
       parent = (
-        length(split("/", k)) == 3 && contains(["organizations", "folders"], element(split("/", k), 0))
-          ? "${element(split("/", k), 0)}/${element(split("/", k), 1)}"
-          : length(split("/", k)) == 2 && can(regex("^[0-9]+$", element(split("/", k), 0)))
-            ? "organizations/${element(split("/", k), 0)}"
+        length(parts) == 3 && contains(["organizations", "folders"], parts[0])
+          ? "${parts[0]}/${parts[1]}"
+          : length(parts) == 2 && can(regex("^[0-9]+$", parts[0]))
+            ? "organizations/${parts[0]}"
             : ""
       )
 
       key_short = (
-        length(split("/", k)) == 3
-          ? element(split("/", k), 2)
-          : length(split("/", k)) == 2
-            ? element(split("/", k), 1)
+        length(parts) == 3
+          ? parts[2]
+          : length(parts) == 2
+            ? parts[1]
             : ""
       )
     }
   ]
 
-  # Keep only entries with non-empty parent/key/value
+  # Keep only entries with non-empty parent, key_short, and value_short
   tag_triplets_valid = [
     for t in local.tag_triplets_raw :
     t if t.parent != "" && t.key_short != "" && t.value_short != ""
   ]
 
-  # Deduplicate identical (parent|key|value) combinations (last wins)
+  # Deduplicate identical (parent|key|value)
   tag_triplets_dedup = values({
     for t in local.tag_triplets_valid :
     "${t.parent}|${t.key_short}|${t.value_short}" => t
   })
 
-  # Build composite keys (parent|key) for grouping (manual grouping replacement for groupby)
+  # Composite keys for grouping (parent|key)
   tag_composite_keys = toset([
     for t in local.tag_triplets_dedup :
     "${t.parent}|${t.key_short}"
   ])
 
-  # For each composite key, collect distinct values
+  # Distinct values per composite key
   tag_key_to_values = {
     for k in local.tag_composite_keys :
     k => distinct([
@@ -191,7 +191,7 @@ locals {
     ])
   }
 
-  # Keys with more than one distinct value are conflicts
+  # Conflicts = keys with >1 distinct value
   tag_conflicts = [
     for k, vals in local.tag_key_to_values : k
     if length(vals) > 1
@@ -210,11 +210,12 @@ locals {
   need_resolution = length(local.tag_triplets_dedup) > 0
 }
 
+# Preconditions (convert collections to readable strings)
 resource "null_resource" "tag_validation" {
   lifecycle {
     precondition {
       condition     = length(local.tag_conflicts) == 0
-      error_message = "Conflicting governance tag values for the same key(s): ${local.tag_conflicts}"
+      error_message = "Conflicting governance tag values for the same key(s): ${length(local.tag_conflicts) > 0 ? join(", ", local.tag_conflicts) : "(none)"}"
     }
     precondition {
       condition = alltrue([
@@ -225,15 +226,16 @@ resource "null_resource" "tag_validation" {
     }
     precondition {
       condition     = length(local.disallowed_keys) == 0
-      error_message = "Disallowed tag keys: ${local.disallowed_keys}"
+      error_message = "Disallowed tag keys: ${length(local.disallowed_keys) > 0 ? join(", ", local.disallowed_keys) : "(none)"}"
     }
     precondition {
       condition     = length(local.disallowed_values) == 0
-      error_message = "Disallowed tag values: ${local.disallowed_values}"
+      error_message = "Disallowed tag values: ${length(local.disallowed_values) > 0 ? join(", ", local.disallowed_values) : "(none)"}"
     }
   }
 }
 
+# Resolve Tag Keys
 data "google_tags_tag_key" "this" {
   for_each = local.need_resolution ? {
     for t in local.tag_triplets_dedup :
@@ -243,12 +245,17 @@ data "google_tags_tag_key" "this" {
   short_name = each.value.key_short
 }
 
+# Resolve Tag Values (reintroduce prefix guard)
 data "google_tags_tag_value" "this" {
   for_each = local.need_resolution ? {
     for t in local.tag_triplets_dedup :
     "${t.parent}|${t.key_short}|${t.value_short}" => t
   } : {}
-  parent     = data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name
+  parent = (
+    startswith(data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name, "tagKeys/")
+      ? data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name
+      : "tagKeys/${data.google_tags_tag_key.this["${each.value.parent}|${each.value.key_short}"].name}"
+  )
   short_name = each.value.value_short
 }
 
