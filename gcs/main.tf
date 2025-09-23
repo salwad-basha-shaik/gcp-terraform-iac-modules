@@ -134,130 +134,130 @@ resource "google_storage_bucket_iam_policy" "policy" {
 # IAM Role Bindings for the Bucket
 # --------------------------------------------------------------
 
-# Resolve Tag Keys (inline parsing)
-data "google_tags_tag_key" "keys" {
-  for_each = {
-    for k, v in var.resource_tags_map :
-    format(
-      "%s|%s",
-      (
-        length(split("/", k)) == 3 && (
-          startswith(k,"organizations/") || startswith(k,"folders/")
-        )
-          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
-          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
-            ? "organizations/${element(split("/",k),0)}"
-            : ""
-      ),
-      (
-        length(split("/",k)) == 3
-          ? element(split("/",k),2)
-          : length(split("/",k)) == 2
-            ? element(split("/",k),1)
-            : ""
-      )
-    ) => {
-      parent = (
-        length(split("/", k)) == 3 && (
-          startswith(k,"organizations/") || startswith(k,"folders/")
-        )
-          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
-          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
-            ? "organizations/${element(split("/",k),0)}"
+# 2. Parse & normalize shorthand map into triplets
+locals {
+  raw_triplets = [
+    for k, v in var.resource_tags_map : {
+      original_key = k
+      value_short  = v
+      parts        = split("/", k)
+      key_parent = (
+        length(local.parts) == 3 && contains(["organizations","folders"], local.parts[0])
+          ? "${local.parts[0]}/${local.parts[1]}"
+          : length(local.parts) == 2 && can(regex("^[0-9]+$", local.parts[0]))
+            ? "organizations/${local.parts[0]}"
             : ""
       )
       key_short = (
-        length(split("/",k)) == 3
-          ? element(split("/",k),2)
-          : length(split("/",k)) == 2
-            ? element(split("/",k),1)
+        length(local.parts) == 3
+          ? local.parts[2]
+          : length(local.parts) == 2
+            ? local.parts[1]
             : ""
       )
     }
-    if (
-      (
-        length(split("/", k)) == 3 &&
-        (startswith(k,"organizations/") || startswith(k,"folders/"))
-      ) ||
-      (
-        length(split("/", k)) == 2 &&
-        can(regex("^[0-9]+$", element(split("/",k),0)))
-      )
-    )
-  }
+  ]
 
-  parent     = each.value.parent
+  valid_triplets = [
+    for t in local.raw_triplets : t
+    if t.key_parent != "" && t.key_short != "" && t.value_short != ""
+  ]
+
+  # Deduplicate identical (parent,key,value)
+  dedup_map = {
+    for t in local.valid_triplets :
+    "${t.key_parent}|${t.key_short}|${t.value_short}" => t
+  }
+  triplets = values(local.dedup_map)
+
+  # Detect conflicts: same parent/key with multiple values
+  key_to_values = {
+    for group_key, group_items in groupby(local.triplets, t -> "${t.key_parent}|${t.key_short}") :
+    group_key => distinct([for gi in group_items : gi.value_short])
+  }
+  conflicting_keys = [
+    for k, vals in local.key_to_values : k if length(vals) > 1
+  ]
+
+  # Validation: if allowlists set
+  disallowed_keys = length(var.allowed_tag_keys) == 0 ? [] : [
+    for t in local.triplets : t.key_short
+    if !contains(var.allowed_tag_keys, t.key_short)
+  ]
+  disallowed_values = length(var.allowed_tag_values) == 0 ? [] : [
+    for t in local.triplets : t.value_short
+    if !contains(var.allowed_tag_values, t.value_short)
+  ]
+
+  # Only proceed with lookups for short-name triplets.
+  need_resolution = length(local.triplets) > 0
+}
+
+# 3. Validation resource (fails fast)
+resource "null_resource" "validate" {
+  lifecycle {
+    precondition {
+      condition     = length(local.conflicting_keys) == 0
+      error_message = "Multiple different values specified for same tag key(s): ${local.conflicting_keys}"
+    }
+    precondition {
+      condition = alltrue([
+        for t in local.triplets :
+        can(regex("^(organizations|folders)/[0-9]+$", t.key_parent))
+      ])
+      error_message = "Invalid parent in resource_tags_map; must be organizations/<id> or folders/<id> (numeric IDs)."
+    }
+    precondition {
+      condition     = length(local.disallowed_keys) == 0
+      error_message = "Disallowed tag keys detected: ${local.disallowed_keys}"
+    }
+    precondition {
+      condition     = length(local.disallowed_values) == 0
+      error_message = "Disallowed tag values detected: ${local.disallowed_values}"
+    }
+  }
+}
+
+# 4. Resolve Tag Keys
+data "google_tags_tag_key" "keys" {
+  for_each = local.need_resolution ? {
+    for t in local.triplets : "${t.key_parent}|${t.key_short}" => t
+  } : {}
+  parent     = each.value.key_parent
   short_name = each.value.key_short
 }
 
-# Resolve Tag Values
+# 5. Resolve Tag Values (normalize parent – provider sometimes returns numeric ID)
 data "google_tags_tag_value" "values" {
-  for_each = {
-    for k, v in var.resource_tags_map :
-    format(
-      "%s|%s|%s",
-      (
-        length(split("/", k)) == 3 && (
-          startswith(k,"organizations/") || startswith(k,"folders/")
-        )
-          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
-          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
-            ? "organizations/${element(split("/",k),0)}"
-            : ""
-      ),
-      (
-        length(split("/",k)) == 3
-          ? element(split("/",k),2)
-          : length(split("/",k)) == 2
-            ? element(split("/",k),1)
-            : ""
-      ),
-      v
-    ) => {
-      parent_key = format(
-        "%s|%s",
-        (
-          length(split("/", k)) == 3 && (
-            startswith(k,"organizations/") || startswith(k,"folders/")
-          )
-            ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
-            : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
-              ? "organizations/${element(split("/",k),0)}"
-              : ""
-        ),
-        (
-          length(split("/",k)) == 3
-            ? element(split("/",k),2)
-            : length(split("/",k)) == 2
-              ? element(split("/",k),1)
-              : ""
-        )
-      )
-      value_short = v
-    }
-    if (
-      (
-        length(split("/", k)) == 3 &&
-        (startswith(k,"organizations/") || startswith(k,"folders/"))
-      ) ||
-      (
-        length(split("/", k)) == 2 &&
-        can(regex("^[0-9]+$", element(split("/",k),0)))
-      )
-    )
-  }
-
-  parent     = data.google_tags_tag_key.keys[each.value.parent_key].name
+  for_each = local.need_resolution ? {
+    for t in local.triplets :
+    "${t.key_parent}|${t.key_short}|${t.value_short}" => t
+  } : {}
+  parent = (
+    startswith(data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name, "tagKeys/")
+      ? data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name
+      : "tagKeys/${data.google_tags_tag_key.keys["${each.value.key_parent}|${each.value.key_short}"].name}"
+  )
   short_name = each.value.value_short
 }
 
-# Direct bucket-level tag bindings
-resource "google_tags_tag_binding" "bindings" {
-  provider = google-beta
-  for_each = toset(distinct([
-    for _, v in data.google_tags_tag_value.values : v.name
-  ]))
+locals {
+  resolved_tag_value_names = [
+    for v in data.google_tags_tag_value.values : v.name
+  ]
 
-  parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.bucket.name}"
+  # Combine with any direct tagValue IDs
+  all_tag_values = distinct(concat(
+    local.resolved_tag_value_names,
+    var.direct_tag_value_ids
+  ))
+}
+
+# 6. Bind governance tags (bucket-level direct tags)
+resource "google_tags_tag_binding" "bindings" {
+  provider = var.use_beta_provider ? google-beta : google
+  for_each = toset(local.all_tag_values)
+
+  parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.this.name}"
   tag_value = each.value
 }
