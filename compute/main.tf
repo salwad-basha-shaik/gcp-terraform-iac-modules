@@ -11,7 +11,7 @@ resource "google_compute_instance" "vm" {
   deletion_protection       = var.options.deletion_protection
   enable_display            = var.enable_display
   resource_tags                   = var.resource_tags
-  labels                    = merge(var.labels, resource_manager_tags, {
+  labels                    = merge(var.labels, var.resource_manager_tags, {
     management = "equnix_managed"
     created_by = "ccoe-iac"
   })
