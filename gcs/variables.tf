@@ -221,7 +221,7 @@ variable "soft_delete_policy" {
 }
 
 variable "resource_tags_map" {
-  description = "Shorthand map <org_or_folder_id>/<key_short_name> => <value_short_name>"
+  description = "Map like { \"177206826703/data_classification\" = \"internal\" }"
   type        = map(string)
   default     = {}
 }

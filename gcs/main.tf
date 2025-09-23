@@ -23,10 +23,7 @@ resource "google_storage_bucket" "bucket" {
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
   labels                      = var.labels
-  resource_tags_map           = var.resource_tags_map
-
-
-
+ 
   versioning {
     enabled = var.versioning
   }
@@ -130,4 +127,137 @@ resource "google_storage_bucket_iam_policy" "policy" {
   count       = var.access_permissions != null && length(var.access_permissions) > 0 ? 1 : 0
   bucket      = google_storage_bucket.bucket.name
   policy_data = data.google_iam_policy.bucket.policy_data
+}
+
+
+# --------------------------------------------------------------
+# IAM Role Bindings for the Bucket
+# --------------------------------------------------------------
+
+# Resolve Tag Keys (inline parsing)
+data "google_tags_tag_key" "keys" {
+  for_each = {
+    for k, v in var.resource_tags_map :
+    format(
+      "%s|%s",
+      (
+        length(split("/", k)) == 3 && (
+          startswith(k,"organizations/") || startswith(k,"folders/")
+        )
+          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
+          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
+            ? "organizations/${element(split("/",k),0)}"
+            : ""
+      ),
+      (
+        length(split("/",k)) == 3
+          ? element(split("/",k),2)
+          : length(split("/",k)) == 2
+            ? element(split("/",k),1)
+            : ""
+      )
+    ) => {
+      parent = (
+        length(split("/", k)) == 3 && (
+          startswith(k,"organizations/") || startswith(k,"folders/")
+        )
+          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
+          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
+            ? "organizations/${element(split("/",k),0)}"
+            : ""
+      )
+      key_short = (
+        length(split("/",k)) == 3
+          ? element(split("/",k),2)
+          : length(split("/",k)) == 2
+            ? element(split("/",k),1)
+            : ""
+      )
+    }
+    if (
+      (
+        length(split("/", k)) == 3 &&
+        (startswith(k,"organizations/") || startswith(k,"folders/"))
+      ) ||
+      (
+        length(split("/", k)) == 2 &&
+        can(regex("^[0-9]+$", element(split("/",k),0)))
+      )
+    )
+  }
+
+  parent     = each.value.parent
+  short_name = each.value.key_short
+}
+
+# Resolve Tag Values
+data "google_tags_tag_value" "values" {
+  for_each = {
+    for k, v in var.resource_tags_map :
+    format(
+      "%s|%s|%s",
+      (
+        length(split("/", k)) == 3 && (
+          startswith(k,"organizations/") || startswith(k,"folders/")
+        )
+          ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
+          : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
+            ? "organizations/${element(split("/",k),0)}"
+            : ""
+      ),
+      (
+        length(split("/",k)) == 3
+          ? element(split("/",k),2)
+          : length(split("/",k)) == 2
+            ? element(split("/",k),1)
+            : ""
+      ),
+      v
+    ) => {
+      parent_key = format(
+        "%s|%s",
+        (
+          length(split("/", k)) == 3 && (
+            startswith(k,"organizations/") || startswith(k,"folders/")
+          )
+            ? "${element(split("/",k),0)}/${element(split("/",k),1)}"
+            : length(split("/",k)) == 2 && can(regex("^[0-9]+$", element(split("/",k),0)))
+              ? "organizations/${element(split("/",k),0)}"
+              : ""
+        ),
+        (
+          length(split("/",k)) == 3
+            ? element(split("/",k),2)
+            : length(split("/",k)) == 2
+              ? element(split("/",k),1)
+              : ""
+        )
+      )
+      value_short = v
+    }
+    if (
+      (
+        length(split("/", k)) == 3 &&
+        (startswith(k,"organizations/") || startswith(k,"folders/"))
+      ) ||
+      (
+        length(split("/", k)) == 2 &&
+        can(regex("^[0-9]+$", element(split("/",k),0)))
+      )
+    )
+  }
+
+  parent     = data.google_tags_tag_key.keys[each.value.parent_key].name
+  short_name = each.value.value_short
+}
+
+# Direct bucket-level tag bindings
+resource "google_tags_tag_binding" "bindings" {
+  provider = google-beta
+  for_each = toset(distinct([
+    for _, v in data.google_tags_tag_value.values : v.name
+  ]))
+
+  parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.bucket.name}"
+  tag_value = each.value
 }
