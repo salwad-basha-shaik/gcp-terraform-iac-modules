@@ -211,3 +211,11 @@ variable "public_access_prevention" {
   type        = string
   default     = "enforced"
 }
+
+variable "soft_delete_policy" {
+  type = object({
+    retention_duration_seconds = number
+  })
+  default = null
+  description = "If null, do not manage soft delete policy. Otherwise specify the retention duration (seconds)."
+}

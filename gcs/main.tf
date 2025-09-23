@@ -102,6 +102,13 @@ dynamic "lifecycle_rule" {
       log_object_prefix = var.log_object_prefix
     }
   }
+
+ dynamic "soft_delete_policy" {
+   for_each = var.soft_delete_policy == null ? [] : [var.soft_delete_policy]
+   content {
+     retention_duration_seconds = soft_delete_policy.value.retention_duration_seconds
+   }
+ }
 }
 
 # --------------------------------------------------------------
