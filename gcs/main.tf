@@ -131,19 +131,20 @@ resource "google_storage_bucket_iam_policy" "policy" {
 
 
 # --------------------------------------------------------------
-# Governance Tag Parsing & Binding
+# Governance Tag Parsing & Binding (lambda/groupby removed)
 # --------------------------------------------------------------
 locals {
-  # resource_tags_map example keys:
+  # Convert resource_tags_map entries into structured triplets
+  # Accepted key patterns:
   #   organizations/123456789012/environment
   #   folders/345678901234/app
-  #   123456789012/environment (numeric shorthand => organizations/<id>)
-  # We keep parts to avoid re-splitting.
+  #   123456789012/environment        (numeric shorthand -> organizations/<id>)
   tag_triplets_raw = [
     for k, v in var.resource_tags_map : {
       original_key = k
       value_short  = v
       parts        = split("/", k)
+
       parent = (
         length(split("/", k)) == 3 && contains(["organizations", "folders"], element(split("/", k), 0))
           ? "${element(split("/", k), 0)}/${element(split("/", k), 1)}"
@@ -151,6 +152,7 @@ locals {
             ? "organizations/${element(split("/", k), 0)}"
             : ""
       )
+
       key_short = (
         length(split("/", k)) == 3
           ? element(split("/", k), 2)
@@ -161,28 +163,35 @@ locals {
     }
   ]
 
-  # KEEP ONLY entries with all required fields
+  # Keep only entries with non-empty parent/key/value
   tag_triplets_valid = [
     for t in local.tag_triplets_raw :
     t if t.parent != "" && t.key_short != "" && t.value_short != ""
   ]
 
-  # DEDUP by (parent|key|value) to remove exact duplicates
+  # Deduplicate identical (parent|key|value) combinations (last wins)
   tag_triplets_dedup = values({
     for t in local.tag_triplets_valid :
     "${t.parent}|${t.key_short}|${t.value_short}" => t
   })
 
-  # GROUP by (parent|key) to see distinct values (conflict detection)
+  # Build composite keys (parent|key) for grouping (manual grouping replacement for groupby)
+  tag_composite_keys = toset([
+    for t in local.tag_triplets_dedup :
+    "${t.parent}|${t.key_short}"
+  ])
+
+  # For each composite key, collect distinct values
   tag_key_to_values = {
-    for group_key, items in groupby(
-      local.tag_triplets_dedup,
-      t -> "${t.parent}|${t.key_short}"
-    ) :
-    group_key => distinct([for i in items : i.value_short])
+    for k in local.tag_composite_keys :
+    k => distinct([
+      for t in local.tag_triplets_dedup :
+      t.value_short
+      if "${t.parent}|${t.key_short}" == k
+    ])
   }
 
-  # ANY key with more than 1 distinct value among deduped items => conflict
+  # Keys with more than one distinct value are conflicts
   tag_conflicts = [
     for k, vals in local.tag_key_to_values : k
     if length(vals) > 1
@@ -201,7 +210,6 @@ locals {
   need_resolution = length(local.tag_triplets_dedup) > 0
 }
 
-# Preconditions for governance validation
 resource "null_resource" "tag_validation" {
   lifecycle {
     precondition {
@@ -226,7 +234,6 @@ resource "null_resource" "tag_validation" {
   }
 }
 
-# Resolve Tag Keys (one per parent|short_name)
 data "google_tags_tag_key" "this" {
   for_each = local.need_resolution ? {
     for t in local.tag_triplets_dedup :
@@ -236,7 +243,6 @@ data "google_tags_tag_key" "this" {
   short_name = each.value.key_short
 }
 
-# Resolve Tag Values
 data "google_tags_tag_value" "this" {
   for_each = local.need_resolution ? {
     for t in local.tag_triplets_dedup :
@@ -257,7 +263,6 @@ locals {
   ))
 }
 
-# Bind tags to the bucket (skip if none)
 resource "google_tags_tag_binding" "bucket" {
   for_each = length(local.all_tag_value_ids) > 0 ? toset(local.all_tag_value_ids) : toset([])
   parent    = "//storage.googleapis.com/projects/_/buckets/${google_storage_bucket.bucket.name}"
@@ -265,7 +270,7 @@ resource "google_tags_tag_binding" "bucket" {
 }
 
 # --------------------------------------------------------------
-# Optional Outputs (inspect governance resolution)
+# Optional Outputs
 # --------------------------------------------------------------
 output "governance_tag_conflicts" {
   value       = local.tag_conflicts
@@ -274,7 +279,7 @@ output "governance_tag_conflicts" {
 
 output "resolved_tag_value_ids" {
   value       = local.resolved_tag_value_ids
-  description = "Resolved tagValues/<id> collected from resource_tags_map."
+  description = "Tag value IDs resolved from resource_tags_map."
 }
 
 output "all_tag_value_ids" {
