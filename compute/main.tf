@@ -43,6 +43,14 @@ resource "google_compute_instance" "vm" {
         enable_confidential_compute = true # Only appears when var.confidential_compute is true
       }
     }
+  
+  dynamic "guest_accelerator" {
+    for_each = var.accelerators
+    content {
+      count = guest_accelerator.value.count
+      type  = guest_accelerator.value.type
+    }
+  }
 
   dynamic "network_interface" {
     for_each = var.network_interfaces
@@ -84,7 +92,7 @@ resource "google_compute_instance" "vm" {
   }
 
   reservation_affinity {
-    type = "ANY_RESERVATION"
+    type = var.reservation_affinity_type
   }
 
 }
