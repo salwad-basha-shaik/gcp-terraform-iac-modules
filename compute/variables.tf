@@ -64,7 +64,7 @@ variable "boot_disk" {
     image            = string
     size             = number
     type             = string
-    resource_policies = list(string)
+    #resource_policies = list(string)
   })
   default = {
     image            = "projects/gcp-admin-proj/global/images/eqx-cis1-rhel85-image-v1-1"
