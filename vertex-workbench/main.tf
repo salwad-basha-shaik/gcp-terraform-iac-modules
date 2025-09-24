@@ -38,7 +38,7 @@ resource "google_workbench_instance" "instance" {
     #   post-startup-script = "gs://post-script/post_startup_script.sh"
     # }
     enable_ip_forwarding = var.enable_ip_forwarding
-    tags = var.tags
+    # tags = var.tags
   }
 
   disable_proxy_access = var.disable_proxy_access
