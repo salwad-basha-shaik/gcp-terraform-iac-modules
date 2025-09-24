@@ -83,4 +83,5 @@ resource "google_compute_instance" "vm" {
   reservation_affinity {
     type = "ANY_RESERVATION"
   }
+
 }
