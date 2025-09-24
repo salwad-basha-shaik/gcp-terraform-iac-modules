@@ -123,27 +123,8 @@ variable "instance_type" {
 }
 
 variable "labels" {
-  description = "A set of key/value label pairs to assign to the project."
-  type        = object({
-    costcenter   = string
-    platform   = string
-    environment  = string
-    application  = string
-    cloud-service-name = string
-    data-classification = string
-    #data-owner  = string
-    owner  = string
-    #deployment-date = string
-    #software-version = string
-    #owner = string
-    management = string
-    team-dl = string
-    ritm = string
-  })
-  #validation {
-   # condition = contains(keys(var.labels), "costcenter")  && contains(keys(var.labels), "platform") && contains(keys(var.labels), "environment") && contains(keys(var.labels), "application") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version") && contains(keys(var.labels), "owner") && contains(keys(var.labels), "managed-by") && contains(keys(var.labels), "team-dl")
-   # error_message = "Labels must include  'costcenter', 'platform', 'environment', 'application', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date', 'managed-by', 'team-dl' and 'software-version' ."
-  #}
+  description = "Labels"
+  type        = map(string)
 }
 
 variable "min_cpu_platform" {
