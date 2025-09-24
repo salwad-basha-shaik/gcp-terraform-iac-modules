@@ -163,10 +163,6 @@ variable "project_id" {
 }
 
 
-variable "service_account_email" {
-  description = "Service account email. Unused if service account is auto-created."
-  type        = string
-}
 
 variable "service_account_scopes" {
   description = "Scopes applied to service account."
