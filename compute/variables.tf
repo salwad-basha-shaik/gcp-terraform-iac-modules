@@ -77,7 +77,7 @@ variable "boot_disk" {
 variable "boot_disk_delete" {
   description = "Auto delete boot disk."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "can_ip_forward" {
