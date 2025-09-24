@@ -1,7 +1,7 @@
 resource "google_compute_instance" "vm" {
   project                   = var.project_id
   zone                      = var.zone
-  name                      = var.instance_name 
+  name                      = var.instance_name
   hostname                  = var.hostname
   description               = var.description
   machine_type              = var.instance_type
@@ -10,11 +10,11 @@ resource "google_compute_instance" "vm" {
   allow_stopping_for_update = var.options.allow_stopping_for_update
   deletion_protection       = var.options.deletion_protection
   enable_display            = var.enable_display
-  labels                    = merge(var.labels, var.resource_manager_tags, {
+
+  labels = merge(var.labels, var.resource_manager_tags, {
     management = "equnix_managed"
     created_by = "ccoe-iac"
   })
-
 
   dynamic "attached_disk" {
     for_each = var.attached_disks
@@ -22,7 +22,7 @@ resource "google_compute_instance" "vm" {
     content {
       device_name = config.value.name
       mode        = config.value.options.mode
-      source      = try(google_compute_region_disk.disks[config.value.name].self_link, google_compute_disk.disks[config.value.name].name)
+      source      = try(google_compute_region_disk.disks[config.value.name].self_link, google_compute_disk.disks[config.value.name].name, config.value.source)
     }
   }
 
@@ -48,8 +48,8 @@ resource "google_compute_instance" "vm" {
     content {
       network    = config.value.network
       subnetwork = config.value.subnetwork
-      #network_ip = try(config.value.addresses.internal, null)
-      network_ip = null
+      network_ip = try(config.value.addresses.internal, null)
+
       dynamic "access_config" {
         for_each = config.value.nat ? [""] : []
         content {
@@ -62,15 +62,12 @@ resource "google_compute_instance" "vm" {
   service_account {
     email  = var.service_account_email
     scopes = var.service_account_scopes
-    #scopes = ["https://www.googleapis.com/auth/cloud-platform"]
   }
 
   metadata = {
-    "enable-oslogin" = "true"
+    "enable-oslogin"  = "true"
     "enable-osconfig" = "true"
-
   }
-
 
   dynamic "shielded_instance_config" {
     for_each = var.shielded_config != null ? [var.shielded_config] : []
@@ -82,4 +79,3 @@ resource "google_compute_instance" "vm" {
     }
   }
 }
-
