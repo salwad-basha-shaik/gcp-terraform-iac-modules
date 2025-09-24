@@ -18,21 +18,6 @@ variable "application" {
 
 }
 
-
-variable "attached_disk_defaults" {
-  description = "Defaults for attached disks options."
-  type = object({
-    mode         = string
-    replica_zone = string
-    type         = string
-  })
-  default = {
-    mode         = "READ_WRITE"
-    replica_zone = null
-    type         = "pd-balanced"
-  }
-}
-
 variable "attached_disks" {
   description = "Additional disks, if options is null defaults will be used in its place. Source type is one of 'image', 'snapshot', 'attach', or null."
   type = list(object({
@@ -64,13 +49,11 @@ variable "boot_disk" {
     image            = string
     size             = number
     type             = string
-    #resource_policies = list(string)
   })
   default = {
     image            = "projects/gcp-admin-proj/global/images/eqx-cis1-rhel85-image-v1-1"
     type             = "pd-ssd"
     size             = 100
-    #resource_policies = ["projects/ccoe-poc-admin/regions/us-west1/resourcePolicies/default-schedule-1"]
   }
 }
 
@@ -121,14 +104,6 @@ variable "min_cpu_platform" {
   default     = null
 }
 
-variable "network_interface_options" {
-  description = "Network interfaces extended options."
-  type = map(object({
-    alias_ips = map(string)
-    nic_type  = string
-  }))
-  default = {}
-}
 
 variable "network_interfaces" {
   description = "Network interfaces configuration."
@@ -152,7 +127,7 @@ variable "options" {
   })
   default = {
     allow_stopping_for_update = true
-    deletion_protection       = true
+    deletion_protection       = false
     preemptible               = false
   }
 }
