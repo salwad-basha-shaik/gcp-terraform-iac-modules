@@ -2,7 +2,7 @@ resource "google_compute_instance" "vm" {
   project                   = var.project_id
   zone                      = var.zone
   name                      = var.instance_name
-  #hostname                  = var.hostname
+  hostname                  = var.hostname
   description               = var.description
   machine_type              = var.instance_type
   min_cpu_platform          = var.min_cpu_platform
@@ -12,7 +12,7 @@ resource "google_compute_instance" "vm" {
   enable_display            = var.enable_display
 
   labels = merge(var.labels, var.resource_manager_tags, {
-    management = "equnix_managed"
+    management = "equinix_managed"
     created_by = "ccoe-iac"
   })
 
@@ -32,14 +32,12 @@ resource "google_compute_instance" "vm" {
       type  = var.boot_disk.type
       image = var.boot_disk.image
       size  = var.boot_disk.size
+      resource_policies = var.boot_disk.resource_policies
     }
   }
 
-  dynamic "confidential_instance_config" {
-    for_each = var.confidential_compute ? [""] : []
-    content {
-      enable_confidential_compute = true
-    }
+  confidential_instance_config {
+    enable_confidential_compute = var.confidential_compute
   }
 
   dynamic "network_interface" {
@@ -69,13 +67,52 @@ resource "google_compute_instance" "vm" {
     "enable-osconfig" = "true"
   }
 
-  dynamic "shielded_instance_config" {
-    for_each = var.shielded_config != null ? [var.shielded_config] : []
-    iterator = config
-    content {
-      enable_secure_boot          = config.value.enable_secure_boot
-      enable_vtpm                 = config.value.enable_vtpm
-      enable_integrity_monitoring = config.value.enable_integrity_monitoring
-    }
+  shielded_instance_config {
+    enable_secure_boot          = var.shielded_config.enable_secure_boot
+    enable_vtpm                 = var.shielded_config.enable_vtpm
+    enable_integrity_monitoring = var.shielded_config.enable_integrity_monitoring
+    key_revocation_action_type  = var.shielded_config.key_revocation_action_type
+  }
+
+  scheduling {
+    automatic_restart   = true
+    on_host_maintenance = "MIGRATE"
+    preemptible         = var.options.preemptible
+    provisioning_model  = "STANDARD"
+  }
+
+  reservation_affinity {
+    type = "ANY_RESERVATION"
+  }
+
+  lifecycle {
+    ignore_changes = [
+      metadata,
+      labels,
+      terraform_labels,
+      network_interface[0].network_ip,
+      network_interface[0].access_config,
+      network_interface[0].name,
+      network_interface[0].subnetwork_project,
+      network_interface[0].stack_type,
+      network_interface[0].internal_ipv6_prefix_length,
+      network_interface[0].ipv6_address,
+      network_interface[0].network_attachment,
+      cpu_platform,
+      label_fingerprint,
+      metadata_fingerprint,
+      tags_fingerprint,
+      boot_disk[0].device_name,
+      boot_disk[0].disk_encryption_key_sha256,
+      boot_disk[0].kms_key_self_link,
+      boot_disk[0].initialize_params[0].labels,
+      boot_disk[0].initialize_params[0].provisioned_iops,
+      boot_disk[0].initialize_params[0].provisioned_throughput,
+      boot_disk[0].initialize_params[0].architecture,
+      boot_disk[0].initialize_params[0].snapshot,
+      boot_disk[0].guest_os_features,
+      guest_accelerator,
+      service_account[0].email,
+    ]
   }
 }
