@@ -32,7 +32,7 @@ resource "google_compute_instance" "vm" {
       type  = var.boot_disk.type
       image = var.boot_disk.image
       size  = var.boot_disk.size
-      resource_policies = var.boot_disk.resource_policies
+     # resource_policies = var.boot_disk.resource_policies
     }
   }
 
