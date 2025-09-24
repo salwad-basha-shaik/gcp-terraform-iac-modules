@@ -1,3 +1,13 @@
+terraform {
+  required_version = ">= 1.0.0"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "6.8.0"
+    }
+  }
+}
+
 resource "google_compute_instance" "vm" {
   project                   = var.project_id
   zone                      = var.zone
@@ -32,7 +42,7 @@ resource "google_compute_instance" "vm" {
       type  = var.boot_disk.type
       image = var.boot_disk.image
       size  = var.boot_disk.size
-      #resource_policies = var.boot_disk.resource_policies
+      resource_policies = var.boot_disk.resource_policies
     }
   }
 
@@ -71,7 +81,6 @@ resource "google_compute_instance" "vm" {
     enable_secure_boot          = var.shielded_config.enable_secure_boot
     enable_vtpm                 = var.shielded_config.enable_vtpm
     enable_integrity_monitoring = var.shielded_config.enable_integrity_monitoring
-    key_revocation_action_type  = var.shielded_config.key_revocation_action_type
   }
 
   scheduling {
@@ -83,36 +92,5 @@ resource "google_compute_instance" "vm" {
 
   reservation_affinity {
     type = "ANY_RESERVATION"
-  }
-
-  lifecycle {
-    ignore_changes = [
-      metadata,
-      labels,
-      terraform_labels,
-      network_interface[0].network_ip,
-      network_interface[0].access_config,
-      network_interface[0].name,
-      network_interface[0].subnetwork_project,
-      network_interface[0].stack_type,
-      network_interface[0].internal_ipv6_prefix_length,
-      network_interface[0].ipv6_address,
-      network_interface[0].network_attachment,
-      cpu_platform,
-      label_fingerprint,
-      metadata_fingerprint,
-      tags_fingerprint,
-      boot_disk[0].device_name,
-      boot_disk[0].disk_encryption_key_sha256,
-      boot_disk[0].kms_key_self_link,
-      boot_disk[0].initialize_params[0].labels,
-      boot_disk[0].initialize_params[0].provisioned_iops,
-      boot_disk[0].initialize_params[0].provisioned_throughput,
-      boot_disk[0].initialize_params[0].architecture,
-      boot_disk[0].initialize_params[0].snapshot,
-      boot_disk[0].guest_os_features,
-      guest_accelerator,
-      service_account[0].email,
-    ]
   }
 }
