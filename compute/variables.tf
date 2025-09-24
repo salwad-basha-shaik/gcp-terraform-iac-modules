@@ -204,3 +204,9 @@ variable "hostname" {
   type        = string
   default     = null
 }
+
+variable "key_revocation_action_type" {
+  description = "Action to take when guest OS key is revoked"
+  type        = string
+  default     = "NONE"
+}
