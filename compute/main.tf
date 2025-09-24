@@ -36,9 +36,12 @@ resource "google_compute_instance" "vm" {
     }
   }
 
-  confidential_instance_config {
-    enable_confidential_compute = var.confidential_compute
-  }
+  dynamic "confidential_instance_config" {
+      for_each = var.confidential_compute ? [1] : []
+      content {
+        enable_confidential_compute = true # Only appears when var.confidential_compute is true
+      }
+    }
 
   dynamic "network_interface" {
     for_each = var.network_interfaces
