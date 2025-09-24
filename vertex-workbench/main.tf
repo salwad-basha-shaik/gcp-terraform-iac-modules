@@ -38,11 +38,11 @@ resource "google_workbench_instance" "instance" {
     #   post-startup-script = "gs://post-script/post_startup_script.sh"
     # }
     enable_ip_forwarding = var.enable_ip_forwarding
-    # tags = var.tags
+    tags = var.tags
   }
 
   disable_proxy_access = var.disable_proxy_access
-  # instance_owners  = var.instance_owners
+  instance_owners  = var.instance_owners
 #   labels =  merge(var.labels, {
 #     project_id        = var.project_id
 #     created_by = "iac_tool_ran_by_ccoe_team"
