@@ -64,10 +64,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     managed_prometheus {
       enabled = var.enable_managed_prometheus
     }
-    advanced_datapath_observability_config {
-      enable_metrics = true
-      enable_relay   = true
-    }
   }
 
   # Logging configuration for Cloud Trace
