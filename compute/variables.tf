@@ -19,7 +19,7 @@ variable "application" {
 }
 
 variable "attached_disks" {
-  description = "Additional disks, if options is null defaults will be used in its place. Source type is one of 'image', 'snapshot', 'attach', or null."
+  description = "Additional disks, if options is null defaults will be used in its place. Source type is one of 'image' (zonal disks in vms and template), 'snapshot' (vm), 'existing', and null."
   type = list(object({
     name        = string
     size        = string
@@ -35,11 +35,12 @@ variable "attached_disks" {
   validation {
     condition = length([
       for d in var.attached_disks : d if(
-        d.source_type == null ||
+        d.source_type == null
+        ||
         contains(["image", "snapshot", "attach"], coalesce(d.source_type, "1"))
       )
     ]) == length(var.attached_disks)
-    error_message = "Source type must be one of 'image', 'snapshot', 'attach', or null."
+    error_message = "Source type must be one of 'image', 'snapshot', 'attach', null."
   }
 }
 
