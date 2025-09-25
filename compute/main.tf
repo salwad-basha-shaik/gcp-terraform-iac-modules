@@ -13,7 +13,7 @@ resource "google_compute_instance" "vm" {
   key_revocation_action_type = var.key_revocation_action_type
 
   labels = var.labels
-  
+  resource_manager_tags  = var.resource_manager_tags
 
   dynamic "attached_disk" {
     for_each = var.attached_disks
@@ -113,3 +113,18 @@ resource "google_compute_region_disk" "disks" {
   })
 }
 
+resource "google_compute_disk" "disks" {
+  for_each = {
+    for disk in var.attached_disks :
+    disk.name => disk if try(disk.options.replica_zone, null) == null && disk.source_type != "attach"
+  }
+  project = var.project_id
+  zone    = var.zone
+  name    = each.key
+  type    = each.value.options.type
+  size    = each.value.size
+  labels = merge(var.labels, {
+    disk_name = each.value.name
+    disk_type = each.value.options.type
+  })
+}
