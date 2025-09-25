@@ -23,7 +23,7 @@ resource "google_compute_instance" "vm" {
     content {
       device_name = config.value.name
       mode        = config.value.options.mode
-      source      = config.value.source_type == "attach" ? config.value.source : try(google_compute_region_disk.disks[config.value.name].self_link, google_compute_disk.disks[config.value.name].self_link, null)
+      source      = config.value.source_type == "attach" ? config.value.source : try(google_compute_region_disk.disks[config.value.name].self_link, null)
     }
   }
 
@@ -108,7 +108,23 @@ resource "google_compute_region_disk" "disks" {
   name          = each.key
   type          = each.value.options.type
   size          = each.value.size
-  snapshot = each.value.source_type == "snapshot" ? each.value.source : null
+  snapshot      = each.value.source_type == "snapshot" ? each.value.source : null
+  labels = merge(var.labels, {
+    disk_name = each.value.name
+    disk_type = each.value.options.type
+  })
+}
+
+resource "google_compute_disk" "disks" {
+  for_each = {
+    for disk in var.attached_disks :
+    disk.name => disk if try(disk.options.replica_zone, null) == null && disk.source_type != "attach"
+  }
+  project = var.project_id
+  zone    = var.zone
+  name    = each.key
+  type    = each.value.options.type
+  size    = each.value.size
   labels = merge(var.labels, {
     disk_name = each.value.name
     disk_type = each.value.options.type
