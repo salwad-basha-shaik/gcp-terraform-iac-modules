@@ -73,10 +73,10 @@ resource "google_compute_instance" "vm" {
     scopes = var.service_account_scopes
   }
 
-  metadata = {
-    "enable-oslogin"  = "true"
-    "enable-osconfig" = "true"
-  }
+  metadata = merge(var.metadata, {
+      "enable-oslogin"  = "true"
+      "enable-osconfig" = "true"
+    })
 
   shielded_instance_config {
     enable_secure_boot          = var.shielded_config.enable_secure_boot
@@ -94,7 +94,7 @@ resource "google_compute_instance" "vm" {
   reservation_affinity {
     type = var.reservation_affinity_type
   }
-
+  tags = var.tags
 }
 
 resource "google_compute_region_disk" "disks" {
