@@ -12,10 +12,8 @@ resource "google_compute_instance" "vm" {
   enable_display            = var.enable_display
   key_revocation_action_type = var.key_revocation_action_type
 
-  labels = merge(var.labels, var.resource_manager_tags, {
-    management = "equinix_managed"
-    created_by = "ccoe-iac"
-  })
+  labels = var.labels
+   resource_manager_tags  = var.resource_manager_tags
 
   dynamic "attached_disk" {
     for_each = var.attached_disks
