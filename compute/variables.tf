@@ -50,7 +50,7 @@ variable "attached_disks" {
         contains(["image", "snapshot", "attach"], coalesce(d.disk_type, "1"))
       )
     ]) == length(var.attached_disks)
-    error_message = "Source type must be one of 'image', 'snapshot', 'attach', null."
+    error_message = "Disk type must be one of 'image', 'snapshot', 'attach', null."
   }
 }
 
