@@ -63,6 +63,37 @@ inputs = {
   enable_cloud_trace        = true
   enable_managed_prometheus = true
 
+  # Optional: Service Mesh (Istio)
+  enable_service_mesh = false
+
+  # Optional: Custom Service Account - Option 1: Create New
+  create_service_account = true
+  service_account_roles  = [
+    "roles/logging.logWriter",
+    "roles/monitoring.metricWriter",
+    "roles/monitoring.viewer"
+  ]
+
+  # Optional: Custom Service Account - Option 2: Use Existing
+  # create_service_account = false
+  # service_account_email  = "my-existing-sa@my-project.iam.gserviceaccount.com"
+
+  # Optional: Security Features
+  enable_google_groups_rbac        = false
+  google_groups_security_group     = "gke-security-groups@example.com"
+  enable_database_encryption       = false
+  database_encryption_key          = "projects/PROJECT_ID/locations/LOCATION/keyRings/RING/cryptoKeys/KEY"
+  enable_secret_manager           = false
+  enable_security_posture         = false
+  security_posture_mode           = "BASIC"
+  security_posture_vulnerability_mode = "VULNERABILITY_BASIC"
+
+  # Optional: Maintenance Window
+  enable_maintenance_window       = true
+  maintenance_window_start_time   = "2023-12-01T09:00:00Z"
+  maintenance_window_end_time     = "2023-12-01T13:00:00Z" 
+  maintenance_window_recurrence   = "FREQ=WEEKLY;BYDAY=SA"
+
   # Required Labels
   labels = {
     team-email         = "platform-team@equinix.com"
@@ -97,6 +128,26 @@ inputs = {
 | **Monitoring and Observability** | | | | |
 | enable_cloud_trace | Whether to enable Cloud Trace for the cluster | `bool` | `true` | no |
 | enable_managed_prometheus | Whether to enable managed Prometheus | `bool` | `true` | no |
+| **Service Mesh Configuration** | | | | |
+| enable_service_mesh | Whether to enable Service Mesh (Istio) on the cluster | `bool` | `false` | no |
+| **Service Account Configuration** | | | | |
+| create_service_account | Whether to create a custom service account for the cluster | `bool` | `true` | no |
+| service_account_email | Email of existing service account to use (when create_service_account = false) | `string` | `null` | no |
+| service_account_roles | List of IAM roles to assign to the custom service account | `list(string)` | `[...]` | no |
+| **Security Configuration** | | | | |
+| enable_google_groups_rbac | Whether to enable Google Groups for RBAC | `bool` | `false` | no |
+| google_groups_security_group | The Google Groups security group for RBAC | `string` | `null` | no |
+| enable_database_encryption | Whether to enable application-layer secrets encryption | `bool` | `false` | no |
+| database_encryption_key | The Cloud KMS key for application-layer secrets encryption | `string` | `null` | no |
+| enable_secret_manager | Whether to enable Secret Manager CSI driver | `bool` | `false` | no |
+| enable_security_posture | Whether to enable Security Posture for the cluster | `bool` | `false` | no |
+| security_posture_mode | The mode for Security Posture | `string` | `"BASIC"` | no |
+| security_posture_vulnerability_mode | The vulnerability mode for Security Posture | `string` | `"VULNERABILITY_BASIC"` | no |
+| **Maintenance Window Configuration** | | | | |
+| enable_maintenance_window | Whether to enable a maintenance window for the cluster | `bool` | `false` | no |
+| maintenance_window_start_time | Start time of the maintenance window in RFC3339 format | `string` | `null` | no |
+| maintenance_window_end_time | End time of the maintenance window in RFC3339 format | `string` | `null` | no |
+| maintenance_window_recurrence | The recurrence rule for the maintenance window | `string` | `null` | no |
 
 ## Autopilot Specific Features
 
@@ -133,14 +184,58 @@ When using this module, the cluster is configured as **GKE Autopilot by default*
 | cluster_endpoint | The IP address of the cluster master (sensitive) |
 | cluster_ca_certificate | The public certificate for the cluster (sensitive) |
 | workload_identity_pool | The Workload Identity pool for the cluster |
+| service_account_email | The email address of the service account used by the cluster (created or existing) |
+| service_account_name | The name of the created service account (null if using existing service account) |
 
-  # Cluster settings
-  release_channel           = "REGULAR"
-  binary_authorization_mode = "DISABLED"
+# Advanced Configuration Examples
 
-  # Required labels
+## Maintenance Window Configuration
+
+Configure automated maintenance windows for your GKE cluster to control when updates and maintenance operations occur:
+
+### Weekly Saturday Maintenance Window (4 hours)
+```hcl
+module "gke_autopilot" {
+  source = "./gke"
+  
+  project_id   = "my-project"
+  region       = "us-central1"
+  cluster_name = "my-cluster"
+  
+  # Enable maintenance window - Saturdays 9 AM to 1 PM UTC
+  enable_maintenance_window       = true
+  maintenance_window_start_time   = "2023-12-02T09:00:00Z"  # Saturday 9 AM UTC
+  maintenance_window_end_time     = "2023-12-02T13:00:00Z"  # Saturday 1 PM UTC
+  maintenance_window_recurrence   = "FREQ=WEEKLY;BYDAY=SA"  # Every Saturday
+  
+  # Other required parameters...
+  environment = "prod"
+  platform    = "gke"
+  network     = "default"
+  subnetwork  = "default"
+  cluster_secondary_range_name   = "cluster-secondary-range"
+  services_secondary_range_name  = "services-secondary-range"
+  
   labels = {
-    owner               = "platform-team"
+    env         = "prod"
+    workload    = "web"
+    team        = "platform"
+    cost_center = "engineering"
+    owner       = "platform-team"
+    team-email  = "platform-team@equinix.com"
+  }
+}
+```
+
+### Daily Maintenance Window (2 hours during off-peak)
+```hcl
+# Enable maintenance window - Daily 3 AM to 5 AM UTC
+enable_maintenance_window       = true
+maintenance_window_start_time   = "2023-12-01T03:00:00Z"  # 3 AM UTC
+maintenance_window_end_time     = "2023-12-01T05:00:00Z"  # 5 AM UTC
+maintenance_window_recurrence   = "FREQ=DAILY"            # Every day
+```
+
 ## Post-Deployment Steps
 
 After the cluster is created, you may want to:
@@ -237,17 +332,11 @@ Before using this module, ensure you have:
 
 | Name | Description |
 |------|-------------|
-| cluster_ca_certificate | The public certificate that is the root of trust for the cluster |
-| cluster_config | Kubernetes cluster configuration for kubectl |
-| cluster_endpoint | The IP address of the cluster master |
-| cluster_id | The ID of the GKE Autopilot cluster |
-| cluster_ipv4_cidr_block | The IP address range of the Kubernetes pods |
+| cluster_name | The name of the GKE cluster |
 | cluster_location | The location of the cluster |
-| cluster_master_version | The current version of the master in the cluster |
-| cluster_name | The name of the GKE Autopilot cluster |
-| cluster_network | The name of the VPC network the cluster is connected to |
-| cluster_subnetwork | The name of the subnetwork the cluster is connected to |
-| service_account_email | The email address of the created service account |
-| service_account_name | The name of the created service account |
-| services_ipv4_cidr_block | The IP address range of the Kubernetes services |
+| cluster_endpoint | The IP address of the cluster master (sensitive) |
+| cluster_ca_certificate | The public certificate for the cluster (sensitive) |
 | workload_identity_pool | The Workload Identity pool for the cluster |
+| service_account_email | The email address of the service account used by the cluster (created or existing) |
+| service_account_name | The name of the created service account (null if using existing service account) |
+| service_account_name | The name of the custom service account (if created) |

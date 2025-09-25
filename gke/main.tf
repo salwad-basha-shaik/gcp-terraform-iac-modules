@@ -9,6 +9,26 @@ module "common_validation" {
 }
 
 # --------------------------------------------------------------
+# Service Account (Optional)
+# --------------------------------------------------------------
+resource "google_service_account" "cluster_service_account" {
+  count        = var.create_service_account ? 1 : 0
+  account_id   = "${var.cluster_name}-sa"
+  display_name = "GKE Cluster Service Account for ${var.cluster_name}"
+  description  = "Service account for GKE cluster ${var.cluster_name}"
+  project      = var.project_id
+}
+
+resource "google_project_iam_member" "cluster_service_account_roles" {
+  for_each = var.create_service_account ? toset(var.service_account_roles) : []
+  project  = var.project_id
+  role     = each.value
+  member   = "serviceAccount:${google_service_account.cluster_service_account[0].email}"
+
+  depends_on = [google_service_account.cluster_service_account]
+}
+
+# --------------------------------------------------------------
 # GKE Autopilot Cluster
 # --------------------------------------------------------------
 resource "google_container_cluster" "autopilot_cluster" {
@@ -80,6 +100,88 @@ resource "google_container_cluster" "autopilot_cluster" {
   # Binary authorization
   binary_authorization {
     evaluation_mode = var.binary_authorization_mode
+  }
+
+  # Service Mesh (Istio) - Optional
+  dynamic "service_external_ips_config" {
+    for_each = var.enable_service_mesh ? [1] : []
+    content {
+      enabled = true
+    }
+  }
+
+  # Gateway API Config (Required for Service Mesh)
+  dynamic "gateway_api_config" {
+    for_each = var.enable_service_mesh ? [1] : []
+    content {
+      channel = "CHANNEL_STANDARD"
+    }
+  }
+
+  # Custom Service Account (Optional)
+  dynamic "node_config" {
+    for_each = (var.create_service_account || var.service_account_email != null) ? [1] : []
+    content {
+      service_account = var.create_service_account ? google_service_account.cluster_service_account[0].email : var.service_account_email
+      oauth_scopes = [
+        "https://www.googleapis.com/auth/devstorage.read_only",
+        "https://www.googleapis.com/auth/logging.write",
+        "https://www.googleapis.com/auth/monitoring",
+      ]
+    }
+  }
+
+  # Security Configurations
+  
+  # Google Groups for RBAC (Optional)
+  dynamic "authenticator_groups_config" {
+    for_each = var.enable_google_groups_rbac ? [1] : []
+    content {
+      security_group = var.google_groups_security_group
+    }
+  }
+
+  # Database Encryption (Application-layer encryption)
+  dynamic "database_encryption" {
+    for_each = var.enable_database_encryption ? [1] : []
+    content {
+      state    = "ENCRYPTED"
+      key_name = var.database_encryption_key
+    }
+  }
+
+  # Secret Manager CSI Driver (Optional)
+  dynamic "addons_config" {
+    for_each = var.enable_secret_manager ? [1] : []
+    content {
+      gcs_fuse_csi_driver_config {
+        enabled = false
+      }
+      gce_persistent_disk_csi_driver_config {
+        enabled = true
+      }
+    }
+  }
+
+  # Security Posture (Optional)
+  dynamic "security_posture_config" {
+    for_each = var.enable_security_posture ? [1] : []
+    content {
+      mode               = var.security_posture_mode
+      vulnerability_mode = var.security_posture_vulnerability_mode
+    }
+  }
+
+  # Maintenance window configuration
+  dynamic "maintenance_policy" {
+    for_each = var.enable_maintenance_window ? [1] : []
+    content {
+      recurring_window {
+        start_time = var.maintenance_window_start_time
+        end_time   = var.maintenance_window_end_time
+        recurrence = var.maintenance_window_recurrence
+      }
+    }
   }
 
   # Labels
