@@ -221,3 +221,15 @@ variable "accelerators" {
   }))
   default = []
 }
+
+variable "metadata" {
+  description = "Metadata key-value pairs for the VM instance"
+  type        = map(string)
+  default     = {}
+}
+
+variable "tags" {
+  description = "Tags to apply to the VM instance"
+  type        = list(string)
+  default     = []
+}
