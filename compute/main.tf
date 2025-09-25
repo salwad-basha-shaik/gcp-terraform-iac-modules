@@ -14,15 +14,19 @@ resource "google_compute_instance" "vm" {
 
   labels = var.labels
 
-  dynamic "attached_disk" {
-    for_each = var.attached_disks
-    iterator = config
-    content {
-      device_name = config.value.name
-      mode        = config.value.options.mode
-      source      = config.value.source_type == "attach" ? config.value.source : try(google_compute_region_disk.disks[config.value.name].self_link, null)
-    }
+dynamic "attached_disk" {
+  for_each = var.attached_disks
+  iterator = config
+  content {
+    device_name = config.value.name
+    mode        = config.value.options.mode
+    source      = config.value.source_type == "attach" ? config.value.source : (
+      try(config.value.options.replica_zone, null) != null ?
+      try(google_compute_region_disk.disks[config.value.name].self_link, null) :
+      try(google_compute_disk.disks[config.value.name].self_link, null)
+    )
   }
+}
 
   boot_disk {
     auto_delete = var.boot_disk_delete
