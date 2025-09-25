@@ -185,12 +185,6 @@ variable "zone" {
   type        = string
 }
 
-variable "resource_manager_tags" {
-  description = "Resource manager tags."
-  type        = map(string)
-  default     = {}
-}
-
 variable "hostname" {
   description = "Instance FQDN name."
   type        = string

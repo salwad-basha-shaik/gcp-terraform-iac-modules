@@ -13,7 +13,7 @@ resource "google_compute_instance" "vm" {
   key_revocation_action_type = var.key_revocation_action_type
 
   labels = var.labels
-   resource_manager_tags  = var.resource_manager_tags
+  
 
   dynamic "attached_disk" {
     for_each = var.attached_disks
