@@ -81,8 +81,13 @@ resource "google_compute_instance" "vm" {
     enable_integrity_monitoring = var.shielded_config.enable_integrity_monitoring
   }
 
-  params {
-    resource_manager_tags         = var.resource_manager_tags
+  dynamic "params" {
+    # Only include the params block if resource_manager_tags is not an empty map
+    for_each = length(keys(var.resource_manager_tags)) > 0 ? [1] : []
+
+    content {
+      resource_manager_tags = var.resource_manager_tags
+    }
   }
 
   scheduling {
