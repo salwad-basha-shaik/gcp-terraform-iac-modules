@@ -12,12 +12,6 @@ variable "instance_name" {
   type        = string
 }
 
-variable "application" {
-  description = "The name of the application associated with the compute instance."
-  type        = string
-
-}
-
 variable "attached_disk_defaults" {
   description = "Defaults for attached disks options."
   type = object({

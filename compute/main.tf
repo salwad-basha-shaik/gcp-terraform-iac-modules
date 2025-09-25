@@ -13,6 +13,7 @@ resource "google_compute_instance" "vm" {
   key_revocation_action_type = var.key_revocation_action_type
 
   labels = var.labels
+
   resource_manager_tags  = var.resource_manager_tags
 
   dynamic "attached_disk" {
@@ -80,6 +81,10 @@ resource "google_compute_instance" "vm" {
     enable_secure_boot          = var.shielded_config.enable_secure_boot
     enable_vtpm                 = var.shielded_config.enable_vtpm
     enable_integrity_monitoring = var.shielded_config.enable_integrity_monitoring
+  }
+
+  params {
+    resource_manager_tags         = var.resource_manager_tags
   }
 
   scheduling {
