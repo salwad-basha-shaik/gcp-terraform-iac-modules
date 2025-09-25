@@ -10,7 +10,7 @@ resource "google_compute_instance" "vm" {
   allow_stopping_for_update = var.options.allow_stopping_for_update
   deletion_protection       = var.options.deletion_protection
   enable_display            = var.enable_display
-  key_revocation_action_type = var.key_revocation_action_type
+  #key_revocation_action_type = var.key_revocation_action_type
 
   labels = merge(var.labels, var.resource_manager_tags, {
     management = "equinix_managed"
@@ -49,6 +49,13 @@ resource "google_compute_instance" "vm" {
     content {
       count = guest_accelerator.value.count
       type  = guest_accelerator.value.type
+    }
+  }
+
+  dynamic "key_revocation_action_type" {
+    for_each = var.key_revocation_action_type != null ? [var.key_revocation_action_type] : []
+    content {
+      key_revocation_action_type = key_revocation_action_type.value
     }
   }
 

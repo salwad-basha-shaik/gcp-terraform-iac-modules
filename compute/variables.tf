@@ -183,7 +183,7 @@ variable "hostname" {
 variable "key_revocation_action_type" {
   description = "Action to take when guest OS key is revoked"
   type        = string
-  default     = "NONE"
+  default     = null
 }
 
 variable "reservation_affinity_type" {
