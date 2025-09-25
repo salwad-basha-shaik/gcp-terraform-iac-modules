@@ -23,7 +23,7 @@ resource "google_compute_instance" "vm" {
     content {
       device_name = config.value.name
       mode        = config.value.options.mode
-      source      = try(google_compute_region_disk.disks[config.value.name].self_link, google_compute_disk.disks[config.value.name].name, config.value.source)
+      source      = config.value.source
     }
   }
 
