@@ -17,19 +17,15 @@ resource "google_compute_instance" "vm" {
     created_by = "ccoe-iac"
   })
 
-dynamic "attached_disk" {
-  for_each = {
-    for disk in var.attached_disks : disk.name => disk
-    if disk.source != null
+  dynamic "attached_disk" {
+    for_each = var.attached_disks
+    iterator = config
+    content {
+      device_name = config.value.name
+      mode        = config.value.options.mode
+      source      = try(google_compute_region_disk.disks[config.value.name].self_link, google_compute_disk.disks[config.value.name].name, config.value.source)
+    }
   }
-  iterator = config
-  content {
-    device_name = config.value.name
-    mode        = config.value.options.mode
-    source      = config.value.source
-  }
-}
-
 
   boot_disk {
     auto_delete = var.boot_disk_delete
