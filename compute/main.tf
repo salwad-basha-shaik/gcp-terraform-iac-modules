@@ -86,7 +86,7 @@ resource "google_compute_instance" "vm" {
 
   scheduling {
     automatic_restart   = true
-    on_host_maintenance = "MIGRATE"
+    on_host_maintenance = var.on_host_maintenance
     preemptible         = var.options.preemptible
     provisioning_model  = "STANDARD"
   }

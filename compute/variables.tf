@@ -233,3 +233,13 @@ variable "tags" {
   type        = list(string)
   default     = []
 }
+
+variable "on_host_maintenance" {
+  description = "Defines the maintenance behavior for the instance. Valid values are 'MIGRATE' or 'TERMINATE'."
+  type        = string
+  default     = "MIGRATE"
+  validation {
+    condition     = var.on_host_maintenance == null || contains(["MIGRATE", "TERMINATE"], var.on_host_maintenance)
+    error_message = "on_host_maintenance must be either 'MIGRATE', 'TERMINATE', or null."
+  }
+}
