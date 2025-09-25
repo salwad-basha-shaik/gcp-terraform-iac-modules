@@ -66,17 +66,8 @@ inputs = {
   # Optional: Service Mesh (Istio)
   enable_service_mesh = false
 
-  # Optional: Custom Service Account - Option 1: Create New
-  create_service_account = true
-  service_account_roles  = [
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-    "roles/monitoring.viewer"
-  ]
-
-  # Optional: Custom Service Account - Option 2: Use Existing
-  # create_service_account = false
-  # service_account_email  = "my-existing-sa@my-project.iam.gserviceaccount.com"
+  # Optional: Custom Service Account - Use Existing (Required due to Org Policy)
+  service_account_email = "my-existing-sa@my-project.iam.gserviceaccount.com"
 
   # Optional: Security Features
   enable_google_groups_rbac        = false
@@ -131,9 +122,7 @@ inputs = {
 | **Service Mesh Configuration** | | | | |
 | enable_service_mesh | Whether to enable Service Mesh (Istio) on the cluster | `bool` | `false` | no |
 | **Service Account Configuration** | | | | |
-| create_service_account | Whether to create a custom service account for the cluster | `bool` | `true` | no |
-| service_account_email | Email of existing service account to use (when create_service_account = false) | `string` | `null` | no |
-| service_account_roles | List of IAM roles to assign to the custom service account | `list(string)` | `[...]` | no |
+| service_account_email | Email of existing service account to use for the cluster (required due to org policy restrictions) | `string` | `null` | no |
 | **Security Configuration** | | | | |
 | enable_google_groups_rbac | Whether to enable Google Groups for RBAC | `bool` | `false` | no |
 | google_groups_security_group | The Google Groups security group for RBAC | `string` | `null` | no |
@@ -324,7 +313,6 @@ Before using this module, ensure you have:
 | monitoring_components | List of monitoring components to enable | `list(string)` | `["SYSTEM_COMPONENTS", "WORKLOADS"]` | no |
 | network | The VPC network to host the cluster in | `string` | `"default"` | no |
 | release_channel | The release channel for GKE cluster upgrades | `string` | `"REGULAR"` | no |
-| service_account_roles | List of IAM roles for the created service account | `list(string)` | `[...]` | no |
 | services_secondary_range_name | The name of the secondary subnet range for services | `string` | `null` | no |
 | subnetwork | The subnetwork to host the cluster in | `string` | `null` | no |
 
@@ -337,6 +325,4 @@ Before using this module, ensure you have:
 | cluster_endpoint | The IP address of the cluster master (sensitive) |
 | cluster_ca_certificate | The public certificate for the cluster (sensitive) |
 | workload_identity_pool | The Workload Identity pool for the cluster |
-| service_account_email | The email address of the service account used by the cluster (created or existing) |
-| service_account_name | The name of the created service account (null if using existing service account) |
-| service_account_name | The name of the custom service account (if created) |
+| service_account_email | The email address of the existing service account used by the cluster |

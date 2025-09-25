@@ -9,26 +9,6 @@ module "common_validation" {
 }
 
 # --------------------------------------------------------------
-# Service Account (Optional)
-# --------------------------------------------------------------
-resource "google_service_account" "cluster_service_account" {
-  count        = var.create_service_account ? 1 : 0
-  account_id   = "${var.cluster_name}-sa"
-  display_name = "GKE Cluster Service Account for ${var.cluster_name}"
-  description  = "Service account for GKE cluster ${var.cluster_name}"
-  project      = var.project_id
-}
-
-resource "google_project_iam_member" "cluster_service_account_roles" {
-  for_each = var.create_service_account ? toset(var.service_account_roles) : []
-  project  = var.project_id
-  role     = each.value
-  member   = "serviceAccount:${google_service_account.cluster_service_account[0].email}"
-
-  depends_on = [google_service_account.cluster_service_account]
-}
-
-# --------------------------------------------------------------
 # GKE Autopilot Cluster
 # --------------------------------------------------------------
 resource "google_container_cluster" "autopilot_cluster" {
@@ -120,9 +100,9 @@ resource "google_container_cluster" "autopilot_cluster" {
 
   # Custom Service Account (Optional)
   dynamic "node_config" {
-    for_each = (var.create_service_account || var.service_account_email != null) ? [1] : []
+    for_each = var.service_account_email != null ? [1] : []
     content {
-      service_account = var.create_service_account ? google_service_account.cluster_service_account[0].email : var.service_account_email
+      service_account = var.service_account_email
       oauth_scopes = [
         "https://www.googleapis.com/auth/devstorage.read_only",
         "https://www.googleapis.com/auth/logging.write",

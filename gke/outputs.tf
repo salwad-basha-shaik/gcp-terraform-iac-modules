@@ -34,11 +34,6 @@ output "workload_identity_pool" {
 # --------------------------------------------------------------
 
 output "service_account_email" {
-  description = "The email address of the service account used by the cluster (created or existing)."
-  value       = var.create_service_account ? google_service_account.cluster_service_account[0].email : var.service_account_email
-}
-
-output "service_account_name" {
-  description = "The name of the created service account (null if using existing service account)."
-  value       = var.create_service_account ? google_service_account.cluster_service_account[0].name : null
+  description = "The email address of the service account used by the cluster (existing service account only)."
+  value       = var.service_account_email
 }

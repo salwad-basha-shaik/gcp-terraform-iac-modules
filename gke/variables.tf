@@ -149,27 +149,10 @@ variable "enable_service_mesh" {
 # Service Account Configuration
 # --------------------------------------------------------------
 
-variable "create_service_account" {
-  description = "Whether to create a new service account for the cluster."
-  type        = bool
-  default     = false
-}
-
 variable "service_account_email" {
-  description = "The email of an existing service account to use for the cluster. If not provided and create_service_account is false, the default Compute Engine service account will be used."
+  description = "The email of an existing service account to use for the cluster. If not provided, the default Compute Engine service account will be used."
   type        = string
   default     = null
-}
-
-variable "service_account_roles" {
-  description = "List of IAM roles to assign to the created service account (only used when create_service_account is true)."
-  type        = list(string)
-  default     = [
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-    "roles/monitoring.viewer",
-    "roles/stackdriver.resourceMetadata.writer"
-  ]
 }
 
 # --------------------------------------------------------------
