@@ -77,15 +77,6 @@ variable "enable_master_authorized_networks" {
   default     = true
 }
 
-variable "master_authorized_networks" {
-  description = "List of master authorized networks."
-  type = list(object({
-    cidr_block   = string
-    display_name = string
-  }))
-  default = []
-}
-
 # --------------------------------------------------------------
 # Cluster Configuration
 # --------------------------------------------------------------

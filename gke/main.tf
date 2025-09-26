@@ -40,13 +40,6 @@ resource "google_container_cluster" "autopilot_cluster" {
   dynamic "master_authorized_networks_config" {
     for_each = var.enable_master_authorized_networks ? [1] : []
     content {
-      dynamic "cidr_blocks" {
-        for_each = var.master_authorized_networks
-        content {
-          cidr_block   = cidr_blocks.value.cidr_block
-          display_name = cidr_blocks.value.display_name
-        }
-      }
     }
   }
 
@@ -73,9 +66,6 @@ resource "google_container_cluster" "autopilot_cluster" {
       "WORKLOADS"
     ]
   }
-
-  # Dataplane V2 observability
-  datapath_provider = "ADVANCED_DATAPATH"
 
   # Binary authorization
   binary_authorization {
