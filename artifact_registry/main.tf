@@ -1,4 +1,5 @@
 resource "google_artifact_registry_repository" "artifact" {
+  project    = var.project_id
   repository_id = var.repository_name
   location      = var.location
   format        = var.repository_format
