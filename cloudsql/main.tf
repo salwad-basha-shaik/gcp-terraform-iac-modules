@@ -7,7 +7,7 @@ resource "google_sql_user" "root" {
   name     = "root"
   instance = google_sql_database_instance.default.name
   password = random_string.root_password.result
-  project = google_sql_database_instance.project
+  project = google_sql_database_instance.default.project
 }
 
 
