@@ -43,3 +43,4 @@ resource "google_sql_database_instance" "default" {
   }
   root_password = random_string.root_password.result
 }
+ 
