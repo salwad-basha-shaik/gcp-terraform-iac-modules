@@ -127,3 +127,18 @@ variable "consume_reservation_type" {
   description = "consume_reservation_type for the Google Workbench instance."
   type        = string
 }
+variable "enable_secure_boot" {
+  description = "Whether to enable secure_boot for the Google Workbench instance."
+  type        = bool
+  default     = false
+}
+variable "enable_vtpm" {
+  description = "Whether to enable vtpm for the Google Workbench instance."
+  type        = bool
+  default     = false
+}
+variable "enable_integrity_monitoring" {
+  description = "Whether to enable integrity_monitoring for the Google Workbench instance."
+  type        = bool
+  default     = false
+}

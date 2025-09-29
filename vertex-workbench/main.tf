@@ -5,6 +5,13 @@ resource "google_workbench_instance" "instance" {
 
   gce_setup {
     machine_type = var.machine_type 
+
+    shielded_instance_config {
+      enable_secure_boot = var.enable_secure_boot
+      enable_vtpm = var.enable_vtpm
+      enable_integrity_monitoring = var.enable_integrity_monitoring
+    }
+
     dynamic "accelerator_configs" {
     for_each =  var.accelerator_type == "ACCELERATOR_TYPE_UNSPECIFIED" ? [] : [1]
     content {
