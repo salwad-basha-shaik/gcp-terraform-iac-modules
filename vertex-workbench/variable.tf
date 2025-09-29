@@ -38,11 +38,11 @@ variable "service_account_email" {
   description = "Service account email for the notebook instance"
 }
 
-variable "boot_disk_type" {
-  description = "Boot disk type for notebook instances. Possible values are DISK_TYPE_UNSPECIFIED, PD_STANDARD, PD_SSD and PD_BALANCED"
-  type        = string
-  default     = "PD_SSD"
-}
+# variable "boot_disk_type" {
+#   description = "Boot disk type for notebook instances. Possible values are DISK_TYPE_UNSPECIFIED, PD_STANDARD, PD_SSD and PD_BALANCED"
+#   type        = string
+#   default     = "PD_SSD"
+# }
 
 variable "boot_disk_size_gb" {
   description = "The size of the boot disk in GB attached to notebook instances, up to a maximum of 64 TB. The minimum recommended value is 100GB."
@@ -56,11 +56,11 @@ variable "data_disk_size_gb" {
   default     = 100
 }
 
-variable "data_disk_type" {
-  description = "data disk type for notebook instances. Possible values are DISK_TYPE_UNSPECIFIED, PD_STANDARD, PD_SSD and PD_BALANCED"
-  type        = string
-  default     = "PD_SSD"
-}
+# variable "data_disk_type" {
+#   description = "data disk type for notebook instances. Possible values are DISK_TYPE_UNSPECIFIED, PD_STANDARD, PD_SSD and PD_BALANCED"
+#   type        = string
+#   default     = "PD_SSD"
+# }
 
 variable "network" {
   description = "Network for the Google Workbench instance."

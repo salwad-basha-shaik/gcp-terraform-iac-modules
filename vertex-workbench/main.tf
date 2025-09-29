@@ -26,12 +26,12 @@ resource "google_workbench_instance" "instance" {
 
     boot_disk {
       disk_size_gb  = var.boot_disk_size_gb
-      disk_type = var.boot_disk_type
+    #   disk_type = var.boot_disk_type
     }
 
     data_disks {
       disk_size_gb = var.data_disk_size_gb
-      disk_type = var.data_disk_type
+      # disk_type = var.data_disk_type
     }   
     network_interfaces {
       network    = var.network 
