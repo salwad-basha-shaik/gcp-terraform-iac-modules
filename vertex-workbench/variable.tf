@@ -111,3 +111,15 @@ variable "metadata" {
   type        = map(string)
   default = null
 }
+
+variable "enable_managed_euc" {
+  description = "Whether to enable user credential access for the Google Workbench instance."
+  type        = bool
+  default     = false
+}
+
+variable "enable_third_party_identity" {
+  description = "Whether to enable third party identity provider for the Google Workbench instance."
+  type        = bool
+  default     = false
+}

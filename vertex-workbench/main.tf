@@ -40,7 +40,8 @@ resource "google_workbench_instance" "instance" {
     enable_ip_forwarding = var.enable_ip_forwarding
     tags = var.tags
   }
-
+  enable_managed_euc = var.enable_managed_euc
+  enable_third_party_identity = var.enable_third_party_identity
   disable_proxy_access = var.disable_proxy_access
   instance_owners  = var.instance_owners
   labels =  var.labels
