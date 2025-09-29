@@ -59,6 +59,12 @@ variable "services_secondary_range_name" {
 # Private Cluster Configuration
 # --------------------------------------------------------------
 
+variable "enable_private_nodes" {
+  description = "Whether nodes have internal IP addresses only."
+  type        = bool
+  default     = true
+}
+
 variable "enable_private_endpoint" {
   description = "Whether the master's internal IP address is used as the cluster endpoint."
   type        = bool
@@ -71,10 +77,80 @@ variable "master_ipv4_cidr_block" {
   default     = null
 }
 
+variable "enable_master_global_access" {
+  description = "Whether the cluster master is accessible globally or only within the same region as the private nodes."
+  type        = bool
+  default     = false
+}
+
+# Master Authorized Networks Configuration
+variable "enable_authorized_networks" {
+  description = "Whether to enable master authorized networks."
+  type        = bool
+  default     = false
+}
+
 variable "enable_master_authorized_networks" {
   description = "Whether to enable master authorized networks."
   type        = bool
   default     = true
+}
+
+variable "gcp_public_cidrs_access_enabled" {
+  description = "Whether to enable access to the master endpoint from Google Cloud public IP addresses."
+  type        = bool
+  default     = false
+}
+
+variable "authorized_networks_cidr_blocks" {
+  description = "List of master authorized networks."
+  type = list(object({
+    cidr_block   = string
+    display_name = string
+  }))
+  default = []
+}
+
+# --------------------------------------------------------------
+# Network Configuration
+# --------------------------------------------------------------
+
+variable "datapath_provider" {
+  description = "The desired datapath provider for the cluster."
+  type        = string
+  default     = "ADVANCED_DATAPATH"
+  validation {
+    condition     = contains(["LEGACY_DATAPATH", "ADVANCED_DATAPATH"], var.datapath_provider)
+    error_message = "Datapath provider must be either LEGACY_DATAPATH or ADVANCED_DATAPATH."
+  }
+}
+
+variable "enable_gateway_api" {
+  description = "Whether to enable the Gateway API."
+  type        = bool
+  default     = true
+}
+
+variable "gateway_api_channel" {
+  description = "The Gateway API release channel."
+  type        = string
+  default     = "CHANNEL_STANDARD"
+  validation {
+    condition     = contains(["CHANNEL_DISABLED", "CHANNEL_EXPERIMENTAL", "CHANNEL_STANDARD"], var.gateway_api_channel)
+    error_message = "Gateway API channel must be one of: CHANNEL_DISABLED, CHANNEL_EXPERIMENTAL, CHANNEL_STANDARD."
+  }
+}
+
+variable "enable_intranode_visibility" {
+  description = "Whether Intra-node visibility is enabled for this cluster."
+  type        = bool
+  default     = true
+}
+
+variable "enable_network_policy" {
+  description = "Whether to enable network policy."
+  type        = bool
+  default     = false
 }
 
 # --------------------------------------------------------------
@@ -115,6 +191,83 @@ variable "enable_managed_prometheus" {
   description = "Whether to enable managed Prometheus for the cluster."
   type        = bool
   default     = true
+}
+
+# Logging Configuration
+variable "logging_components" {
+  description = "List of logging components to enable."
+  type        = list(string)
+  default     = ["SYSTEM_COMPONENTS", "WORKLOADS"]
+}
+
+# Monitoring Configuration
+variable "monitoring_components" {
+  description = "List of monitoring components to enable."
+  type        = list(string)
+  default = [
+    "SYSTEM_COMPONENTS",
+    "STORAGE",
+    "POD",
+    "DEPLOYMENT",
+    "STATEFULSET",
+    "DAEMONSET",
+    "HPA",
+    "JOBSET",
+    "CADVISOR",
+    "KUBELET",
+    "DCGM"
+  ]
+}
+
+variable "enable_advanced_datapath_observability" {
+  description = "Whether to enable advanced datapath observability."
+  type        = bool
+  default     = false
+}
+
+variable "advanced_datapath_observability_enable_metrics" {
+  description = "Whether to enable metrics collection for advanced datapath observability."
+  type        = bool
+  default     = false
+}
+
+variable "advanced_datapath_observability_enable_relay" {
+  description = "Whether to enable relay for advanced datapath observability."
+  type        = bool
+  default     = true
+}
+
+# Vertical Pod Autoscaling
+variable "enable_vertical_pod_autoscaling" {
+  description = "Whether to enable Vertical Pod Autoscaling."
+  type        = bool
+  default     = true
+}
+
+# Resource Labels
+variable "resource_labels" {
+  description = "Labels to apply to the cluster."
+  type        = map(string)
+  default     = {}
+}
+
+# Notification Configuration
+variable "enable_notification_config" {
+  description = "Whether to enable cluster notifications."
+  type        = bool
+  default     = false
+}
+
+variable "notification_pubsub_enabled" {
+  description = "Whether to enable Pub/Sub notifications."
+  type        = bool
+  default     = false
+}
+
+variable "notification_pubsub_topic" {
+  description = "The Pub/Sub topic for notifications."
+  type        = string
+  default     = ""
 }
 
 # --------------------------------------------------------------
@@ -216,6 +369,12 @@ variable "enable_maintenance_window" {
   default     = false
 }
 
+variable "enable_maintenance_policy" {
+  description = "Whether to enable a maintenance policy."
+  type        = bool
+  default     = false
+}
+
 variable "maintenance_window_start_time" {
   description = "Start time of the maintenance window in RFC3339 format (e.g., '2023-01-01T09:00:00Z'). Required if enable_maintenance_window is true."
   type        = string
@@ -232,4 +391,14 @@ variable "maintenance_window_recurrence" {
   description = "The recurrence rule for the maintenance window (e.g., 'FREQ=WEEKLY;BYDAY=SA'). Required if enable_maintenance_window is true."
   type        = string
   default     = null
+}
+
+variable "maintenance_recurring_window" {
+  description = "The recurring maintenance window configuration."
+  type = object({
+    start_time = string
+    end_time   = string
+    recurrence = string
+  })
+  default = null
 }

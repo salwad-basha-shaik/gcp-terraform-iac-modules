@@ -31,15 +31,31 @@ resource "google_container_cluster" "autopilot_cluster" {
 
   # Private cluster configuration
   private_cluster_config {
-    enable_private_nodes    = true
+    enable_private_nodes    = var.enable_private_nodes
     enable_private_endpoint = var.enable_private_endpoint
     master_ipv4_cidr_block  = var.master_ipv4_cidr_block
+
+    dynamic "master_global_access_config" {
+      for_each = var.enable_master_global_access != null ? [1] : []
+      content {
+        enabled = var.enable_master_global_access
+      }
+    }
   }
 
-  # Master authorized networks
+  # Master authorized networks (authorizedNetworksConfig)
   dynamic "master_authorized_networks_config" {
-    for_each = var.enable_master_authorized_networks ? [1] : []
+    for_each = var.enable_authorized_networks ? [1] : []
     content {
+      gcp_public_cidrs_access_enabled = var.gcp_public_cidrs_access_enabled
+
+      dynamic "cidr_blocks" {
+        for_each = var.authorized_networks_cidr_blocks
+        content {
+          cidr_block   = cidr_blocks.value.cidr_block
+          display_name = cidr_blocks.value.display_name
+        }
+      }
     }
   }
 
@@ -48,23 +64,48 @@ resource "google_container_cluster" "autopilot_cluster" {
     channel = var.release_channel
   }
 
-  # Monitoring configuration with Cloud Trace
-  monitoring_config {
-    enable_components = [
-      "SYSTEM_COMPONENTS",
-      "WORKLOADS"
-    ]
-    managed_prometheus {
-      enabled = var.enable_managed_prometheus
+  # Network configuration (networkConfig)
+  datapath_provider = var.datapath_provider
+
+  # Gateway API Config (part of networkConfig)
+  dynamic "gateway_api_config" {
+    for_each = var.enable_gateway_api ? [1] : []
+    content {
+      channel = var.gateway_api_channel
     }
   }
 
-  # Logging configuration for Cloud Trace
+  # Network policy
+  dynamic "network_policy" {
+    for_each = var.enable_network_policy ? [1] : []
+    content {
+      enabled = var.enable_network_policy
+    }
+  }
+
+  # Monitoring configuration
+  monitoring_config {
+    enable_components = var.monitoring_components
+
+    dynamic "managed_prometheus" {
+      for_each = var.enable_managed_prometheus ? [1] : []
+      content {
+        enabled = var.enable_managed_prometheus
+      }
+    }
+
+    dynamic "advanced_datapath_observability_config" {
+      for_each = var.enable_advanced_datapath_observability ? [1] : []
+      content {
+        enable_metrics = var.advanced_datapath_observability_enable_metrics
+        relay_mode     = var.advanced_datapath_observability_enable_relay ? "ENABLED" : "DISABLED"
+      }
+    }
+  }
+
+  # Logging configuration
   logging_config {
-    enable_components = [
-      "SYSTEM_COMPONENTS", 
-      "WORKLOADS"
-    ]
+    enable_components = var.logging_components
   }
 
   # Binary authorization
@@ -72,37 +113,8 @@ resource "google_container_cluster" "autopilot_cluster" {
     evaluation_mode = var.binary_authorization_mode
   }
 
-  # Service Mesh (Istio) - Optional
-  dynamic "service_external_ips_config" {
-    for_each = var.enable_service_mesh ? [1] : []
-    content {
-      enabled = true
-    }
-  }
-
-  # Gateway API Config (Required for Service Mesh)
-  dynamic "gateway_api_config" {
-    for_each = var.enable_service_mesh ? [1] : []
-    content {
-      channel = "CHANNEL_STANDARD"
-    }
-  }
-
-  # Custom Service Account (Optional)
-  dynamic "node_config" {
-    for_each = var.service_account_email != null ? [1] : []
-    content {
-      service_account = var.service_account_email
-      oauth_scopes = [
-        "https://www.googleapis.com/auth/devstorage.read_only",
-        "https://www.googleapis.com/auth/logging.write",
-        "https://www.googleapis.com/auth/monitoring",
-      ]
-    }
-  }
-
   # Security Configurations
-  
+
   # Google Groups for RBAC (Optional)
   dynamic "authenticator_groups_config" {
     for_each = var.enable_google_groups_rbac ? [1] : []
@@ -142,24 +154,42 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Maintenance window configuration
+  # Maintenance policy
   dynamic "maintenance_policy" {
-    for_each = var.enable_maintenance_window ? [1] : []
+    for_each = var.enable_maintenance_policy ? [1] : []
     content {
-      recurring_window {
-        start_time = var.maintenance_window_start_time
-        end_time   = var.maintenance_window_end_time
-        recurrence = var.maintenance_window_recurrence
+      dynamic "recurring_window" {
+        for_each = var.maintenance_recurring_window != null ? [1] : []
+        content {
+          start_time = var.maintenance_recurring_window.start_time
+          end_time   = var.maintenance_recurring_window.end_time
+          recurrence = var.maintenance_recurring_window.recurrence
+        }
       }
     }
   }
 
-  # Labels
-  resource_labels = var.labels
+  # Vertical Pod Autoscaling
+  vertical_pod_autoscaling {
+    enabled = var.enable_vertical_pod_autoscaling
+  }
+
+  # Notification configuration
+  dynamic "notification_config" {
+    for_each = var.enable_notification_config ? [1] : []
+    content {
+      pubsub {
+        enabled = var.notification_pubsub_enabled
+        topic   = var.notification_pubsub_topic
+      }
+    }
+  }
+
+  # Resource labels
+  resource_labels = merge(var.labels, var.resource_labels)
 
   lifecycle {
     ignore_changes = [
-      node_config,
       node_pool,
       initial_node_count,
     ]
