@@ -37,6 +37,9 @@ resource "google_workbench_instance" "instance" {
     #   idle-timeout-seconds= "16000"
     #   post-startup-script = "gs://post-script/post_startup_script.sh"
     # }
+    reservation_affinity {
+      consume_reservation_type = var.consume_reservation_type
+    }
     enable_ip_forwarding = var.enable_ip_forwarding
     tags = var.tags
   }

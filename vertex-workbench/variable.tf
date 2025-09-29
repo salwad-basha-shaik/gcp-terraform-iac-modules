@@ -123,3 +123,7 @@ variable "enable_third_party_identity" {
   type        = bool
   default     = false
 }
+variable "consume_reservation_type" {
+  description = "consume_reservation_type for the Google Workbench instance."
+  type        = string
+}
