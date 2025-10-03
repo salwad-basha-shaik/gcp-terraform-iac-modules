@@ -29,6 +29,7 @@ resource "google_bigquery_dataset" "dataset" {
       role = access.value.role
       user_by_email  = startswith(access.value.member, "user:")  ? replace(access.value.member, "user:", "")  : null
       group_by_email = startswith(access.value.member, "group:") ? replace(access.value.member, "group:", "") : null
+      iam_member     = startswith(access.value.member, "serviceAccount:") ? access.value.member : null
     }
   }
 
