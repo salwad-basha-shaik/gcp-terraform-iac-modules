@@ -200,7 +200,7 @@ variable "key_revocation_action_type" {
 variable "reservation_affinity_type" {
   description = "The type of reservation affinity. Must be ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
   type        = string
-  default     = "ANY_RESERVATION"
+  default     = ""
   validation {
     condition     = contains(["ANY_RESERVATION", "NO_RESERVATION", "SPECIFIC_RESERVATION"], var.reservation_affinity_type)
     error_message = "Invalid reservation_affinity_type. Must be one of ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
