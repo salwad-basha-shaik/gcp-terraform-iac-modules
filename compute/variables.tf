@@ -198,14 +198,15 @@ variable "key_revocation_action_type" {
 }
 
 variable "reservation_affinity_type" {
-  description = "The type of reservation affinity. Must be ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
+  description = "Optional reservation affinity type: ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
   type        = string
-  default     = "NO_RESERVATION"
+  default     = null
   validation {
-    condition     = contains(["ANY_RESERVATION", "NO_RESERVATION", "SPECIFIC_RESERVATION"], var.reservation_affinity_type)
-    error_message = "Invalid reservation_affinity_type. Must be one of ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
+    condition     = var.reservation_affinity_type == null || contains(["ANY_RESERVATION", "NO_RESERVATION", "SPECIFIC_RESERVATION"], var.reservation_affinity_type)
+    error_message = "If set, must be ANY_RESERVATION, NO_RESERVATION, or SPECIFIC_RESERVATION."
   }
 }
+
 
 variable "accelerators" {
   description = "List of guest accelerators attached to the instance."
