@@ -101,8 +101,11 @@ resource "google_compute_instance" "vm" {
     provisioning_model  = "STANDARD"
   }
 
-  reservation_affinity {
-    type = var.reservation_affinity_type
+  dynamic "reservation_affinity" {
+    for_each = var.reservation_affinity_type != null ? [1] : []
+    content {
+      type = var.reservation_affinity_type
+    }
   }
   tags = var.tags
 }
