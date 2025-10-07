@@ -57,7 +57,8 @@ variable "attached_disks" {
 variable "boot_disk" {
   description = "Boot disk properties."
   type = object({
-    image            = string
+    image  = optional(string)
+    source = optional(string)
     size             = number
     type             = string
   })
