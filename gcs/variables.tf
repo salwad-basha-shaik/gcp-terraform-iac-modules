@@ -219,27 +219,3 @@ variable "soft_delete_policy" {
   default = null
   description = "If null, do not manage soft delete policy. Otherwise specify the retention duration (seconds)."
 }
-
-variable "resource_tags_map" {
-  type        = map(string)
-  default     = {}
-  description = "Shorthand: <org_id>/<tag_key_short> or organizations/<org_id>/<tag_key_short> or folders/<folder_id>/<tag_key_short> = <tag_value_short>"
-}
-
-variable "direct_tag_value_ids" {
-  type        = list(string)
-  default     = []
-  description = "Optional fully-qualified tagValues/######## IDs to bind directly."
-}
-
-variable "allowed_tag_keys" {
-  type        = set(string)
-  default     = []
-  description = "If non-empty, restrict tag key short names to this allowlist."
-}
-
-variable "allowed_tag_values" {
-  type        = set(string)
-  default     = []
-  description = "If non-empty, restrict tag value short names to this allowlist."
-}
