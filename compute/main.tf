@@ -30,6 +30,7 @@ resource "google_compute_instance" "vm" {
 
   boot_disk {
     auto_delete = var.boot_disk_delete
+    source = var.boot_disk.source != null ? var.boot_disk.source : null
     initialize_params {
       type  = var.boot_disk.type
       image = var.boot_disk.image
