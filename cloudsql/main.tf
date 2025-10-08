@@ -23,6 +23,12 @@ resource "google_sql_database_instance" "default" {
     tier = var.db_machine_type
     availability_type = var.availability_type
     user_labels = var.labels
+
+// ADD THESE TWO ATTRIBUTES
+    collation           = "SQL_Latin1_General_CP1_CI_AS" // Must match the live instance's default collation
+    time_zone           = "UTC"                         // Must match the live instance's timezone
+    //  END ADDITIONS
+
     ip_configuration {
       ipv4_enabled                                  = false
       private_network                               = var.vpc_id
