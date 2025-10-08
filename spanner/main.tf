@@ -5,6 +5,7 @@ resource "google_spanner_instance" "main" {
   name             = var.instance_name
   num_nodes        = var.num_nodes
   processing_units = var.processing_units
+  edition          = var.edition
   labels           = var.labels
   force_destroy    = var.force_destroy
 

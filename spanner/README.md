@@ -23,6 +23,7 @@ module "spanner" {
   instance_name = "my-spanner-instance"
   config        = "regional-us-central1"
   display_name  = "My Spanner Instance"
+  edition       = "STANDARD"
   num_nodes     = 1
 
   databases = [
@@ -48,6 +49,7 @@ module "spanner_complete" {
   instance_name = "my-complete-instance"
   config        = "regional-us-central1"
   display_name  = "My Complete Spanner Instance"
+  edition       = "ENTERPRISE"
 
   autoscaling_config = {
     max_nodes                              = 10
@@ -105,6 +107,7 @@ module "spanner_complete" {
 | instance_name | The name of the Spanner instance | `string` | n/a | yes |
 | config | The config of the Spanner instance (e.g., regional-us-central1) | `string` | n/a | yes |
 | display_name | The display name of the Spanner instance | `string` | n/a | yes |
+| edition | The edition of the Spanner instance (STANDARD, ENTERPRISE, ENTERPRISE_PLUS) | `string` | `"STANDARD"` | no |
 | num_nodes | The number of nodes allocated to this instance | `number` | `null` | no |
 | processing_units | The number of processing units allocated to this instance | `number` | `null` | no |
 | labels | Labels to apply to the Spanner instance | `map(string)` | `{}` | no |
@@ -129,8 +132,6 @@ module "spanner_complete" {
 | database_states | The states of the created Spanner databases |
 | instance_effective_labels | All labels (key/value pairs) present on the instance |
 | instance_terraform_labels | The combination of labels configured directly on the resource and default labels |
-| database_effective_labels | All labels (key/value pairs) present on each database |
-| database_terraform_labels | The combination of labels configured directly on each database and default labels |
 
 ## Notes
 

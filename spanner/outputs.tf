@@ -42,13 +42,3 @@ output "instance_terraform_labels" {
   description = "The combination of labels configured directly on the resource and default labels"
   value       = google_spanner_instance.main.terraform_labels
 }
-
-output "database_effective_labels" {
-  description = "All labels (key/value pairs) present on each database"
-  value       = { for name, db in google_spanner_database.databases : name => db.effective_labels }
-}
-
-output "database_terraform_labels" {
-  description = "The combination of labels configured directly on each database and default labels"
-  value       = { for name, db in google_spanner_database.databases : name => db.terraform_labels }
-}

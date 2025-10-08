@@ -30,6 +30,17 @@ variable "processing_units" {
   default     = null
 }
 
+variable "edition" {
+  description = "The edition of the Spanner instance. Options: STANDARD, ENTERPRISE, ENTERPRISE_PLUS"
+  type        = string
+  default     = "STANDARD"
+  
+  validation {
+    condition     = contains(["STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS"], var.edition)
+    error_message = "Edition must be one of: STANDARD, ENTERPRISE, ENTERPRISE_PLUS."
+  }
+}
+
 variable "labels" {
   description = "Labels to apply to the Spanner instance"
   type        = map(string)
