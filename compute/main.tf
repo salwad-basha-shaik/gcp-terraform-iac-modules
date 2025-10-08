@@ -80,10 +80,13 @@ resource "google_compute_instance" "vm" {
       "enable-osconfig" = "true"
     })
 
-  shielded_instance_config {
-    enable_secure_boot          = var.shielded_config.enable_secure_boot
-    enable_vtpm                 = var.shielded_config.enable_vtpm
-    enable_integrity_monitoring = var.shielded_config.enable_integrity_monitoring
+  dynamic "shielded_instance_config" {
+  for_each = var.shielded_config == null ? [] : [var.shielded_config]
+  content {
+    enable_secure_boot          = shielded_instance_config.value.enable_secure_boot
+    enable_vtpm                 = shielded_instance_config.value.enable_vtpm
+    enable_integrity_monitoring = shielded_instance_config.value.enable_integrity_monitoring
+    }
   }
 
   dynamic "params" {
