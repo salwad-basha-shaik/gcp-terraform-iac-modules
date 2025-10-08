@@ -177,6 +177,7 @@ variable "shielded_config" {
     enable_vtpm                 = optional(bool)
     enable_integrity_monitoring = optional(bool)
    })
+  default = null
  }
 
 variable "region" {
