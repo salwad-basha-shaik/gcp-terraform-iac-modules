@@ -43,6 +43,22 @@ resource "google_spanner_database" "databases" {
   enable_drop_protection    = each.value.enable_drop_protection
   database_dialect          = each.value.database_dialect
 
+  # DDL for database roles
+  ddl = concat(
+    # Create roles
+    [for role in coalesce(each.value.roles, []) : "CREATE ROLE ${role.name}"],
+    # Grant permissions to roles
+    flatten([
+      for role in coalesce(each.value.roles, []) : coalesce(role.grants, [])
+    ]),
+    # Grant roles to IAM principals
+    flatten([
+      for role_grant in coalesce(each.value.role_grants, []) : [
+        for member in role_grant.members : "GRANT ROLE ${role_grant.role} TO \"${member}\""
+      ]
+    ])
+  )
+
   dynamic "encryption_config" {
     for_each = each.value.encryption_config != null ? [each.value.encryption_config] : []
     content {
