@@ -156,19 +156,28 @@ variable "service_account_scopes" {
   type        = list(string)
 }
 
+#variable "shielded_config" {
+ # description = "Shielded VM configuration of the instances."
+#  type = object({
+ #   enable_secure_boot          = bool
+  #  enable_vtpm                 = bool
+  #  enable_integrity_monitoring = bool
+ # })
+ # default = {
+ #   enable_secure_boot          = false
+  #  enable_vtpm                 = true
+  #  enable_integrity_monitoring = true
+  #}
+#}
+
 variable "shielded_config" {
   description = "Shielded VM configuration of the instances."
   type = object({
-    enable_secure_boot          = bool
-    enable_vtpm                 = bool
-    enable_integrity_monitoring = bool
-  })
-  default = {
-    enable_secure_boot          = false
-    enable_vtpm                 = true
-    enable_integrity_monitoring = true
-  }
-}
+    enable_secure_boot          = optional(bool)
+    enable_vtpm                 = optional(bool)
+    enable_integrity_monitoring = optional(bool)
+   })
+ }
 
 variable "region" {
   description = "Compute region."
