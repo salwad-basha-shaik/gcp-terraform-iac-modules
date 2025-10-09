@@ -237,13 +237,6 @@ variable "advanced_datapath_observability_enable_relay" {
   default     = true
 }
 
-# Vertical Pod Autoscaling
-variable "enable_vertical_pod_autoscaling" {
-  description = "Whether to enable Vertical Pod Autoscaling."
-  type        = bool
-  default     = true
-}
-
 # Resource Labels
 variable "resource_labels" {
   description = "Labels to apply to the cluster."
@@ -328,9 +321,9 @@ variable "database_encryption_key" {
 }
 
 variable "enable_secret_manager" {
-  description = "Whether to enable Secret Manager CSI driver."
+  description = "Whether to enable Secret Manager for the cluster."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "enable_security_posture" {
