@@ -320,6 +320,12 @@ variable "database_encryption_key" {
   default     = null
 }
 
+variable "enable_secret_manager" {
+  description = "Whether to enable Secret Manager for the cluster."
+  type        = bool
+  default     = true
+}
+
 variable "enable_security_posture" {
   description = "Whether to enable Security Posture for the cluster."
   type        = bool
