@@ -237,13 +237,6 @@ variable "advanced_datapath_observability_enable_relay" {
   default     = true
 }
 
-# Vertical Pod Autoscaling
-variable "enable_vertical_pod_autoscaling" {
-  description = "Whether to enable Vertical Pod Autoscaling."
-  type        = bool
-  default     = true
-}
-
 # Resource Labels
 variable "resource_labels" {
   description = "Labels to apply to the cluster."
@@ -325,12 +318,6 @@ variable "database_encryption_key" {
   description = "The Cloud KMS key to use for application-layer secrets encryption. Required if enable_database_encryption is true."
   type        = string
   default     = null
-}
-
-variable "enable_secret_manager" {
-  description = "Whether to enable Secret Manager CSI driver."
-  type        = bool
-  default     = false
 }
 
 variable "enable_security_posture" {

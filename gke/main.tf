@@ -132,19 +132,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Secret Manager CSI Driver (Optional)
-  dynamic "addons_config" {
-    for_each = var.enable_secret_manager ? [1] : []
-    content {
-      gcs_fuse_csi_driver_config {
-        enabled = false
-      }
-      gce_persistent_disk_csi_driver_config {
-        enabled = true
-      }
-    }
-  }
-
   # Security Posture (Optional)
   dynamic "security_posture_config" {
     for_each = var.enable_security_posture ? [1] : []
@@ -169,9 +156,9 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Vertical Pod Autoscaling
+  # Vertical Pod Autoscaling (Required for Autopilot - always enabled)
   vertical_pod_autoscaling {
-    enabled = var.enable_vertical_pod_autoscaling
+    enabled = true
   }
 
   # Notification configuration
