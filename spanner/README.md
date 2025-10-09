@@ -231,25 +231,21 @@ databases:
 ```yaml
 roles:
   - name: "reader"
-    grants:
-      - "GRANT SELECT ON ALL TABLES TO ROLE reader"
+    grants: []  # Add table grants after tables are created
 ```
 
 **Application User Role:**
 ```yaml
 roles:
   - name: "app_user"
-    grants:
-      - "GRANT SELECT, INSERT, UPDATE ON TABLE users TO ROLE app_user"
-      - "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE sessions TO ROLE app_user"
+    grants: []  # Add specific table grants after schema creation
 ```
 
 **Admin Role:**
 ```yaml
 roles:
   - name: "admin"
-    grants:
-      - "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES TO ROLE admin"
+    grants: []  # Add comprehensive grants after all tables exist
 ```
 
 ### Important Notes
@@ -258,7 +254,63 @@ roles:
 - Database roles control table-level permissions within the database
 - IAM roles control access to Spanner resources (instance, database)
 - Both can be used together for comprehensive access control
+- **Table grants should only be added after tables exist** - you cannot grant permissions on non-existent tables
+- **Create roles first without grants, then add table permissions later** via separate DDL operations
+- Use specific table names in GRANT statements - `ALL TABLES` syntax has limitations
 - Role creation uses DDL statements, so changes may require database recreation in some cases
+
+### Recommended Workflow
+
+1. **Initial Setup**: Create database with roles (no table grants)
+```yaml
+roles:
+  - name: "app_user"
+    grants: []  # Empty grants initially
+```
+
+2. **After Schema Creation**: Add table-specific grants via separate DDL
+```sql
+-- Run these after creating tables
+GRANT SELECT, INSERT, UPDATE ON TABLE users TO ROLE app_user;
+GRANT SELECT ON TABLE profiles TO ROLE app_user;
+```
+
+### Adding Table Permissions After Database Creation
+
+Once your database and tables are created, you can add table-specific permissions to roles:
+
+**Via gcloud CLI:**
+```bash
+gcloud spanner databases ddl update my-database \
+  --instance=my-instance \
+  --ddl='GRANT SELECT ON TABLE users TO ROLE app_user'
+```
+
+**Via Terraform (separate resource):**
+```hcl
+resource "google_spanner_database" "schema_update" {
+  instance = google_spanner_instance.main.name
+  name     = "my-database"
+  
+  ddl = [
+    "GRANT SELECT, INSERT, UPDATE ON TABLE users TO ROLE app_user",
+    "GRANT SELECT ON TABLE profiles TO ROLE read_only_user"
+  ]
+  
+  depends_on = [
+    google_spanner_database.databases,
+    # your table creation resources
+  ]
+}
+```
+
+**Via Spanner Studio:**
+1. Navigate to your database in Spanner Studio
+2. Run DDL statements in the query editor:
+```sql
+GRANT SELECT ON TABLE users TO ROLE app_user;
+GRANT INSERT, UPDATE ON TABLE sessions TO ROLE app_user;
+```
 
 ## Notes
 

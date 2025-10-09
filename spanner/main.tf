@@ -44,10 +44,10 @@ resource "google_spanner_database" "databases" {
   database_dialect          = each.value.database_dialect
 
   # DDL for database roles
-  ddl = concat(
+  ddl = compact(concat(
     # Create roles
     [for role in coalesce(each.value.roles, []) : "CREATE ROLE ${role.name}"],
-    # Grant permissions to roles
+    # Grant permissions to roles (only if grants are provided)
     flatten([
       for role in coalesce(each.value.roles, []) : coalesce(role.grants, [])
     ]),
@@ -57,7 +57,7 @@ resource "google_spanner_database" "databases" {
         for member in role_grant.members : "GRANT ROLE ${role_grant.role} TO \"${member}\""
       ]
     ])
-  )
+  ))
 
   dynamic "encryption_config" {
     for_each = each.value.encryption_config != null ? [each.value.encryption_config] : []
