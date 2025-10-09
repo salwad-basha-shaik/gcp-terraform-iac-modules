@@ -81,6 +81,9 @@ resource "google_spanner_database_iam_binding" "database_bindings" {
   members  = each.value.members
   project  = var.project_id
 
+  # Ensure database is created before applying IAM bindings
+  depends_on = [google_spanner_database.databases]
+
   dynamic "condition" {
     for_each = each.value.condition != null ? [each.value.condition] : []
     content {
@@ -101,6 +104,9 @@ resource "google_spanner_instance_iam_binding" "instance_bindings" {
   role     = each.value.role
   members  = each.value.members
   project  = var.project_id
+
+  # Ensure instance is created before applying IAM bindings
+  depends_on = [google_spanner_instance.main]
 
   dynamic "condition" {
     for_each = each.value.condition != null ? [each.value.condition] : []
