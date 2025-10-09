@@ -1,11 +1,3 @@
-# Common Validations
-module "common_validation" {
-  source       = "../common/"  
-  labels       = var.labels
-  platform = var.platform
-  environment   = var.environment
-}
-
 # Create Google Cloud Project 
 resource "google_project" "project" {
   name                 = var.project_name

@@ -1,15 +1,3 @@
-
-# --------------------------------------------------------------
-# Validation Checks
-# --------------------------------------------------------------
-module "validation" {
-  source              = "../common/"
-  labels              = var.labels
-  platform            = var.platform
-  environment         = var.environment
-}
-
-
 resource "google_secret_manager_secret" "main" {
   secret_id = var.secret_id
   project   = var.project_id
