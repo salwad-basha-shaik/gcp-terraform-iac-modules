@@ -90,10 +90,6 @@ variable "databases" {
       name   = string
       grants = optional(list(string), [])
     })), [])
-    role_grants = optional(list(object({
-      role    = string
-      members = list(string)
-    })), [])
   }))
   default = []
 }

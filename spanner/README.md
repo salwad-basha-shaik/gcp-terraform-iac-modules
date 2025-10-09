@@ -77,28 +77,15 @@ module "spanner_with_roles" {
         }
       ]
       
-      # Grant roles to IAM principals
-      role_grants = [
-        {
-          role = "read_only_user"
-          members = [
-            "user:analyst@example.com",
-            "group:readonly-users@example.com"
-          ]
-        },
-        {
-          role = "app_user"
-          members = [
-            "serviceAccount:app-backend@my-project.iam.gserviceaccount.com"
-          ]
-        }
-      ]
-      
-      # Traditional IAM bindings also supported
+      # Use IAM bindings for access control
       iam_bindings = [
         {
           role = "roles/spanner.databaseUser"
-          members = ["serviceAccount:app-backend@my-project.iam.gserviceaccount.com"]
+          members = [
+            "user:analyst@example.com",
+            "group:readonly-users@example.com",
+            "serviceAccount:app-backend@my-project.iam.gserviceaccount.com"
+          ]
         }
       ]
     }
@@ -216,10 +203,10 @@ databases:
           - "GRANT SELECT ON TABLE users TO ROLE role_name"
           - "GRANT INSERT ON TABLE logs TO ROLE role_name"
     
-    # Grant roles to IAM principals  
-    role_grants:
-      - role: "role_name"           # Database role name (defined above)
-        members:                    # IAM principals to grant this role to
+    # Use IAM bindings for access control (not role_grants)
+    iam_bindings:
+      - role: "roles/spanner.databaseUser"  # Google Cloud IAM role
+        members:                            # IAM principals
           - "user:user@example.com"
           - "serviceAccount:service@project.iam.gserviceaccount.com"
           - "group:team@example.com"
@@ -253,7 +240,9 @@ roles:
 - **Database roles** (created via DDL) are different from **IAM roles** (Google Cloud permissions)
 - Database roles control table-level permissions within the database
 - IAM roles control access to Spanner resources (instance, database)
-- Both can be used together for comprehensive access control
+- **Database roles CANNOT be directly granted to external IAM principals via DDL**
+- **Use IAM bindings for access control**, not database role grants to external users
+- Database roles are internal to Spanner and must be granted to users via SQL (after authentication)
 - **Table grants should only be added after tables exist** - you cannot grant permissions on non-existent tables
 - **Create roles first without grants, then add table permissions later** via separate DDL operations
 - Use specific table names in GRANT statements - `ALL TABLES` syntax has limitations
@@ -261,11 +250,16 @@ roles:
 
 ### Recommended Workflow
 
-1. **Initial Setup**: Create database with roles (no table grants)
+1. **Initial Setup**: Create database with roles (no table grants) + IAM bindings
 ```yaml
-roles:
-  - name: "app_user"
-    grants: []  # Empty grants initially
+databases:
+  - name: "my-database"
+    roles:
+      - name: "app_user"
+        grants: []  # Empty grants initially
+    iam_bindings:
+      - role: "roles/spanner.databaseUser"
+        members: ["user:developer@example.com"]
 ```
 
 2. **After Schema Creation**: Add table-specific grants via separate DDL
@@ -274,6 +268,35 @@ roles:
 GRANT SELECT, INSERT, UPDATE ON TABLE users TO ROLE app_user;
 GRANT SELECT ON TABLE profiles TO ROLE app_user;
 ```
+
+3. **In Application**: Grant database roles to authenticated users
+```sql
+-- In your application, after user authentication
+GRANT ROLE app_user TO SESSION USER;
+```
+
+### How Database Roles Work in Spanner
+
+**Database roles in Spanner work differently from traditional database systems:**
+
+1. **Creation**: Database roles are created via DDL (`CREATE ROLE role_name`)
+2. **Permissions**: Roles are granted table/column permissions (`GRANT SELECT ON TABLE...`)
+3. **Assignment**: Roles are granted to **session users**, not external IAM principals
+4. **Access Control**: Use Google Cloud IAM for external access control
+
+**Typical Flow:**
+```sql
+-- 1. Create role (done by module)
+CREATE ROLE app_user;
+
+-- 2. Grant permissions to role (done after tables exist)
+GRANT SELECT, INSERT ON TABLE users TO ROLE app_user;
+
+-- 3. In application session (done by application code)
+GRANT ROLE app_user TO SESSION USER;
+```
+
+**Key Point**: Database roles are granted to the current session user, not to external Google accounts. The external accounts get access via IAM roles (`roles/spanner.databaseUser`), and then your application logic grants database roles to the session.
 
 ### Adding Table Permissions After Database Creation
 

@@ -45,18 +45,14 @@ resource "google_spanner_database" "databases" {
 
   # DDL for database roles
   ddl = compact(concat(
-    # Create roles
+    # Create roles only
     [for role in coalesce(each.value.roles, []) : "CREATE ROLE ${role.name}"],
     # Grant permissions to roles (only if grants are provided)
     flatten([
       for role in coalesce(each.value.roles, []) : coalesce(role.grants, [])
-    ]),
-    # Grant roles to IAM principals
-    flatten([
-      for role_grant in coalesce(each.value.role_grants, []) : [
-        for member in role_grant.members : "GRANT ROLE ${role_grant.role} TO \"${member}\""
-      ]
     ])
+    # Note: role_grants (GRANT ROLE to IAM principals) cannot be done via DDL
+    # Use IAM bindings instead for external principals
   ))
 
   dynamic "encryption_config" {
