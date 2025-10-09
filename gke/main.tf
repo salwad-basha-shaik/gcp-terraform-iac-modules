@@ -23,6 +23,13 @@ resource "google_container_cluster" "autopilot_cluster" {
   network    = var.network
   subnetwork = var.subnetwork
 
+  # Secret Manager Config
+  dynamic "secret_manager_config" {
+    for_each = var.enable_secret_manager ? [1] : []
+    content {
+      enabled = true
+    }
+  }
   # IP allocation policy
   ip_allocation_policy {
     cluster_secondary_range_name  = var.cluster_secondary_range_name
@@ -98,7 +105,7 @@ resource "google_container_cluster" "autopilot_cluster" {
       for_each = var.enable_advanced_datapath_observability ? [1] : []
       content {
         enable_metrics = var.advanced_datapath_observability_enable_metrics
-        relay_mode     = var.advanced_datapath_observability_enable_relay ? "ENABLED" : "DISABLED"
+        enable_relay   = var.advanced_datapath_observability_enable_relay
       }
     }
   }
@@ -132,16 +139,11 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Secret Manager CSI Driver (Optional)
-  dynamic "addons_config" {
+  # Workload Identity Config (enables Secret Manager access)
+  dynamic "workload_identity_config" {
     for_each = var.enable_secret_manager ? [1] : []
     content {
-      gcs_fuse_csi_driver_config {
-        enabled = false
-      }
-      gce_persistent_disk_csi_driver_config {
-        enabled = true
-      }
+      workload_pool = "${var.project_id}.svc.id.goog"
     }
   }
 
@@ -169,9 +171,9 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Vertical Pod Autoscaling
+  # Vertical Pod Autoscaling (Required for Autopilot - always enabled)
   vertical_pod_autoscaling {
-    enabled = var.enable_vertical_pod_autoscaling
+    enabled = true
   }
 
   # Notification configuration
