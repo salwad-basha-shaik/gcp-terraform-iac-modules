@@ -357,3 +357,17 @@ GRANT INSERT, UPDATE ON TABLE sessions TO ROLE app_user;
 ## License
 
 This module is licensed under the MIT License.
+
+## IAM behavior in this module
+
+This module applies IAM using authoritative policy resources:
+
+- Instance: `google_spanner_instance_iam_policy`
+- Database: `google_spanner_database_iam_policy`
+
+Authoritative means the full policy on the target resource is managed by Terraform. Any bindings not specified in inputs will be removed from that resource. To preserve existing bindings, include them in the module inputs:
+
+- `instance_iam_bindings` for the instance
+- `databases[*].iam_bindings` for each database
+
+If you prefer additive behavior (don’t overwrite other bindings), consider switching to `google_spanner_instance_iam_binding` and `google_spanner_database_iam_binding` resources.

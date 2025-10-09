@@ -70,63 +70,92 @@ resource "google_spanner_database" "databases" {
 }
 
 # Spanner Database IAM bindings
-resource "google_spanner_database_iam_binding" "database_bindings" {
-  for_each = {
-    for binding in local.database_iam_bindings : "${binding.database}_${binding.role}" => binding
-  }
+########################################
+# Database IAM via authoritative policy #
+########################################
 
-  instance = google_spanner_instance.main.name
-  database = each.value.database
-  role     = each.value.role
-  members  = each.value.members
-  project  = var.project_id
+# Build per-database IAM policies from inputs (only for DBs that define bindings)
+data "google_iam_policy" "database" {
+  for_each = local.database_bindings_by_db
 
-  # Ensure database is created before applying IAM bindings
-  depends_on = [google_spanner_database.databases]
-
-  dynamic "condition" {
-    for_each = each.value.condition != null ? [each.value.condition] : []
+  dynamic "binding" {
+    for_each = each.value
     content {
-      title       = condition.value.title
-      description = condition.value.description
-      expression  = condition.value.expression
+      role    = binding.value.role
+      members = binding.value.members
+
+      dynamic "condition" {
+        for_each = binding.value.condition != null ? [binding.value.condition] : []
+        content {
+          title       = condition.value.title
+          description = try(condition.value.description, null)
+          expression  = condition.value.expression
+        }
+      }
     }
   }
+}
+
+resource "google_spanner_database_iam_policy" "database_policy" {
+  for_each = local.database_bindings_by_db
+
+  project  = var.project_id
+  instance = google_spanner_instance.main.name
+  database = each.key
+
+  policy_data = data.google_iam_policy.database[each.key].policy_data
+
+  # Ensure database is created before applying IAM policy
+  depends_on = [google_spanner_database.databases]
 }
 
 # Spanner Instance IAM bindings
-resource "google_spanner_instance_iam_binding" "instance_bindings" {
-  for_each = {
-    for binding in var.instance_iam_bindings : binding.role => binding
-  }
+######################################
+# Instance IAM via authoritative policy
+######################################
 
-  instance = google_spanner_instance.main.name
-  role     = each.value.role
-  members  = each.value.members
-  project  = var.project_id
+# Build instance-level IAM policy only when there are bindings
+locals {
+  instance_has_bindings   = length(var.instance_iam_bindings) > 0
+}
 
-  # Ensure instance is created before applying IAM bindings
-  depends_on = [google_spanner_instance.main]
+data "google_iam_policy" "instance" {
+  count = local.instance_has_bindings ? 1 : 0
 
-  dynamic "condition" {
-    for_each = each.value.condition != null ? [each.value.condition] : []
+  dynamic "binding" {
+    for_each = var.instance_iam_bindings
     content {
-      title       = condition.value.title
-      description = condition.value.description
-      expression  = condition.value.expression
+      role    = binding.value.role
+      members = binding.value.members
+
+      dynamic "condition" {
+        for_each = binding.value.condition != null ? [binding.value.condition] : []
+        content {
+          title       = condition.value.title
+          description = try(condition.value.description, null)
+          expression  = condition.value.expression
+        }
+      }
     }
   }
 }
 
+resource "google_spanner_instance_iam_policy" "instance_policy" {
+  count = local.instance_has_bindings ? 1 : 0
+
+  project  = var.project_id
+  instance = google_spanner_instance.main.name
+
+  policy_data = data.google_iam_policy.instance[0].policy_data
+
+  # Ensure instance is created before applying IAM policy
+  depends_on = [google_spanner_instance.main]
+}
+
 locals {
-  database_iam_bindings = flatten([
-    for db in var.databases : [
-      for binding in coalesce(db.iam_bindings, []) : {
-        database  = db.name
-        role      = binding.role
-        members   = binding.members
-        condition = binding.condition
-      }
-    ]
-  ])
+  # Map of database_name => list of IAM bindings used to build per-database policies
+  database_bindings_by_db = {
+    for db in var.databases : db.name => coalesce(db.iam_bindings, [])
+    if length(coalesce(db.iam_bindings, [])) > 0
+  }
 }
