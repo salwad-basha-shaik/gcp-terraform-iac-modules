@@ -147,6 +147,16 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
+  # Service Account configuration for Autopilot cluster
+  dynamic "cluster_autoscaling" {
+    for_each = var.service_account_email != null ? [1] : []
+    content {
+      auto_provisioning_defaults {
+        service_account = var.service_account_email
+      }
+    }
+  }
+
   # Security Posture (Optional)
   dynamic "security_posture_config" {
     for_each = var.enable_security_posture ? [1] : []
