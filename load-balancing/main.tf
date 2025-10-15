@@ -116,7 +116,7 @@ resource "google_compute_target_https_proxy" "default" {
 
 # Forwarding Rules for Application LB
 resource "google_compute_global_forwarding_rule" "http" {
-  count = var.lb_type == "application" && var.lb_scope == "external" && var.http_enabled ? 1 : 0
+  count = var.lb_type == "application" && var.lb_scope == "internal" && var.http_enabled ? 1 : 0
   name        = "${var.lb_name}-http-fr"
   project     = var.project_id
   ip_protocol = "TCP"
@@ -202,26 +202,4 @@ resource "google_compute_forwarding_rule" "udp_internal" {
   #target      = var.backend_group
 }
 
-resource "google_compute_forwarding_rule" "http_internal" {
-  count = var.lb_type == "application" && var.lb_scope == "internal" && var.http_enabled ? 1 : 0
-  name        = "${var.lb_name}-http-int-fr"
-  project     = var.project_id
-  region      = var.region
-  ip_protocol = "TCP"
-  port_range  = "80"
-  load_balancing_scheme = "INTERNAL_MANAGED"
-  network     = var.network_self_link
-  subnetwork  = var.subnetwork_self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
-  backend_service = google_compute_backend_service.default[0].self_link
-}
 
-resource "google_compute_global_forwarding_rule" "http" {
-  count = var.lb_type == "application" && var.lb_scope == "external" && var.http_enabled ? 1 : 0
-  name        = "${var.lb_name}-http-fr"
-  project     = var.project_id
-  ip_protocol = "TCP"
-  port_range  = "80"
-  target      = google_compute_target_http_proxy.default[0].self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
-}
