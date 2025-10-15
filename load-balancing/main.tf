@@ -59,7 +59,7 @@ variable "create_instance_group" {
 
 # Health Check
 resource "google_compute_health_check" "default" {
-  count = var.health_check_port != null ? 1 : 0
+  count = var.lb_type == "application" || var.nlb_mode == "proxy" ? 1 : 0
   name  = "${var.lb_name}-hc"
   project = var.project_id
   http_health_check {
@@ -83,7 +83,7 @@ resource "google_compute_backend_service" "default" {
   timeout_sec           = 10
   connection_draining_timeout_sec = 300
   load_balancing_scheme = var.lb_scope == "internal" ? "INTERNAL_MANAGED" : "EXTERNAL"
-  health_checks         = var.health_check_port != null ? [google_compute_health_check.default[0].self_link] : null
+  health_checks         = [google_compute_health_check.default[0].self_link]
   backend {
     group = var.backend_group
     balancing_mode = "UTILIZATION"
