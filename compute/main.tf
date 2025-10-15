@@ -61,6 +61,7 @@ resource "google_compute_instance" "vm" {
       network    = config.value.network
       subnetwork = config.value.subnetwork
       network_ip = try(config.value.addresses.internal, null)
+      nic_type   = try(config.value.nic_type, null)
 
       dynamic "access_config" {
         for_each = config.value.nat ? [""] : []
