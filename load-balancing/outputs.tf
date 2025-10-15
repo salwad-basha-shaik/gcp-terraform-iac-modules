@@ -9,16 +9,6 @@ output "https_forwarding_rule" {
   description = "HTTPS forwarding rule links"
 }
 
-output "http_forwarding_rule_internal" {
-  value       = try(google_compute_forwarding_rule.http_internal[0].self_link, null)
-  description = "Internal HTTP forwarding rule link"
-}
-
-output "http_forwarding_rule_external" {
-  value       = try(google_compute_global_forwarding_rule.http[0].self_link, null)
-  description = "External HTTP forwarding rule link"
-}
-
 output "tcp_proxy_forwarding_rule" {
   value       = try([for fr in google_compute_global_forwarding_rule.tcp_proxy : fr.self_link], [])
   description = "TCP proxy forwarding rule links"
