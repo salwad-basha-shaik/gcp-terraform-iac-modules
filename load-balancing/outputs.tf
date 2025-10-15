@@ -37,3 +37,4 @@ output "udp_internal_forwarding_rule" {
   value       = try(google_compute_forwarding_rule.udp_internal[0].self_link, null)
   description = "Internal UDP forwarding rule link"
 }
+
