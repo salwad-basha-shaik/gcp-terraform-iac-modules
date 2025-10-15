@@ -1,4 +1,3 @@
-
 variable "project_id" {}
 variable "region" {}
 variable "lb_name" {}
@@ -56,7 +55,6 @@ variable "create_instance_group" {
   type = bool
   default = false
 }
-
 variable "load_balancing_scheme" {
   description = "Load balancing scheme: EXTERNAL or INTERNAL_MANAGED"
   type        = string
@@ -88,7 +86,7 @@ resource "google_compute_backend_service" "default" {
   port_name             = lower(var.backend_protocol)
   timeout_sec           = 10
   connection_draining_timeout_sec = 300
-  load_balancing_scheme = var.lb_scope == "internal" ? "INTERNAL_MANAGED" : "EXTERNAL"
+  load_balancing_scheme = var.load_balancing_scheme
   health_checks         = [google_compute_health_check.default[0].self_link]
   backend {
     group = var.backend_group
@@ -122,23 +120,25 @@ resource "google_compute_target_https_proxy" "default" {
 
 # Forwarding Rules for Application LB
 resource "google_compute_global_forwarding_rule" "http" {
-  count = var.lb_type == "application" && var.lb_scope == "internal" && var.http_enabled ? 1 : 0
-  name        = "${var.lb_name}-http-fr"
-  project     = var.project_id
-  ip_protocol = "TCP"
-  port_range  = "80"
-  target      = google_compute_target_http_proxy.default[0].self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  count = var.lb_type == "application" && var.lb_scope == "external" && var.http_enabled ? 1 : 0
+  name                  = "${var.lb_name}-http-fr"
+  project               = var.project_id
+  ip_protocol           = "TCP"
+  port_range            = "80"
+  target                = google_compute_target_http_proxy.default[0].self_link
+  ip_address            = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  load_balancing_scheme = "EXTERNAL"
 }
 
 resource "google_compute_global_forwarding_rule" "https" {
-  count = var.lb_type == "application" && var.lb_scope == "external" && var.http_enabled ? 1 : 0
-  name        = "${var.lb_name}-https-fr"
-  project     = var.project_id
-  ip_protocol = "TCP"
-  port_range  = "443"
-  target      = google_compute_target_https_proxy.default[0].self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  count = var.lb_type == "application" && var.lb_scope == "external" && var.https_enabled ? 1 : 0
+  name                  = "${var.lb_name}-https-fr"
+  project               = var.project_id
+  ip_protocol           = "TCP"
+  port_range            = "443"
+  target                = google_compute_target_https_proxy.default[0].self_link
+  ip_address            = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  load_balancing_scheme = "EXTERNAL"
 }
 
 # Proxy Network LB
@@ -180,32 +180,28 @@ resource "google_compute_global_forwarding_rule" "ssl_proxy" {
 # Passthrough Network LB
 resource "google_compute_forwarding_rule" "tcp_internal" {
   count = var.lb_type == "network" && var.lb_scope == "internal" && var.tcp_enabled && var.nlb_mode != "proxy" ? 1 : 0
-  name        = "${var.lb_name}-tcp-int-fr"
-  project     = var.project_id
-  region      = var.region
-  ip_protocol = "TCP"
-  port_range  = var.tcp_port_range
+  name                  = "${var.lb_name}-tcp-int-fr"
+  project               = var.project_id
+  region                = var.region
+  ip_protocol           = "TCP"
+  port_range            = var.tcp_port_range
   load_balancing_scheme = "INTERNAL"
-  network     = var.network_self_link
-  subnetwork  = var.subnetwork_self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
-  backend_service = var.lb_type == "network" && var.nlb_mode != "proxy" ? null : null
-  #target      = var.backend_group
+  network               = var.network_self_link
+  subnetwork            = var.subnetwork_self_link
+  ip_address            = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  backend_service        = var.lb_type == "network" && var.nlb_mode != "proxy" ? null : null
 }
 
 resource "google_compute_forwarding_rule" "udp_internal" {
   count = var.lb_type == "network" && var.lb_scope == "internal" && var.udp_enabled && var.nlb_mode != "proxy" ? 1 : 0
-  name        = "${var.lb_name}-udp-int-fr"
-  project     = var.project_id
-  region      = var.region
-  ip_protocol = "UDP"
-  port_range  = var.udp_port_range
+  name                  = "${var.lb_name}-udp-int-fr"
+  project               = var.project_id
+  region                = var.region
+  ip_protocol           = "UDP"
+  port_range            = var.udp_port_range
   load_balancing_scheme = "INTERNAL"
-  network     = var.network_self_link
-  subnetwork  = var.subnetwork_self_link
-  ip_address  = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
-  backend_service = var.lb_type == "network" && var.nlb_mode != "proxy" ? null : null
-  #target      = var.backend_group
+  network               = var.network_self_link
+  subnetwork            = var.subnetwork_self_link
+  ip_address            = var.ip_allocation_mode == "STATIC" ? var.ip_address : null
+  backend_service        = var.lb_type == "network" && var.nlb_mode != "proxy" ? null : null
 }
-
-
