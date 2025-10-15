@@ -57,6 +57,12 @@ variable "create_instance_group" {
   default = false
 }
 
+variable "load_balancing_scheme" {
+  description = "Load balancing scheme: EXTERNAL or INTERNAL_MANAGED"
+  type        = string
+  default     = "EXTERNAL"
+}
+
 # Health Check
 resource "google_compute_health_check" "default" {
   count = var.lb_type == "application" || var.nlb_mode == "proxy" ? 1 : 0
