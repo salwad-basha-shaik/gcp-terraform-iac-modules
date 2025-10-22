@@ -229,6 +229,13 @@ resource "kubernetes_manifest" "namespace" {
   depends_on = [google_container_cluster.gke]
 }
 
+resource "google_compute_address" "gateway_ip" {
+  for_each = { for gw in var.gateways : gw.static_ip_name => gw }
+  name     = each.key
+  region   = var.region
+  project  = var.project_id
+}
+
 resource "kubernetes_manifest" "gateway" {
   provider = kubernetes.gke
   for_each = local.cluster_ready ? { for gw in var.gateways : gw.name => gw } : {}
