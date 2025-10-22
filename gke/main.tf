@@ -197,6 +197,15 @@ resource "google_container_cluster" "gke" {
   }
 }
 
+data "google_client_config" "default" {}
+
+provider "kubernetes" {
+  alias                  = "gke"
+  host                   = google_container_cluster.gke.endpoint
+  cluster_ca_certificate = base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
+  token                  = data.google_client_config.default.access_token
+}
+
 resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
   name     = each.key
@@ -205,6 +214,7 @@ resource "google_compute_address" "gateway_ip" {
 }
 
 resource "kubernetes_manifest" "namespace" {
+  provider = kubernetes.gke
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
   manifest = {
     apiVersion = "v1"
@@ -216,15 +226,8 @@ resource "kubernetes_manifest" "namespace" {
   depends_on = [google_container_cluster.gke]
 }
 
-data "google_client_config" "default" {}
-
-provider "kubernetes" {
-  host                   = google_container_cluster.gke.endpoint
-  cluster_ca_certificate = base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
-  token                  = data.google_client_config.default.access_token
-}
-
 resource "kubernetes_manifest" "gateway" {
+  provider = kubernetes.gke
   for_each = { for gw in var.gateways : gw.name => gw }
   manifest = {
     apiVersion = "gateway.networking.k8s.io/v1beta1"
