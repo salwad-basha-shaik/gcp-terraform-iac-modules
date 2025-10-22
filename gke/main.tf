@@ -197,14 +197,19 @@ resource "google_container_cluster" "gke" {
   }
 }
 
-data "google_client_config" "default" {}
+data "google_container_cluster" "gke" {
+  name     = var.cluster_name
+  location = var.region
+  project  = var.project_id
+}
 
 provider "kubernetes" {
   alias                  = "gke"
-  host                   = try(google_container_cluster.gke.endpoint, "")
-  cluster_ca_certificate = try(base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate), "")
+  host                   = data.google_container_cluster.gke.endpoint
+  cluster_ca_certificate = base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
   token                  = data.google_client_config.default.access_token
 }
+
 
 resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
