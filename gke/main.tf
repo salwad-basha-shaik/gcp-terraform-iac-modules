@@ -242,22 +242,25 @@ resource "null_resource" "wait_for_gke_ready" {
 }
 
 ###############################################################################
-# KUBERNETES PROVIDER (CONNECTED TO GKE)
+# KUBERNETES PROVIDER (SAFE)
 ###############################################################################
+locals {
+  cluster_endpoint    = try(data.google_container_cluster.gke.endpoint, null)
+  cluster_ca_cert     = try(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate, null)
+  access_token        = try(data.google_client_config.default.access_token, null)
+}
+
 provider "kubernetes" {
   alias = "gke"
 
-  # use try() to avoid provider init errors during 'plan'
-  host                   = try("https://${data.google_container_cluster.gke.endpoint}", null)
-  cluster_ca_certificate = try(
-    base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate),
-    null
-  )
-  token = try(data.google_client_config.default.access_token, null)
+  host                   = local.cluster_endpoint != null ? "https://${local.cluster_endpoint}" : null
+  cluster_ca_certificate = local.cluster_ca_cert != null ? base64decode(local.cluster_ca_cert) : null
+  token                  = local.access_token != null ? local.access_token : null
 
-  # prevents provider crash before cluster is ready
+  # ensures terraform plan won't fail before cluster exists
   config_path = null
 }
+
 
 ###############################################################################
 # STATIC IPs
