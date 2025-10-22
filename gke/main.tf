@@ -20,7 +20,7 @@ resource "google_container_cluster" "gke" {
   network          = var.network
   subnetwork       = var.subnetwork
 
-  # Only for Standard clusters
+  # Node pools only for Standard clusters
   dynamic "node_pool" {
     for_each = var.enable_autopilot ? [] : var.node_pools
     content {
@@ -36,12 +36,22 @@ resource "google_container_cluster" "gke" {
     }
   }
 
-  # Only for Autopilot clusters
+  # Autopilot-only features
   dynamic "vertical_pod_autoscaling" {
     for_each = var.enable_autopilot ? [1] : []
     content { enabled = true }
   }
 
+  dynamic "cluster_autoscaling" {
+    for_each = var.enable_autopilot && var.service_account_email != "" ? [1] : []
+    content {
+      auto_provisioning_defaults {
+        service_account = var.service_account_email
+      }
+    }
+  }
+
+  # Optional features (both cluster types)
   dynamic "secret_manager_config" {
     for_each = var.enable_secret_manager ? [1] : []
     content { enabled = true }
@@ -67,7 +77,6 @@ resource "google_container_cluster" "gke" {
     for_each = var.enable_authorized_networks ? [1] : []
     content {
       gcp_public_cidrs_access_enabled = var.gcp_public_cidrs_access_enabled
-
       dynamic "cidr_blocks" {
         for_each = var.authorized_networks_cidr_blocks
         content {
@@ -131,13 +140,6 @@ resource "google_container_cluster" "gke" {
     content { workload_pool = "${var.project_id}.svc.id.goog" }
   }
 
-  dynamic "cluster_autoscaling" {
-    for_each = var.service_account_email != null && var.enable_autopilot ? [1] : []
-    content {
-      auto_provisioning_defaults { service_account = var.service_account_email }
-    }
-  }
-
   dynamic "security_posture_config" {
     for_each = var.enable_security_posture ? [1] : []
     content {
@@ -181,7 +183,8 @@ resource "google_container_cluster" "gke" {
 }
 
 ###############################################################################
-# STATIC IPs
+# STATIC IPs, NAMESPACES, GATEWAYS
+# (Leave as-is; these work for both cluster types)
 ###############################################################################
 resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
@@ -190,9 +193,6 @@ resource "google_compute_address" "gateway_ip" {
   project  = var.project_id
 }
 
-###############################################################################
-# WAIT UNTIL GKE CLUSTER IS READY
-###############################################################################
 resource "null_resource" "wait_for_gke_ready" {
   provisioner "local-exec" {
     command = <<EOT
@@ -215,9 +215,6 @@ resource "null_resource" "wait_for_gke_ready" {
   depends_on = [google_container_cluster.gke]
 }
 
-###############################################################################
-# GET GKE CREDENTIALS
-###############################################################################
 resource "null_resource" "get_gke_credentials" {
   provisioner "local-exec" {
     command = <<EOT
@@ -225,13 +222,9 @@ resource "null_resource" "get_gke_credentials" {
         --region ${var.region} --project ${var.project_id}
     EOT
   }
-
   depends_on = [null_resource.wait_for_gke_ready]
 }
 
-###############################################################################
-# CREATE NAMESPACES USING kubectl
-###############################################################################
 resource "null_resource" "create_namespaces" {
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
 
@@ -250,9 +243,6 @@ resource "null_resource" "create_namespaces" {
   depends_on = [null_resource.get_gke_credentials]
 }
 
-###############################################################################
-# CREATE GATEWAYS USING kubectl
-###############################################################################
 resource "null_resource" "create_gateways" {
   for_each = { for gw in var.gateways : gw.name => gw }
 
