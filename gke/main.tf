@@ -207,6 +207,7 @@ resource "google_container_cluster" "gke" {
 ###############################################################################
 data "google_client_config" "default" {}
 
+# Fetch cluster data AFTER it’s created
 data "google_container_cluster" "gke" {
   name     = var.cluster_name
   location = var.region
@@ -242,25 +243,24 @@ resource "null_resource" "wait_for_gke_ready" {
 }
 
 ###############################################################################
-# KUBERNETES PROVIDER (SAFE)
+# SAFE PROVIDER CONFIGURATION
 ###############################################################################
 locals {
-  cluster_endpoint    = try(data.google_container_cluster.gke.endpoint, null)
-  cluster_ca_cert     = try(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate, null)
-  access_token        = try(data.google_client_config.default.access_token, null)
+  cluster_endpoint = try(data.google_container_cluster.gke.endpoint, null)
+  cluster_ca_cert  = try(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate, null)
+  access_token     = try(data.google_client_config.default.access_token, null)
 }
 
 provider "kubernetes" {
   alias = "gke"
 
-  host                   = local.cluster_endpoint != null ? "https://${local.cluster_endpoint}" : null
+  host = local.cluster_endpoint != null ? "https://${local.cluster_endpoint}" : null
   cluster_ca_certificate = local.cluster_ca_cert != null ? base64decode(local.cluster_ca_cert) : null
-  token                  = local.access_token != null ? local.access_token : null
+  token = local.access_token
 
-  # ensures terraform plan won't fail before cluster exists
+  # prevents init failure when cluster not ready
   config_path = null
 }
-
 
 ###############################################################################
 # STATIC IPs
@@ -277,11 +277,7 @@ resource "google_compute_address" "gateway_ip" {
 ###############################################################################
 resource "kubernetes_manifest" "namespace" {
   provider = kubernetes.gke
-
-  for_each = {
-    for gw in var.gateways : gw.namespace => gw
-    if gw.namespace != "default"
-  }
+  for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
 
   manifest = {
     apiVersion = "v1"
@@ -291,9 +287,7 @@ resource "kubernetes_manifest" "namespace" {
     }
   }
 
-  # ensure cluster and GKE API are ready
   depends_on = [
-    google_container_cluster.gke,
     null_resource.wait_for_gke_ready
   ]
 }
@@ -303,10 +297,7 @@ resource "kubernetes_manifest" "namespace" {
 ###############################################################################
 resource "kubernetes_manifest" "gateway" {
   provider = kubernetes.gke
-
-  for_each = {
-    for gw in var.gateways : gw.name => gw
-  }
+  for_each = { for gw in var.gateways : gw.name => gw }
 
   manifest = {
     apiVersion = "gateway.networking.k8s.io/v1beta1"
@@ -324,10 +315,8 @@ resource "kubernetes_manifest" "gateway" {
     }
   }
 
-  # wait for namespace + cluster readiness
   depends_on = [
     kubernetes_manifest.namespace,
-    null_resource.wait_for_gke_ready,
-    google_container_cluster.gke
+    null_resource.wait_for_gke_ready
   ]
 }
