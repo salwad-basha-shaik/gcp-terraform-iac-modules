@@ -44,9 +44,7 @@ resource "google_container_cluster" "gke" {
 
   dynamic "secret_manager_config" {
     for_each = var.enable_secret_manager ? [1] : []
-    content {
-      enabled = true
-    }
+    content { enabled = true }
   }
 
   ip_allocation_policy {
@@ -61,9 +59,7 @@ resource "google_container_cluster" "gke" {
 
     dynamic "master_global_access_config" {
       for_each = var.enable_master_global_access != null ? [1] : []
-      content {
-        enabled = var.enable_master_global_access
-      }
+      content { enabled = var.enable_master_global_access }
     }
   }
 
@@ -82,24 +78,18 @@ resource "google_container_cluster" "gke" {
     }
   }
 
-  release_channel {
-    channel = var.release_channel
-  }
+  release_channel { channel = var.release_channel }
 
   datapath_provider = var.datapath_provider
 
   dynamic "gateway_api_config" {
     for_each = var.enable_gateway_api ? [1] : []
-    content {
-      channel = var.gateway_api_channel
-    }
+    content { channel = var.gateway_api_channel }
   }
 
   dynamic "network_policy" {
     for_each = var.enable_network_policy ? [1] : []
-    content {
-      enabled = var.enable_network_policy
-    }
+    content { enabled = var.enable_network_policy }
   }
 
   monitoring_config {
@@ -107,9 +97,7 @@ resource "google_container_cluster" "gke" {
 
     dynamic "managed_prometheus" {
       for_each = var.enable_managed_prometheus ? [1] : []
-      content {
-        enabled = var.enable_managed_prometheus
-      }
+      content { enabled = var.enable_managed_prometheus }
     }
 
     dynamic "advanced_datapath_observability_config" {
@@ -121,19 +109,13 @@ resource "google_container_cluster" "gke" {
     }
   }
 
-  logging_config {
-    enable_components = var.logging_components
-  }
+  logging_config { enable_components = var.logging_components }
 
-  binary_authorization {
-    evaluation_mode = var.binary_authorization_mode
-  }
+  binary_authorization { evaluation_mode = var.binary_authorization_mode }
 
   dynamic "authenticator_groups_config" {
     for_each = var.enable_google_groups_rbac ? [1] : []
-    content {
-      security_group = var.google_groups_security_group
-    }
+    content { security_group = var.google_groups_security_group }
   }
 
   dynamic "database_encryption" {
@@ -146,17 +128,13 @@ resource "google_container_cluster" "gke" {
 
   dynamic "workload_identity_config" {
     for_each = var.enable_secret_manager ? [1] : []
-    content {
-      workload_pool = "${var.project_id}.svc.id.goog"
-    }
+    content { workload_pool = "${var.project_id}.svc.id.goog" }
   }
 
   dynamic "cluster_autoscaling" {
     for_each = var.service_account_email != null && var.enable_autopilot ? [1] : []
     content {
-      auto_provisioning_defaults {
-        service_account = var.service_account_email
-      }
+      auto_provisioning_defaults { service_account = var.service_account_email }
     }
   }
 
@@ -196,8 +174,7 @@ resource "google_container_cluster" "gke" {
 
   lifecycle {
     ignore_changes = [
-      # Only ignore node_pool if this is a Standard cluster
-      var.enable_autopilot ? [] : node_pool,
+      node_pool,
       initial_node_count,
     ]
   }
