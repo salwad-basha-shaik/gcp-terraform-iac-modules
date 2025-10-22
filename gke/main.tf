@@ -1,3 +1,6 @@
+###############################################################################
+# COMMON MODULE CALL
+###############################################################################
 module "common_validation" {
   source      = "../common/"
   labels      = var.labels
@@ -5,15 +8,17 @@ module "common_validation" {
   environment = var.environment
 }
 
+###############################################################################
+# GKE CLUSTER CREATION
+###############################################################################
 resource "google_container_cluster" "gke" {
   name     = var.cluster_name
   location = var.region
   project  = var.project_id
 
   enable_autopilot = var.enable_autopilot
-
-  network    = var.network
-  subnetwork = var.subnetwork
+  network          = var.network
+  subnetwork       = var.subnetwork
 
   dynamic "secret_manager_config" {
     for_each = var.enable_secret_manager ? [1] : []
@@ -197,12 +202,48 @@ resource "google_container_cluster" "gke" {
   }
 }
 
+###############################################################################
+# GKE DATA SOURCES (WAIT UNTIL CLUSTER EXISTS)
+###############################################################################
+data "google_client_config" "default" {}
+
 data "google_container_cluster" "gke" {
   name     = var.cluster_name
   location = var.region
   project  = var.project_id
+
+  depends_on = [google_container_cluster.gke]
 }
 
+###############################################################################
+# OPTIONAL: WAIT UNTIL GKE API IS READY
+###############################################################################
+resource "null_resource" "wait_for_gke_ready" {
+  provisioner "local-exec" {
+    command = <<EOT
+      for i in {1..10}; do
+        STATUS=$(gcloud container clusters describe ${var.cluster_name} \
+          --region ${var.region} \
+          --project ${var.project_id} \
+          --format='value(status)')
+        if [ "$STATUS" = "RUNNING" ]; then
+          echo "✅ GKE cluster is running"
+          exit 0
+        fi
+        echo "⏳ GKE not ready yet... retrying in 30s"
+        sleep 30
+      done
+      echo "❌ Cluster did not become ready in time"
+      exit 1
+    EOT
+  }
+
+  depends_on = [google_container_cluster.gke]
+}
+
+###############################################################################
+# KUBERNETES PROVIDER (CONNECTED TO GKE)
+###############################################################################
 provider "kubernetes" {
   alias                  = "gke"
   host                   = data.google_container_cluster.gke.endpoint
@@ -210,7 +251,9 @@ provider "kubernetes" {
   token                  = data.google_client_config.default.access_token
 }
 
-
+###############################################################################
+# STATIC IPs
+###############################################################################
 resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
   name     = each.key
@@ -218,6 +261,9 @@ resource "google_compute_address" "gateway_ip" {
   project  = var.project_id
 }
 
+###############################################################################
+# KUBERNETES NAMESPACES
+###############################################################################
 resource "kubernetes_manifest" "namespace" {
   provider = kubernetes.gke
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
@@ -228,9 +274,14 @@ resource "kubernetes_manifest" "namespace" {
       name = each.key
     }
   }
-  depends_on = [google_container_cluster.gke]
+  depends_on = [
+    null_resource.wait_for_gke_ready
+  ]
 }
 
+###############################################################################
+# KUBERNETES GATEWAYS
+###############################################################################
 resource "kubernetes_manifest" "gateway" {
   provider = kubernetes.gke
   for_each = { for gw in var.gateways : gw.name => gw }
@@ -250,7 +301,7 @@ resource "kubernetes_manifest" "gateway" {
     }
   }
   depends_on = [
-    google_container_cluster.gke,
-    kubernetes_manifest.namespace
+    kubernetes_manifest.namespace,
+    null_resource.wait_for_gke_ready
   ]
 }
