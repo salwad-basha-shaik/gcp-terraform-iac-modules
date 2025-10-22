@@ -197,6 +197,8 @@ resource "google_container_cluster" "gke" {
   }
 }
 
+data "google_client_config" "default" {}
+
 data "google_container_cluster" "gke" {
   name     = var.cluster_name
   location = var.region
