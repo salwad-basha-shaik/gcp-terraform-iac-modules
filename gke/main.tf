@@ -20,8 +20,7 @@ resource "google_container_cluster" "gke" {
   network          = var.network
   subnetwork       = var.subnetwork
 
-
-# Only for Standard clusters
+  # Only for Standard clusters
   dynamic "node_pool" {
     for_each = var.enable_autopilot ? [] : var.node_pools
     content {
@@ -183,29 +182,6 @@ resource "google_container_cluster" "gke" {
     }
   }
 
-  # Only for Standard clusters
-  dynamic "node_pool" {
-    for_each = var.enable_autopilot ? [] : var.node_pools
-    content {
-      name       = node_pool.value.name
-      node_count = node_pool.value.node_count
-      node_config {
-        machine_type = node_pool.value.machine_type
-        preemptible  = lookup(node_pool.value, "preemptible", false)
-      }
-      management {
-        auto_upgrade = lookup(node_pool.value, "auto_upgrade", true)
-      }
-    }
-  }
-
-  dynamic "vertical_pod_autoscaling" {
-    for_each = var.enable_autopilot ? [1] : []
-    content {
-      enabled = true
-    }
-  }
-
   dynamic "notification_config" {
     for_each = var.enable_notification_config ? [1] : []
     content {
@@ -220,7 +196,8 @@ resource "google_container_cluster" "gke" {
 
   lifecycle {
     ignore_changes = [
-      node_pool,
+      # Only ignore node_pool if this is a Standard cluster
+      var.enable_autopilot ? [] : node_pool,
       initial_node_count,
     ]
   }
