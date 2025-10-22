@@ -3,30 +3,28 @@
 # --------------------------------------------------------------
 
 output "cluster_name" {
-  description = "The name of the GKE Autopilot cluster."
-  value       = google_container_cluster.autopilot_cluster.name
+  description = "The name of the cluster"
+  value       = google_container_cluster.gke.name
 }
 
-output "cluster_endpoint" {
-  description = "The IP address of the cluster master."
-  value       = google_container_cluster.autopilot_cluster.endpoint
-  sensitive   = true
+output "endpoint" {
+  description = "The endpoint of the Kubernetes cluster"
+  value       = google_container_cluster.gke.endpoint
 }
 
-output "cluster_ca_certificate" {
-  description = "The public certificate that is the root of trust for the cluster."
-  value       = google_container_cluster.autopilot_cluster.master_auth[0].cluster_ca_certificate
-  sensitive   = true
+output "location" {
+  description = "The location of the cluster"
+  value       = google_container_cluster.gke.location
 }
 
-output "cluster_location" {
-  description = "The location of the cluster."
-  value       = google_container_cluster.autopilot_cluster.location
+output "self_link" {
+  description = "The URI of the created cluster"
+  value       = google_container_cluster.gke.self_link
 }
 
-output "workload_identity_pool" {
-  description = "The Workload Identity pool for the cluster."
-  value       = google_container_cluster.autopilot_cluster.workload_identity_config[0].workload_pool
+output "master_version" {
+  description = "The Kubernetes master version"
+  value       = google_container_cluster.gke.master_version
 }
 
 # --------------------------------------------------------------

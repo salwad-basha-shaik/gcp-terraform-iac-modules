@@ -1,6 +1,3 @@
-# --------------------------------------------------------------
-# Common Validations
-# --------------------------------------------------------------
 module "common_validation" {
   source      = "../common/"
   labels      = var.labels
@@ -8,35 +5,28 @@ module "common_validation" {
   environment = var.environment
 }
 
-# --------------------------------------------------------------
-# GKE Autopilot Cluster
-# --------------------------------------------------------------
-resource "google_container_cluster" "autopilot_cluster" {
+resource "google_container_cluster" "gke" {
   name     = var.cluster_name
   location = var.region
   project  = var.project_id
 
-  # Enable Autopilot
-  enable_autopilot = true
+  enable_autopilot = var.enable_autopilot
 
-  # Network configuration
   network    = var.network
   subnetwork = var.subnetwork
 
-  # Secret Manager Config
   dynamic "secret_manager_config" {
     for_each = var.enable_secret_manager ? [1] : []
     content {
       enabled = true
     }
   }
-  # IP allocation policy
+
   ip_allocation_policy {
     cluster_secondary_range_name  = var.cluster_secondary_range_name
     services_secondary_range_name = var.services_secondary_range_name
   }
 
-  # Private cluster configuration
   private_cluster_config {
     enable_private_nodes    = var.enable_private_nodes
     enable_private_endpoint = var.enable_private_endpoint
@@ -50,7 +40,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Master authorized networks (authorizedNetworksConfig)
   dynamic "master_authorized_networks_config" {
     for_each = var.enable_authorized_networks ? [1] : []
     content {
@@ -66,15 +55,12 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Release channel
   release_channel {
     channel = var.release_channel
   }
 
-  # Network configuration (networkConfig)
   datapath_provider = var.datapath_provider
 
-  # Gateway API Config (part of networkConfig)
   dynamic "gateway_api_config" {
     for_each = var.enable_gateway_api ? [1] : []
     content {
@@ -82,7 +68,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Network policy
   dynamic "network_policy" {
     for_each = var.enable_network_policy ? [1] : []
     content {
@@ -90,7 +75,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Monitoring configuration
   monitoring_config {
     enable_components = var.monitoring_components
 
@@ -110,19 +94,14 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Logging configuration
   logging_config {
     enable_components = var.logging_components
   }
 
-  # Binary authorization
   binary_authorization {
     evaluation_mode = var.binary_authorization_mode
   }
 
-  # Security Configurations
-
-  # Google Groups for RBAC (Optional)
   dynamic "authenticator_groups_config" {
     for_each = var.enable_google_groups_rbac ? [1] : []
     content {
@@ -130,7 +109,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Database Encryption (Application-layer encryption)
   dynamic "database_encryption" {
     for_each = var.enable_database_encryption ? [1] : []
     content {
@@ -139,7 +117,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Workload Identity Config (enables Secret Manager access)
   dynamic "workload_identity_config" {
     for_each = var.enable_secret_manager ? [1] : []
     content {
@@ -147,9 +124,8 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Service Account configuration for Autopilot cluster
   dynamic "cluster_autoscaling" {
-    for_each = var.service_account_email != null ? [1] : []
+    for_each = var.service_account_email != null && var.enable_autopilot ? [1] : []
     content {
       auto_provisioning_defaults {
         service_account = var.service_account_email
@@ -157,7 +133,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Security Posture (Optional)
   dynamic "security_posture_config" {
     for_each = var.enable_security_posture ? [1] : []
     content {
@@ -166,7 +141,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Maintenance policy
   dynamic "maintenance_policy" {
     for_each = var.enable_maintenance_policy ? [1] : []
     content {
@@ -181,12 +155,28 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Vertical Pod Autoscaling (Required for Autopilot - always enabled)
-  vertical_pod_autoscaling {
-    enabled = true
+  dynamic "node_pool" {
+    for_each = var.enable_autopilot ? [] : var.node_pools
+    content {
+      name       = node_pool.value.name
+      node_count = node_pool.value.node_count
+      node_config {
+        machine_type = node_pool.value.machine_type
+        preemptible  = lookup(node_pool.value, "preemptible", false)
+      }
+      management {
+        auto_upgrade = lookup(node_pool.value, "auto_upgrade", true)
+      }
+    }
   }
 
-  # Notification configuration
+  dynamic "vertical_pod_autoscaling" {
+    for_each = var.enable_autopilot ? [1] : []
+    content {
+      enabled = true
+    }
+  }
+
   dynamic "notification_config" {
     for_each = var.enable_notification_config ? [1] : []
     content {
@@ -197,7 +187,6 @@ resource "google_container_cluster" "autopilot_cluster" {
     }
   }
 
-  # Resource labels
   resource_labels = merge(var.labels, var.resource_labels)
 
   lifecycle {
