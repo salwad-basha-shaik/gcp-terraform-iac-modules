@@ -204,7 +204,6 @@ resource "google_compute_address" "gateway_ip" {
   project  = var.project_id
 }
 
-# Create custom namespaces if not "default"
 resource "kubernetes_manifest" "namespace" {
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
   manifest = {
@@ -214,6 +213,7 @@ resource "kubernetes_manifest" "namespace" {
       name = each.key
     }
   }
+  depends_on = [google_container_cluster.gke]
 }
 
 data "google_client_config" "default" {}
