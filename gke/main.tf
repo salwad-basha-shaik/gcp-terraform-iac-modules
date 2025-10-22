@@ -201,6 +201,7 @@ resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
   name     = each.key
   region   = var.region
+  project  = var.project_id
 }
 
 resource "kubernetes_manifest" "gateway" {
