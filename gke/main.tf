@@ -160,6 +160,7 @@ resource "google_container_cluster" "gke" {
     }
   }
 
+  # Only for Standard clusters
   dynamic "node_pool" {
     for_each = var.enable_autopilot ? [] : var.node_pools
     content {
@@ -228,13 +229,27 @@ resource "null_resource" "wait_for_gke_ready" {
           exit 0
         fi
         echo "GKE not ready yet... retrying in 30s"
-        sleep 300
+        sleep 30
       done
       echo "Cluster did not become ready in time"
       exit 1
     EOT
   }
   depends_on = [google_container_cluster.gke]
+}
+
+###############################################################################
+# GET GKE CREDENTIALS
+###############################################################################
+resource "null_resource" "get_gke_credentials" {
+  provisioner "local-exec" {
+    command = <<EOT
+      gcloud container clusters get-credentials ${var.cluster_name} \
+        --region ${var.region} --project ${var.project_id}
+    EOT
+  }
+
+  depends_on = [null_resource.wait_for_gke_ready]
 }
 
 ###############################################################################
@@ -250,15 +265,12 @@ resource "null_resource" "create_namespaces" {
 
   provisioner "local-exec" {
     command = <<EOT
-      gcloud container clusters get-credentials ${var.cluster_name} \
-        --region ${var.region} --project ${var.project_id}
-
       kubectl get namespace ${each.key} >/dev/null 2>&1 || \
       kubectl create namespace ${each.key}
     EOT
   }
 
-  depends_on = [null_resource.wait_for_gke_ready]
+  depends_on = [null_resource.get_gke_credentials]
 }
 
 ###############################################################################
@@ -274,9 +286,6 @@ resource "null_resource" "create_gateways" {
 
   provisioner "local-exec" {
     command = <<EOT
-      gcloud container clusters get-credentials ${var.cluster_name} \
-        --region ${var.region} --project ${var.project_id}
-
       LISTENERS_YAML=$(echo '${jsonencode(each.value.listeners)}' \
         | jq -r '.[] | "  - name: \(.name)\n    port: \(.port)\n    protocol: \(.protocol)"')
 
@@ -296,5 +305,8 @@ EOF
     EOT
   }
 
-  depends_on = [null_resource.create_namespaces, google_compute_address.gateway_ip]
+  depends_on = [
+    null_resource.create_namespaces,
+    google_compute_address.gateway_ip
+  ]
 }
