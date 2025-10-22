@@ -203,7 +203,17 @@ resource "google_container_cluster" "gke" {
 }
 
 ###############################################################################
-# WAIT UNTIL GKE IS READY
+# STATIC IPs
+###############################################################################
+resource "google_compute_address" "gateway_ip" {
+  for_each = { for gw in var.gateways : gw.static_ip_name => gw }
+  name     = each.key
+  region   = var.region
+  project  = var.project_id
+}
+
+###############################################################################
+# WAIT UNTIL GKE CLUSTER IS READY
 ###############################################################################
 resource "null_resource" "wait_for_gke_ready" {
   provisioner "local-exec" {
@@ -214,103 +224,74 @@ resource "null_resource" "wait_for_gke_ready" {
           --project ${var.project_id} \
           --format='value(status)')
         if [ "$STATUS" = "RUNNING" ]; then
-          echo "✅ GKE cluster is running"
+          echo "GKE cluster is running"
           exit 0
         fi
-        echo "⏳ GKE not ready yet... retrying in 30s"
+        echo "GKE not ready yet... retrying in 30s"
         sleep 30
       done
-      echo "❌ Cluster did not become ready in time"
+      echo "Cluster did not become ready in time"
       exit 1
     EOT
   }
-
   depends_on = [google_container_cluster.gke]
 }
 
-resource "time_sleep" "wait_for_gke_api" {
-  create_duration = "60s"
-  depends_on      = [null_resource.wait_for_gke_ready]
-}
-
 ###############################################################################
-# DATA SOURCES
+# CREATE NAMESPACES USING kubectl
 ###############################################################################
-data "google_client_config" "default" {}
-
-data "google_container_cluster" "gke" {
-  name     = var.cluster_name
-  location = var.region
-  project  = var.project_id
-
-  depends_on = [time_sleep.wait_for_gke_api]
-}
-
-###############################################################################
-# KUBERNETES PROVIDER
-###############################################################################
-provider "kubernetes" {
-  alias = "gke"
-
-  host                   = try("https://${data.google_container_cluster.gke.endpoint}", null)
-  cluster_ca_certificate = try(base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate), null)
-  token                  = try(data.google_client_config.default.access_token, null)
-  config_path            = null
-}
-
-###############################################################################
-# STATIC IPs
-###############################################################################
-resource "google_compute_address" "gateway_ip" {
-  for_each = { for gw in var.gateways : gw.static_ip_name => gw if gw.static_ip_name != null }
-  name     = each.key
-  region   = var.region
-  project  = var.project_id
-}
-
-###############################################################################
-# NAMESPACES
-###############################################################################
-resource "kubernetes_manifest" "namespace" {
-  provider = kubernetes.gke
+resource "null_resource" "create_namespaces" {
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
 
-  manifest = {
-    apiVersion = "v1"
-    kind       = "Namespace"
-    metadata = {
-      name = each.key
-    }
+  triggers = {
+    cluster_name = var.cluster_name
+    namespace    = each.key
   }
 
-  depends_on = [time_sleep.wait_for_gke_api]
+  provisioner "local-exec" {
+    command = <<EOT
+      gcloud container clusters get-credentials ${var.cluster_name} \
+        --region ${var.region} --project ${var.project_id}
+
+      kubectl get namespace ${each.key} >/dev/null 2>&1 || \
+      kubectl create namespace ${each.key}
+    EOT
+  }
+
+  depends_on = [null_resource.wait_for_gke_ready]
 }
 
 ###############################################################################
-# GATEWAYS
+# CREATE GATEWAYS USING kubectl
 ###############################################################################
-resource "kubernetes_manifest" "gateway" {
-  provider = kubernetes.gke
-  for_each = { for gw in var.gateways : gw.name => gw if gw.static_ip_name != null }
+resource "null_resource" "create_gateways" {
+  for_each = { for gw in var.gateways : gw.name => gw }
 
-  manifest = {
-    apiVersion = "gateway.networking.k8s.io/v1beta1"
-    kind       = "Gateway"
-    metadata = {
-      name      = each.value.name
-      namespace = each.value.namespace
-      annotations = {
-        "networking.gke.io/static-ip" = google_compute_address.gateway_ip[each.value.static_ip_name].address
-      }
-    }
-    spec = {
-      gatewayClassName = each.value.gatewayClassName
-      listeners        = each.value.listeners
-    }
+  triggers = {
+    cluster_name = var.cluster_name
+    gateway_name = each.key
   }
 
-  depends_on = [
-    kubernetes_manifest.namespace,
-    time_sleep.wait_for_gke_api
-  ]
+  provisioner "local-exec" {
+    command = <<EOT
+      gcloud container clusters get-credentials ${var.cluster_name} \
+        --region ${var.region} --project ${var.project_id}
+
+      cat <<EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: Gateway
+metadata:
+  name: ${each.value.name}
+  namespace: ${each.value.namespace}
+  annotations:
+    networking.gke.io/static-ip: ${google_compute_address.gateway_ip[each.value.static_ip_name].address}
+spec:
+  gatewayClassName: ${each.value.gatewayClassName}
+  listeners:
+$(for listener in ${jsonencode(each.value.listeners)}; do echo "    - ${listener}"; done)
+EOF
+    EOT
+  }
+
+  depends_on = [null_resource.create_namespaces, google_compute_address.gateway_ip]
 }
