@@ -277,6 +277,9 @@ resource "null_resource" "create_gateways" {
       gcloud container clusters get-credentials ${var.cluster_name} \
         --region ${var.region} --project ${var.project_id}
 
+      LISTENERS_YAML=$(echo '${jsonencode(each.value.listeners)}' \
+        | jq -r '.[] | "  - name: \(.name)\n    port: \(.port)\n    protocol: \(.protocol)"')
+
       cat <<EOF | kubectl apply -f -
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: Gateway
@@ -288,7 +291,7 @@ metadata:
 spec:
   gatewayClassName: ${each.value.gatewayClassName}
   listeners:
-$(for listener in ${jsonencode(each.value.listeners)}; do echo "    - ${listener}"; done)
+$LISTENERS_YAML
 EOF
     EOT
   }
