@@ -228,7 +228,7 @@ resource "null_resource" "wait_for_gke_ready" {
           exit 0
         fi
         echo "GKE not ready yet... retrying in 30s"
-        sleep 30
+        sleep 300
       done
       echo "Cluster did not become ready in time"
       exit 1
