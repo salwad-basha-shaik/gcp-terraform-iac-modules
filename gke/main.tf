@@ -20,6 +20,31 @@ resource "google_container_cluster" "gke" {
   network          = var.network
   subnetwork       = var.subnetwork
 
+
+# Only for Standard clusters
+dynamic "node_pool" {
+  for_each = var.enable_autopilot ? [] : var.node_pools
+  content {
+    name       = node_pool.value.name
+    node_count = node_pool.value.node_count
+    node_config {
+      machine_type = node_pool.value.machine_type
+      preemptible  = lookup(node_pool.value, "preemptible", false)
+    }
+    management {
+      auto_upgrade = lookup(node_pool.value, "auto_upgrade", true)
+    }
+  }
+}
+
+# Only for Autopilot clusters
+dynamic "vertical_pod_autoscaling" {
+  for_each = var.enable_autopilot ? [1] : []
+  content { enabled = true }
+}
+
+
+
   dynamic "secret_manager_config" {
     for_each = var.enable_secret_manager ? [1] : []
     content {

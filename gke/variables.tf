@@ -7,6 +7,7 @@ variable "labels" { type = map(string) }
 variable "resource_labels" { type = map(string) }
 variable "platform" { type = string }
 variable "environment" { type = string }
+
 variable "enable_secret_manager" { type = bool }
 variable "cluster_secondary_range_name" { type = string }
 variable "services_secondary_range_name" { type = string }
@@ -16,6 +17,7 @@ variable "master_ipv4_cidr_block" { type = string }
 variable "enable_master_global_access" { type = bool }
 variable "enable_authorized_networks" { type = bool }
 variable "gcp_public_cidrs_access_enabled" { type = bool }
+
 variable "authorized_networks_cidr_blocks" {
   type = list(object({
     cidr_block   = string
@@ -23,6 +25,7 @@ variable "authorized_networks_cidr_blocks" {
   }))
   default = []
 }
+
 variable "release_channel" { type = string }
 variable "datapath_provider" { type = string }
 variable "enable_gateway_api" { type = bool }
@@ -44,6 +47,7 @@ variable "enable_security_posture" { type = bool }
 variable "security_posture_mode" { type = string }
 variable "security_posture_vulnerability_mode" { type = string }
 variable "enable_maintenance_policy" { type = bool }
+
 variable "maintenance_recurring_window" {
   type = object({
     start_time = string
@@ -52,14 +56,17 @@ variable "maintenance_recurring_window" {
   })
   default = null
 }
+
 variable "enable_notification_config" { type = bool }
 variable "notification_pubsub_enabled" { type = bool }
 variable "notification_pubsub_topic" { type = string }
+
 variable "enable_autopilot" {
   description = "Set to true for Autopilot, false for Standard"
   type        = bool
   default     = false
 }
+
 variable "node_pools" {
   description = "Node pool definitions for Standard clusters"
   type = list(object({
