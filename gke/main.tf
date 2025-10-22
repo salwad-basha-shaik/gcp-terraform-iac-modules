@@ -204,6 +204,26 @@ resource "google_compute_address" "gateway_ip" {
   project  = var.project_id
 }
 
+# Create custom namespaces if not "default"
+resource "kubernetes_manifest" "namespace" {
+  for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
+  manifest = {
+    apiVersion = "v1"
+    kind       = "Namespace"
+    metadata = {
+      name = each.key
+    }
+  }
+}
+
+data "google_client_config" "default" {}
+
+provider "kubernetes" {
+  host                   = google_container_cluster.gke.endpoint
+  cluster_ca_certificate = base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
+  token                  = data.google_client_config.default.access_token
+}
+
 resource "kubernetes_manifest" "gateway" {
   for_each = { for gw in var.gateways : gw.name => gw }
   manifest = {
@@ -218,8 +238,11 @@ resource "kubernetes_manifest" "gateway" {
     }
     spec = {
       gatewayClassName = each.value.gatewayClassName
-      listeners       = each.value.listeners
+      listeners        = each.value.listeners
     }
   }
-  depends_on = [google_container_cluster.gke]
+  depends_on = [
+    google_container_cluster.gke,
+    kubernetes_manifest.namespace
+  ]
 }

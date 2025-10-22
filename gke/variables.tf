@@ -73,7 +73,7 @@ variable "node_pools" {
 }
 
 variable "gateways" {
-  description = "List of Gateway resources with static IPs"
+  description = "List of Gateway API resources"
   type = list(object({
     name             = string
     namespace        = string
@@ -85,5 +85,4 @@ variable "gateways" {
       port     = number
     }))
   }))
-  default = []
 }
