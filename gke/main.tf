@@ -10,19 +10,23 @@ module "common_validation" {
 
 ###############################################################################
 # GKE CLUSTER CREATION
+# Handles both Standard and Autopilot clusters
 ###############################################################################
-resource "google_container_cluster" "gke" {
+
+# -----------------------
+# Standard Cluster
+# -----------------------
+resource "google_container_cluster" "standard" {
+  count    = var.enable_autopilot ? 0 : 1
   name     = var.cluster_name
   location = var.region
   project  = var.project_id
+  network  = var.network
+  subnetwork = var.subnetwork
 
-  enable_autopilot = var.enable_autopilot
-  network          = var.network
-  subnetwork       = var.subnetwork
-
-  # Node pools only for Standard clusters
+  # Node pools required for Standard
   dynamic "node_pool" {
-    for_each = var.enable_autopilot ? [] : var.node_pools
+    for_each = var.node_pools
     content {
       name       = node_pool.value.name
       node_count = node_pool.value.node_count
@@ -36,27 +40,7 @@ resource "google_container_cluster" "gke" {
     }
   }
 
-  # Autopilot-only features
-  dynamic "vertical_pod_autoscaling" {
-    for_each = var.enable_autopilot ? [1] : []
-    content { enabled = true }
-  }
-
-  dynamic "cluster_autoscaling" {
-    for_each = var.enable_autopilot && var.service_account_email != "" ? [1] : []
-    content {
-      auto_provisioning_defaults {
-        service_account = var.service_account_email
-      }
-    }
-  }
-
-  # Optional features (both cluster types)
-  dynamic "secret_manager_config" {
-    for_each = var.enable_secret_manager ? [1] : []
-    content { enabled = true }
-  }
-
+  # Optional shared configs
   ip_allocation_policy {
     cluster_secondary_range_name  = var.cluster_secondary_range_name
     services_secondary_range_name = var.services_secondary_range_name
@@ -77,6 +61,7 @@ resource "google_container_cluster" "gke" {
     for_each = var.enable_authorized_networks ? [1] : []
     content {
       gcp_public_cidrs_access_enabled = var.gcp_public_cidrs_access_enabled
+
       dynamic "cidr_blocks" {
         for_each = var.authorized_networks_cidr_blocks
         content {
@@ -88,7 +73,6 @@ resource "google_container_cluster" "gke" {
   }
 
   release_channel { channel = var.release_channel }
-
   datapath_provider = var.datapath_provider
 
   dynamic "gateway_api_config" {
@@ -182,9 +166,144 @@ resource "google_container_cluster" "gke" {
   }
 }
 
+# -----------------------
+# Autopilot Cluster
+# -----------------------
+resource "google_container_cluster" "autopilot" {
+  count    = var.enable_autopilot ? 1 : 0
+  name     = var.cluster_name
+  location = var.region
+  project  = var.project_id
+  enable_autopilot = true
+  network          = var.network
+  subnetwork       = var.subnetwork
+
+  vertical_pod_autoscaling { enabled = true }
+
+  dynamic "secret_manager_config" {
+    for_each = var.enable_secret_manager ? [1] : []
+    content { enabled = true }
+  }
+
+  ip_allocation_policy {
+    cluster_secondary_range_name  = var.cluster_secondary_range_name
+    services_secondary_range_name = var.services_secondary_range_name
+  }
+
+  private_cluster_config {
+    enable_private_nodes    = var.enable_private_nodes
+    enable_private_endpoint = var.enable_private_endpoint
+    master_ipv4_cidr_block  = var.master_ipv4_cidr_block
+
+    dynamic "master_global_access_config" {
+      for_each = var.enable_master_global_access != null ? [1] : []
+      content { enabled = var.enable_master_global_access }
+    }
+  }
+
+  dynamic "master_authorized_networks_config" {
+    for_each = var.enable_authorized_networks ? [1] : []
+    content {
+      gcp_public_cidrs_access_enabled = var.gcp_public_cidrs_access_enabled
+
+      dynamic "cidr_blocks" {
+        for_each = var.authorized_networks_cidr_blocks
+        content {
+          cidr_block   = cidr_blocks.value.cidr_block
+          display_name = cidr_blocks.value.display_name
+        }
+      }
+    }
+  }
+
+  release_channel { channel = var.release_channel }
+  datapath_provider = var.datapath_provider
+
+  dynamic "gateway_api_config" {
+    for_each = var.enable_gateway_api ? [1] : []
+    content { channel = var.gateway_api_channel }
+  }
+
+  dynamic "network_policy" {
+    for_each = var.enable_network_policy ? [1] : []
+    content { enabled = var.enable_network_policy }
+  }
+
+  monitoring_config {
+    enable_components = var.monitoring_components
+
+    dynamic "managed_prometheus" {
+      for_each = var.enable_managed_prometheus ? [1] : []
+      content { enabled = var.enable_managed_prometheus }
+    }
+
+    dynamic "advanced_datapath_observability_config" {
+      for_each = var.enable_advanced_datapath_observability ? [1] : []
+      content {
+        enable_metrics = var.advanced_datapath_observability_enable_metrics
+        enable_relay   = var.advanced_datapath_observability_enable_relay
+      }
+    }
+  }
+
+  logging_config { enable_components = var.logging_components }
+
+  binary_authorization { evaluation_mode = var.binary_authorization_mode }
+
+  dynamic "authenticator_groups_config" {
+    for_each = var.enable_google_groups_rbac ? [1] : []
+    content { security_group = var.google_groups_security_group }
+  }
+
+  dynamic "workload_identity_config" {
+    for_each = var.enable_secret_manager ? [1] : []
+    content { workload_pool = "${var.project_id}.svc.id.goog" }
+  }
+
+  dynamic "cluster_autoscaling" {
+    for_each = var.service_account_email != null ? [1] : []
+    content {
+      auto_provisioning_defaults { service_account = var.service_account_email }
+    }
+  }
+
+  dynamic "security_posture_config" {
+    for_each = var.enable_security_posture ? [1] : []
+    content {
+      mode               = var.security_posture_mode
+      vulnerability_mode = var.security_posture_vulnerability_mode
+    }
+  }
+
+  dynamic "maintenance_policy" {
+    for_each = var.enable_maintenance_policy ? [1] : []
+    content {
+      dynamic "recurring_window" {
+        for_each = var.maintenance_recurring_window != null ? [1] : []
+        content {
+          start_time = var.maintenance_recurring_window.start_time
+          end_time   = var.maintenance_recurring_window.end_time
+          recurrence = var.maintenance_recurring_window.recurrence
+        }
+      }
+    }
+  }
+
+  dynamic "notification_config" {
+    for_each = var.enable_notification_config ? [1] : []
+    content {
+      pubsub {
+        enabled = var.notification_pubsub_enabled
+        topic   = var.notification_pubsub_topic
+      }
+    }
+  }
+
+  resource_labels = merge(var.labels, var.resource_labels)
+}
+
 ###############################################################################
-# STATIC IPs, NAMESPACES, GATEWAYS
-# (Leave as-is; these work for both cluster types)
+# STATIC IPs
 ###############################################################################
 resource "google_compute_address" "gateway_ip" {
   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
@@ -193,6 +312,9 @@ resource "google_compute_address" "gateway_ip" {
   project  = var.project_id
 }
 
+###############################################################################
+# WAIT UNTIL GKE CLUSTER IS READY
+###############################################################################
 resource "null_resource" "wait_for_gke_ready" {
   provisioner "local-exec" {
     command = <<EOT
@@ -212,9 +334,16 @@ resource "null_resource" "wait_for_gke_ready" {
       exit 1
     EOT
   }
-  depends_on = [google_container_cluster.gke]
+
+  depends_on = [
+    google_container_cluster.standard,
+    google_container_cluster.autopilot
+  ]
 }
 
+###############################################################################
+# GET GKE CREDENTIALS
+###############################################################################
 resource "null_resource" "get_gke_credentials" {
   provisioner "local-exec" {
     command = <<EOT
@@ -222,9 +351,13 @@ resource "null_resource" "get_gke_credentials" {
         --region ${var.region} --project ${var.project_id}
     EOT
   }
+
   depends_on = [null_resource.wait_for_gke_ready]
 }
 
+###############################################################################
+# CREATE NAMESPACES USING kubectl
+###############################################################################
 resource "null_resource" "create_namespaces" {
   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
 
@@ -243,6 +376,9 @@ resource "null_resource" "create_namespaces" {
   depends_on = [null_resource.get_gke_credentials]
 }
 
+###############################################################################
+# CREATE GATEWAYS USING kubectl
+###############################################################################
 resource "null_resource" "create_gateways" {
   for_each = { for gw in var.gateways : gw.name => gw }
 
