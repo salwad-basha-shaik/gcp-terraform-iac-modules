@@ -202,8 +202,8 @@ data "google_client_config" "default" {}
 
 provider "kubernetes" {
   alias                  = "gke"
-  host                   = google_container_cluster.gke.endpoint
-  cluster_ca_certificate = base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
+  host                   = try(google_container_cluster.gke.endpoint, "")
+  cluster_ca_certificate = try(base64decode(google_container_cluster.gke.master_auth[0].cluster_ca_certificate), "")
   token                  = data.google_client_config.default.access_token
 }
 
