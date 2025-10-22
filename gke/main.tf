@@ -203,21 +203,7 @@ resource "google_container_cluster" "gke" {
 }
 
 ###############################################################################
-# DATA SOURCES
-###############################################################################
-data "google_client_config" "default" {}
-
-data "google_container_cluster" "gke" {
-  name     = var.cluster_name
-  location = var.region
-  project  = var.project_id
-
-  depends_on = [google_container_cluster.gke]
-}
-
-
-###############################################################################
-# WAIT UNTIL GKE IS READY (OPTION 3)
+# WAIT UNTIL GKE IS READY
 ###############################################################################
 resource "null_resource" "wait_for_gke_ready" {
   provisioner "local-exec" {
@@ -242,33 +228,48 @@ resource "null_resource" "wait_for_gke_ready" {
   depends_on = [google_container_cluster.gke]
 }
 
-# Extra artificial delay to ensure REST client works
 resource "time_sleep" "wait_for_gke_api" {
+  create_duration = "60s"
   depends_on      = [null_resource.wait_for_gke_ready]
-  create_duration = "60s" # wait 60 seconds
+}
+
+###############################################################################
+# DATA SOURCES
+###############################################################################
+data "google_client_config" "default" {}
+
+data "google_container_cluster" "gke" {
+  name     = var.cluster_name
+  location = var.region
+  project  = var.project_id
+
+  depends_on = [time_sleep.wait_for_gke_api]
 }
 
 ###############################################################################
 # KUBERNETES PROVIDER
 ###############################################################################
-locals {
-  cluster_endpoint = try(data.google_container_cluster.gke.endpoint, null)
-  cluster_ca_cert  = try(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate, null)
-  access_token     = try(data.google_client_config.default.access_token, null)
-}
-
 provider "kubernetes" {
   alias = "gke"
 
-  host                   = local.cluster_endpoint != null ? "https://${local.cluster_endpoint}" : null
-  cluster_ca_certificate = local.cluster_ca_cert != null ? base64decode(local.cluster_ca_cert) : null
-  token                  = local.access_token
-
-  config_path = null
+  host                   = try("https://${data.google_container_cluster.gke.endpoint}", null)
+  cluster_ca_certificate = try(base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate), null)
+  token                  = try(data.google_client_config.default.access_token, null)
+  config_path            = null
 }
 
 ###############################################################################
-# KUBERNETES NAMESPACES
+# STATIC IPs
+###############################################################################
+resource "google_compute_address" "gateway_ip" {
+  for_each = { for gw in var.gateways : gw.static_ip_name => gw if gw.static_ip_name != null }
+  name     = each.key
+  region   = var.region
+  project  = var.project_id
+}
+
+###############################################################################
+# NAMESPACES
 ###############################################################################
 resource "kubernetes_manifest" "namespace" {
   provider = kubernetes.gke
@@ -282,17 +283,15 @@ resource "kubernetes_manifest" "namespace" {
     }
   }
 
-  depends_on = [
-    time_sleep.wait_for_gke_api
-  ]
+  depends_on = [time_sleep.wait_for_gke_api]
 }
 
 ###############################################################################
-# KUBERNETES GATEWAYS
+# GATEWAYS
 ###############################################################################
 resource "kubernetes_manifest" "gateway" {
   provider = kubernetes.gke
-  for_each = { for gw in var.gateways : gw.name => gw }
+  for_each = { for gw in var.gateways : gw.name => gw if gw.static_ip_name != null }
 
   manifest = {
     apiVersion = "gateway.networking.k8s.io/v1beta1"
