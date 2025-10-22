@@ -71,3 +71,19 @@ variable "node_pools" {
   }))
   default = []
 }
+
+variable "gateways" {
+  description = "List of Gateway resources with static IPs"
+  type = list(object({
+    name             = string
+    namespace        = string
+    gatewayClassName = string
+    static_ip_name   = string
+    listeners        = list(object({
+      name     = string
+      protocol = string
+      port     = number
+    }))
+  }))
+  default = []
+}

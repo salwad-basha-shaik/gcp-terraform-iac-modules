@@ -196,3 +196,29 @@ resource "google_container_cluster" "gke" {
     ]
   }
 }
+
+resource "google_compute_address" "gateway_ip" {
+  for_each = { for gw in var.gateways : gw.static_ip_name => gw }
+  name     = each.key
+  region   = var.region
+}
+
+resource "kubernetes_manifest" "gateway" {
+  for_each = { for gw in var.gateways : gw.name => gw }
+  manifest = {
+    apiVersion = "gateway.networking.k8s.io/v1beta1"
+    kind       = "Gateway"
+    metadata = {
+      name      = each.value.name
+      namespace = each.value.namespace
+      annotations = {
+        "networking.gke.io/static-ip" = google_compute_address.gateway_ip[each.value.static_ip_name].address
+      }
+    }
+    spec = {
+      gatewayClassName = each.value.gatewayClassName
+      listeners       = each.value.listeners
+    }
+  }
+  depends_on = [google_container_cluster.gke]
+}
