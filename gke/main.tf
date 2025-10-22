@@ -203,6 +203,20 @@ resource "google_container_cluster" "gke" {
 }
 
 ###############################################################################
+# DATA SOURCES
+###############################################################################
+data "google_client_config" "default" {}
+
+data "google_container_cluster" "gke" {
+  name     = var.cluster_name
+  location = var.region
+  project  = var.project_id
+
+  depends_on = [google_container_cluster.gke]
+}
+
+
+###############################################################################
 # WAIT UNTIL GKE IS READY (OPTION 3)
 ###############################################################################
 resource "null_resource" "wait_for_gke_ready" {
