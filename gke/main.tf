@@ -310,6 +310,8 @@ resource "google_compute_address" "gateway_ip" {
   name     = each.key
   region   = var.region
   project  = var.project_id
+  address_type  = "INTERNAL"
+  subnetwork    = var.subnetwork
 }
 
 ###############################################################################
@@ -347,8 +349,6 @@ resource "null_resource" "wait_for_gke_ready" {
 resource "null_resource" "get_gke_credentials" {
   provisioner "local-exec" {
     command = <<EOT
-      gcloud components install gke-gcloud-auth-plugin --quiet
-      gcloud auth activate-plugin gke-gcloud-auth-plugin --quiet
       gcloud container clusters get-credentials ${var.cluster_name} \
         --region ${var.region} --project ${var.project_id}
     EOT
