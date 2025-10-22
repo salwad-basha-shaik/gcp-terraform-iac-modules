@@ -245,10 +245,18 @@ resource "null_resource" "wait_for_gke_ready" {
 # KUBERNETES PROVIDER (CONNECTED TO GKE)
 ###############################################################################
 provider "kubernetes" {
-  alias                  = "gke"
-  host                   = data.google_container_cluster.gke.endpoint
-  cluster_ca_certificate = base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
-  token                  = data.google_client_config.default.access_token
+  alias = "gke"
+
+  # use try() to avoid provider init errors during 'plan'
+  host                   = try("https://${data.google_container_cluster.gke.endpoint}", null)
+  cluster_ca_certificate = try(
+    base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate),
+    null
+  )
+  token = try(data.google_client_config.default.access_token, null)
+
+  # prevents provider crash before cluster is ready
+  config_path = null
 }
 
 ###############################################################################
@@ -266,7 +274,12 @@ resource "google_compute_address" "gateway_ip" {
 ###############################################################################
 resource "kubernetes_manifest" "namespace" {
   provider = kubernetes.gke
-  for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
+
+  for_each = {
+    for gw in var.gateways : gw.namespace => gw
+    if gw.namespace != "default"
+  }
+
   manifest = {
     apiVersion = "v1"
     kind       = "Namespace"
@@ -274,7 +287,10 @@ resource "kubernetes_manifest" "namespace" {
       name = each.key
     }
   }
+
+  # ensure cluster and GKE API are ready
   depends_on = [
+    google_container_cluster.gke,
     null_resource.wait_for_gke_ready
   ]
 }
@@ -284,7 +300,11 @@ resource "kubernetes_manifest" "namespace" {
 ###############################################################################
 resource "kubernetes_manifest" "gateway" {
   provider = kubernetes.gke
-  for_each = { for gw in var.gateways : gw.name => gw }
+
+  for_each = {
+    for gw in var.gateways : gw.name => gw
+  }
+
   manifest = {
     apiVersion = "gateway.networking.k8s.io/v1beta1"
     kind       = "Gateway"
@@ -300,8 +320,11 @@ resource "kubernetes_manifest" "gateway" {
       listeners        = each.value.listeners
     }
   }
+
+  # wait for namespace + cluster readiness
   depends_on = [
     kubernetes_manifest.namespace,
-    null_resource.wait_for_gke_ready
+    null_resource.wait_for_gke_ready,
+    google_container_cluster.gke
   ]
 }
