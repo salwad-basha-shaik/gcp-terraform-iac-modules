@@ -203,6 +203,13 @@ data "google_container_cluster" "gke" {
   project  = var.project_id
 }
 
+provider "kubernetes" {
+  alias                  = "gke"
+  host                   = data.google_container_cluster.gke.endpoint
+  cluster_ca_certificate = base64decode(data.google_container_cluster.gke.master_auth[0].cluster_ca_certificate)
+  token                  = data.google_client_config.default.access_token
+}
+
 locals {
   cluster_ready = can(data.google_container_cluster.gke.endpoint)
 }
