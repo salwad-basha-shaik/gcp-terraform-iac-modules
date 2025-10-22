@@ -197,7 +197,6 @@ resource "google_container_cluster" "gke" {
   }
 }
 
-
 data "google_client_config" "default" {}
 
 provider "kubernetes" {
