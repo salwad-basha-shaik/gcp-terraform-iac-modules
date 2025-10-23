@@ -11,7 +11,7 @@ variable "environment" {
   description = "Environment for the cluster (e.g., dev, sit, uat, prod). Used in cluster naming."
   type        = string
   validation {
-    condition     = contains(["dev", "sit", "uat", "prod"], var.environment)
+    condition     = contains(["dev", "sit", "uat", "prod", "poc"], var.environment)
     error_message = "Environment must be one of: dev, sit, uat, prod."
   }
 }
