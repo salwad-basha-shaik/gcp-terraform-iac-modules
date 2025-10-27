@@ -1,5 +1,5 @@
 resource "google_storage_bucket" "bucket" {
-  name                        = format("%s", "${var.platform}-${var.application_name}-${var.purpose}-${var.environment}")
+  name                        = var.bucket_name
   project                     = var.project_id
   location                    = var.location
   storage_class               = var.storage_class
