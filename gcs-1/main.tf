@@ -1,16 +1,10 @@
 resource "google_storage_bucket" "bucket" {
   name                        = var.bucket_name
-  project                     = var.project_id
+
   location                    = var.location
   storage_class               = var.storage_class
   uniform_bucket_level_access = var.bucket_policy_only
-  labels                      = merge(var.labels, {
-    project_id        = var.project_id
-    environment       = var.environment
-    application_name  = var.application_name
-    platform          = var.platform
-    created_by = "iac_tool_ran_by_ccoe_team"
-  })
+  labels                      = var.labels
   force_destroy               = var.force_destroy
   public_access_prevention    = var.public_access_prevention
 
