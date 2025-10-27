@@ -1,22 +1,3 @@
-variable "bucket_name" {
-  type        = string
-  description = "The name of the GCS bucket"
-}
-
-variable "environment" {
-  description = "The environment in which the resource is deployed."
-  type        = string
-}
-
-variable "platform" {
-  description = "Name of the platform to which the project belongs. Used in project naming."
-  type        = string
-}
-
-variable "project_id" {
-  description = "The ID of the project to create the bucket in."
-  type        = string
-}
 
 variable "location" {
   description = "The location of the bucket."
@@ -26,12 +7,17 @@ variable "location" {
 variable "storage_class" {
   description = "The Storage Class of the new bucket."
   type        = string
-  default     = "STANDARD"
+  default     = null
 }
 
 variable "labels" {
-  description = "Labels"
+  description = "A set of key/value label pairs to assign to the bucket."
   type        = map(string)
+  default     = null
+  validation {
+    condition = contains(keys(var.labels), "owner") && contains(keys(var.labels), "department") && contains(keys(var.labels), "application") && contains(keys(var.labels), "costcenter") && contains(keys(var.labels), "projectcode") && contains(keys(var.labels), "projectname") && contains(keys(var.labels), "application-role") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version")
+    error_message = "Labels must include 'owner', 'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
+  }
 }
 
 variable "bucket_policy_only" {
@@ -52,7 +38,6 @@ variable "force_destroy" {
   default     = false
 }
 
-
 variable "access_permissions" {
   description = "List of access permissions for the GCS bucket. Each element is a map with a role and a list of members."
   type = list(object({
@@ -62,7 +47,6 @@ variable "access_permissions" {
   default = null
   nullable = true
 }
-
 
 variable "retention_policy" {
   description = "Configuration of the bucket's data retention policy for how long objects in the bucket should be retained."
@@ -164,5 +148,5 @@ variable "website" {
 variable "public_access_prevention" {
   description = "Prevents public access to a bucket. Acceptable values are inherited or enforced. If inherited, the bucket uses public access prevention, only if the bucket is subject to the public access prevention organization policy constraint."
   type        = string
-  default     = "enforced"
+  default     = "inherited"
 }
