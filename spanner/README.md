@@ -339,6 +339,7 @@ GRANT INSERT, UPDATE ON TABLE sessions TO ROLE app_user;
 
 - You must specify either `num_nodes` or `processing_units`, but not both
 - When using autoscaling, you can specify either node-based or processing unit-based limits
+- Autoscaling mutual exclusivity: Do NOT mix `min_nodes`/`max_nodes` with `min_processing_units`/`max_processing_units` in the same `autoscaling_config`. Choose one strategy.
 - Database deletion protection is enabled by default
 - The module supports customer-managed encryption keys (CMEK) for databases
 - **Database roles are created via DDL statements and provide fine-grained access control**

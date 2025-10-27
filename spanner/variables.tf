@@ -58,6 +58,27 @@ variable "autoscaling_config" {
     storage_utilization_percent              = optional(number, 95)
   })
   default = null
+
+  validation {
+    condition = var.autoscaling_config == null || (
+      # Must not mix node-based and processing-unit-based autoscaling limits
+      !(
+        (
+          (try(var.autoscaling_config.min_nodes, null) != null || try(var.autoscaling_config.max_nodes, null) != null)
+          &&
+          (try(var.autoscaling_config.min_processing_units, null) != null || try(var.autoscaling_config.max_processing_units, null) != null)
+        )
+      ) &&
+      # Must provide at least one pair (either nodes or processing units)
+      (
+        (
+          try(var.autoscaling_config.min_nodes, null) != null || try(var.autoscaling_config.max_nodes, null) != null ||
+          try(var.autoscaling_config.min_processing_units, null) != null || try(var.autoscaling_config.max_processing_units, null) != null
+        )
+      )
+    )
+    error_message = "autoscaling_config: specify either node-based (min/max_nodes) OR processing unit-based (min/max_processing_units) values, not both. Provide at least one pair.";
+  }
 }
 
 variable "force_destroy" {
