@@ -15,13 +15,8 @@ variable "storage_class" {
 }
 
 variable "labels" {
-  description = "A set of key/value label pairs to assign to the bucket."
+  description = "Labels"
   type        = map(string)
-  default     = null
-  validation {
-    condition = contains(keys(var.labels), "owner") && contains(keys(var.labels), "department") && contains(keys(var.labels), "application") && contains(keys(var.labels), "costcenter") && contains(keys(var.labels), "projectcode") && contains(keys(var.labels), "projectname") && contains(keys(var.labels), "application-role") && contains(keys(var.labels), "cloud-service-name") && contains(keys(var.labels), "data-classification") && contains(keys(var.labels), "data-owner") && contains(keys(var.labels), "deployment-date") && contains(keys(var.labels), "software-version")
-    error_message = "Labels must include 'owner', 'costcenter', 'department', 'projectname', 'projectcode', 'environment', 'application', 'application-role', 'cloud-service-name', 'data-classification', 'data-owner', 'deployment-date'and 'software-version' ."
-  }
 }
 
 variable "bucket_policy_only" {
