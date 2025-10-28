@@ -27,7 +27,7 @@ variable "authorized_networks_cidr_blocks" {
 }
 
 variable "release_channel" { type = string }
-variable "datapath_provider" { type = optional(string) }
+variable "datapath_provider" { type = string }
 variable "enable_gateway_api" { type = bool }
 variable "gateway_api_channel" { type = string }
 variable "enable_network_policy" { type = bool }
