@@ -76,7 +76,7 @@ variable "node_pools" {
     machine_type = string
     preemptible  = optional(bool)
     auto_upgrade = optional(bool)
-    service_account_email = optional(string)
+    service_account = optional(string)
   }))
   default = []
 }
