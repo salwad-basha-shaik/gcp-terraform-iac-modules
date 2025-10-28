@@ -33,7 +33,7 @@ resource "google_container_cluster" "standard" {
       node_config {
         machine_type = node_pool.value.machine_type
         preemptible  = lookup(node_pool.value, "preemptible", false)
-        service_account = node_pool.value.service_account_email
+        service_account = node_pool.value.service_account
       }
       management {
         auto_upgrade = lookup(node_pool.value, "auto_upgrade", true)
@@ -74,7 +74,7 @@ resource "google_container_cluster" "standard" {
   }
 
   release_channel { channel = var.release_channel }
-  datapath_provider = var.datapath_provider
+  # datapath_provider = var.datapath_provider
 
   dynamic "gateway_api_config" {
     for_each = var.enable_gateway_api ? [1] : []
