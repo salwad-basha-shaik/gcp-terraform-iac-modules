@@ -48,7 +48,6 @@ variable "security_posture_vulnerability_mode" { type = string }
 variable "enable_maintenance_policy" { type = bool }
 variable "service_account_email" { type = string }
   
-}
 
 variable "maintenance_recurring_window" {
   type = object({
