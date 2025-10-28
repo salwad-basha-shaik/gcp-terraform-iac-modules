@@ -218,7 +218,7 @@ resource "google_container_cluster" "autopilot" {
   }
 
   release_channel { channel = var.release_channel }
-  datapath_provider = var.datapath_provider
+  # datapath_provider = var.datapath_provider
 
   dynamic "gateway_api_config" {
     for_each = var.enable_gateway_api ? [1] : []
