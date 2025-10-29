@@ -23,6 +23,7 @@ resource "google_container_cluster" "standard" {
   project  = var.project_id
   network  = var.network
   subnetwork = var.subnetwork
+  default_max_pods_per_node = var.default_max_pods_per_node
 
   # Node pools required for Standard
   dynamic "node_pool" {
@@ -106,6 +107,7 @@ resource "google_container_cluster" "standard" {
   logging_config { enable_components = var.logging_components }
 
   binary_authorization { evaluation_mode = var.binary_authorization_mode }
+
 
   dynamic "authenticator_groups_config" {
     for_each = var.enable_google_groups_rbac ? [1] : []

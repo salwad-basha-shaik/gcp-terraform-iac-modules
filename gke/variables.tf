@@ -8,6 +8,12 @@ variable "resource_labels" { type = map(string) }
 variable "platform" { type = string }
 variable "environment" { type = string }
 
+variable "default_max_pods_per_node" {
+  description = "The default maximum number of pods per node in the cluster."
+  type        = number
+  default     = 32
+}
+
 variable "enable_secret_manager" { type = bool }
 variable "cluster_secondary_range_name" { type = string }
 variable "services_secondary_range_name" { type = string }
