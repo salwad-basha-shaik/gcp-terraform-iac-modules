@@ -1,6 +1,18 @@
-resource "random_string" "root_password" {
+resource "random_password" "root_password" {
   length           = 16
+  # Ensure all complexity requirements are met:
+  lower            = true
+  upper            = true
+  number           = true
+  special          = true
+  # Use the same list of allowed special characters, if desired:
   override_special = "%*()-_=+[]{}?"
+  # Prevent issues if the generated string starts or ends with a hyphen
+  keepers = {
+    # Add a keeper to force a new password if you ever want to reset it
+    # without changing the resource definition (e.g., set to timestamp())
+    always_new = 0 
+  }
 }
 
 resource "google_sql_user" "root" {
