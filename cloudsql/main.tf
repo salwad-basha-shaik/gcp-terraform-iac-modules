@@ -1,5 +1,12 @@
-resource "random_string" "root_password" {
+resource "random_password" "root_password" {
   length           = 16
+  # Guarantees compliance with Google Cloud SQL policy:
+  lower            = true
+  upper            = true
+  numeric          = true # Use 'numeric' instead of 'number'
+  special          = true
+  
+  # Optional: Keep the same set of allowed special characters
   override_special = "%*()-_=+[]{}?"
 }
 
