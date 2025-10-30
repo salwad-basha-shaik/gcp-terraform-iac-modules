@@ -14,6 +14,12 @@ variable "default_max_pods_per_node" {
   default     = 32
 }
 
+variable "disable_l4_lb_firewall_reconciliation" {
+  description = "Whether to disable L4 load balancer firewall rule reconciliation."
+  type        = bool
+  default     = false
+}
+
 variable "enable_secret_manager" { type = bool }
 variable "cluster_secondary_range_name" { type = string }
 variable "services_secondary_range_name" { type = string }
