@@ -177,7 +177,7 @@ resource "google_container_cluster" "autopilot" {
   name     = var.cluster_name
   location = var.region
   project  = var.project_id
-  enable_autopilot = true
+  enable_autopilot = var.enable_autopilot
   network          = var.network
   subnetwork       = var.subnetwork
 
@@ -219,6 +219,26 @@ resource "google_container_cluster" "autopilot" {
     }
   }
 
+
+  dynamic "node_pool_auto_config" {
+    for_each = var.node_pool_auto_config != null ? [var.node_pool_auto_config] : []
+    content {
+      resource_manager_tags = node_pool_auto_config.value.resource_manager_tags
+      dynamic "node_kubelet_config" {
+        for_each = node_pool_auto_config.value.node_kubelet_config != null ? [node_pool_auto_config.value.node_kubelet_config] : []
+        content {
+          insecure_kubelet_readonly_port_enabled = upper(tostring(node_kubelet_config.value.insecure_kubelet_readonly_port_enabled))
+        }
+      }
+      dynamic "network_tags" {
+        for_each = node_pool_auto_config.value.network_tags != null ? [node_pool_auto_config.value.network_tags] : []
+        content {
+          tags = network_tags.value.tags
+        }
+      }
+    }
+  }
+
   release_channel { channel = var.release_channel }
   # datapath_provider = var.datapath_provider
 
@@ -235,18 +255,18 @@ resource "google_container_cluster" "autopilot" {
   monitoring_config {
     enable_components = var.monitoring_components
 
-    dynamic "managed_prometheus" {
-      for_each = var.enable_managed_prometheus ? [1] : []
-      content { enabled = var.enable_managed_prometheus }
-    }
+    # dynamic "managed_prometheus" {
+    #   for_each = var.enable_managed_prometheus ? [1] : []
+    #   content { enabled = var.enable_managed_prometheus }
+    # }
 
-    dynamic "advanced_datapath_observability_config" {
-      for_each = var.enable_advanced_datapath_observability ? [1] : []
-      content {
-        enable_metrics = var.advanced_datapath_observability_enable_metrics
-        enable_relay   = var.advanced_datapath_observability_enable_relay
-      }
-    }
+    # dynamic "advanced_datapath_observability_config" {
+    #   for_each = var.enable_advanced_datapath_observability ? [1] : []
+    #   content {
+    #     enable_metrics = var.advanced_datapath_observability_enable_metrics
+    #     enable_relay   = var.advanced_datapath_observability_enable_relay
+    #   }
+    # }
   }
 
   logging_config { enable_components = var.logging_components }

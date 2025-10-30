@@ -87,6 +87,20 @@ variable "node_pools" {
   default = []
 }
 
+variable "node_pool_auto_config" {
+  description = "Node pool auto-configuration for the cluster. Includes resource manager tags, kubelet config, network tags, and Linux node config."
+  type = object({
+    resource_manager_tags = optional(map(string))
+    node_kubelet_config = optional(object({
+      insecure_kubelet_readonly_port_enabled = optional(bool)
+    }))
+    network_tags = optional(object({
+      tags = optional(list(string))
+    }))
+  })
+  default = null
+}
+
 # variable "gateways" {
 #   description = "List of Gateway API resources"
 #   type = list(object({
