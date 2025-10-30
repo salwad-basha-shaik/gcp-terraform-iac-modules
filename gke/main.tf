@@ -181,7 +181,7 @@ resource "google_container_cluster" "autopilot" {
   network          = var.network
   subnetwork       = var.subnetwork
   networking_mode    = "VPC_NATIVE" 
-  default_max_pods_per_node = var.default_max_pods_per_node
+ # default_max_pods_per_node = var.default_max_pods_per_node
   disable_l4_lb_firewall_reconciliation = var.disable_l4_lb_firewall_reconciliation
   vertical_pod_autoscaling { enabled = true }
 
