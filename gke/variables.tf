@@ -145,32 +145,32 @@ variable "logging_config" {
   default = null
 }
 
-variable "maintenance_policy" {
-  description = "The maintenance policy to use for the cluster."
-  type = object({
-    daily_maintenance_window = optional(object({
-      start_time = optional(string)
-    }))
-    recurring_window = optional(object({
-      start_time = optional(string)
-      end_time   = optional(string)
-      recurrence = optional(string)
-    }))
-    maintenance_exclusion = optional(list(object({
-      exclusion_name = optional(string)
-      start_time     = optional(string)
-      end_time       = optional(string)
-      exclusion_options = optional(object({
-        scope = optional(string)
-      }))
-    })))
-  })
-  default = {
-    daily_maintenance_window = {
-      start_time = "05:00"
-    }
-  }
-}
+# variable "maintenance_policy" {
+#   description = "The maintenance policy to use for the cluster."
+#   type = object({
+#     daily_maintenance_window = optional(object({
+#       start_time = optional(string)
+#     }))
+#     recurring_window = optional(object({
+#       start_time = optional(string)
+#       end_time   = optional(string)
+#       recurrence = optional(string)
+#     }))
+#     maintenance_exclusion = optional(list(object({
+#       exclusion_name = optional(string)
+#       start_time     = optional(string)
+#       end_time       = optional(string)
+#       exclusion_options = optional(object({
+#         scope = optional(string)
+#       }))
+#     })))
+#   })
+#   default = {
+#     daily_maintenance_window = {
+#       start_time = "05:00"
+#     }
+#   }
+# }
 
 variable "master_auth" {
   description = "The authentication information for accessing the Kubernetes master."

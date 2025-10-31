@@ -259,39 +259,39 @@ resource "google_container_cluster" "main" {
     }
   }
 
-  dynamic "maintenance_policy" {
-    for_each = var.maintenance_policy != null ? [var.maintenance_policy] : []
-    content {
-      dynamic "daily_maintenance_window" {
-        for_each = maintenance_policy.value.daily_maintenance_window != null ? [maintenance_policy.value.daily_maintenance_window] : []
-        content {
-          start_time = daily_maintenance_window.value.start_time
-        }
-      }
-      dynamic "recurring_window" {
-        for_each = maintenance_policy.value.recurring_window != null ? [maintenance_policy.value.recurring_window] : []
-        content {
-          start_time = recurring_window.value.start_time
-          end_time   = recurring_window.value.end_time
-          recurrence = recurring_window.value.recurrence
-        }
-      }
-      dynamic "maintenance_exclusion" {
-        for_each = maintenance_policy.value.maintenance_exclusion != null ? maintenance_policy.value.maintenance_exclusion : []
-        content {
-          exclusion_name = maintenance_exclusion.value.exclusion_name
-          start_time     = maintenance_exclusion.value.start_time
-          end_time       = maintenance_exclusion.value.end_time
-          dynamic "exclusion_options" {
-            for_each = maintenance_exclusion.value.exclusion_options != null ? [maintenance_exclusion.value.exclusion_options] : []
-            content {
-              scope = exclusion_options.value.scope
-            }
-          }
-        }
-      }
-    }
-  }
+#   dynamic "maintenance_policy" {
+#     for_each = var.maintenance_policy != null ? [var.maintenance_policy] : []
+#     content {
+#       dynamic "daily_maintenance_window" {
+#         for_each = maintenance_policy.value.daily_maintenance_window != null ? [maintenance_policy.value.daily_maintenance_window] : []
+#         content {
+#           start_time = daily_maintenance_window.value.start_time
+#         }
+#       }
+#       dynamic "recurring_window" {
+#         for_each = maintenance_policy.value.recurring_window != null ? [maintenance_policy.value.recurring_window] : []
+#         content {
+#           start_time = recurring_window.value.start_time
+#           end_time   = recurring_window.value.end_time
+#           recurrence = recurring_window.value.recurrence
+#         }
+#       }
+#       dynamic "maintenance_exclusion" {
+#         for_each = maintenance_policy.value.maintenance_exclusion != null ? maintenance_policy.value.maintenance_exclusion : []
+#         content {
+#           exclusion_name = maintenance_exclusion.value.exclusion_name
+#           start_time     = maintenance_exclusion.value.start_time
+#           end_time       = maintenance_exclusion.value.end_time
+#           dynamic "exclusion_options" {
+#             for_each = maintenance_exclusion.value.exclusion_options != null ? [maintenance_exclusion.value.exclusion_options] : []
+#             content {
+#               scope = exclusion_options.value.scope
+#             }
+#           }
+#         }
+#       }
+#     }
+#   }
 
   dynamic "resource_usage_export_config" {
     for_each = var.resource_usage_export_config != null ? [var.resource_usage_export_config] : []
