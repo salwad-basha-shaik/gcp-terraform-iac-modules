@@ -87,17 +87,17 @@ variable "node_pools" {
   default = []
 }
 
-# variable "gateways" {
-#   description = "List of Gateway API resources"
-#   type = list(object({
-#     name             = string
-#     namespace        = string
-#     gatewayClassName = string
-#     static_ip_name   = string
-#     listeners        = list(object({
-#       name     = string
-#       protocol = string
-#       port     = number
-#     }))
-#   }))
-# }
+variable "gateways" {
+  description = "List of Gateway API resources"
+  type = list(object({
+    name             = string
+    namespace        = string
+    gatewayClassName = string
+    static_ip_name   = string
+    listeners        = list(object({
+      name     = string
+      protocol = string
+      port     = number
+    }))
+  }))
+}

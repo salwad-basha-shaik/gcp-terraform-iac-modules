@@ -305,116 +305,116 @@ resource "google_container_cluster" "autopilot" {
   resource_labels = merge(var.labels, var.resource_labels)
 }
 
-###############################################################################
+##############################################################################
 # STATIC IPs
-###############################################################################
-# resource "google_compute_address" "gateway_ip" {
-#   for_each = { for gw in var.gateways : gw.static_ip_name => gw }
-#   name     = each.key
-#   region   = var.region
-#   project  = var.project_id
-#   address_type  = "INTERNAL"
-#   subnetwork    = var.subnetwork
-# }
+##############################################################################
+resource "google_compute_address" "gateway_ip" {
+  for_each = { for gw in var.gateways : gw.static_ip_name => gw }
+  name     = each.key
+  region   = var.region
+  project  = var.project_id
+  address_type  = "INTERNAL"
+  subnetwork    = var.subnetwork
+}
 
-###############################################################################
+##############################################################################
 # WAIT UNTIL GKE CLUSTER IS READY
-###############################################################################
-# resource "null_resource" "wait_for_gke_ready" {
-#   provisioner "local-exec" {
-#     command = <<EOT
-#       for i in {1..10}; do
-#         STATUS=$(gcloud container clusters describe ${var.cluster_name} \
-#           --region ${var.region} \
-#           --project ${var.project_id} \
-#           --format='value(status)')
-#         if [ "$STATUS" = "RUNNING" ]; then
-#           echo "GKE cluster is running"
-#           exit 0
-#         fi
-#         echo "GKE not ready yet... retrying in 30s"
-#         sleep 30
-#       done
-#       echo "Cluster did not become ready in time"
-#       exit 1
-#     EOT
-#   }
+##############################################################################
+resource "null_resource" "wait_for_gke_ready" {
+  provisioner "local-exec" {
+    command = <<EOT
+      for i in {1..10}; do
+        STATUS=$(gcloud container clusters describe ${var.cluster_name} \
+          --region ${var.region} \
+          --project ${var.project_id} \
+          --format='value(status)')
+        if [ "$STATUS" = "RUNNING" ]; then
+          echo "GKE cluster is running"
+          exit 0
+        fi
+        echo "GKE not ready yet... retrying in 30s"
+        sleep 30
+      done
+      echo "Cluster did not become ready in time"
+      exit 1
+    EOT
+  }
 
-#   depends_on = [
-#     google_container_cluster.standard,
-#     google_container_cluster.autopilot
-#   ]
-# }
+  depends_on = [
+    google_container_cluster.standard,
+    google_container_cluster.autopilot
+  ]
+}
 
-###############################################################################
-# GET GKE CREDENTIALS
-###############################################################################
-# resource "null_resource" "get_gke_credentials" {
-#   provisioner "local-exec" {
-#     command = <<EOT
-#       gcloud container clusters get-credentials ${var.cluster_name} \
-#         --region ${var.region} --project ${var.project_id}
-#     EOT
-#   }
+##############################################################################
+# # # GET GKE CREDENTIALS
+##############################################################################
+resource "null_resource" "get_gke_credentials" {
+  provisioner "local-exec" {
+    command = <<EOT
+      gcloud container clusters get-credentials ${var.cluster_name} \
+        --region ${var.region} --project ${var.project_id}
+    EOT
+  }
 
-#   depends_on = [null_resource.wait_for_gke_ready]
-# }
+  depends_on = [null_resource.wait_for_gke_ready]
+}
 
-###############################################################################
+##############################################################################
 # CREATE NAMESPACES USING kubectl
-###############################################################################
-# resource "null_resource" "create_namespaces" {
-#   for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
+##############################################################################
+resource "null_resource" "create_namespaces" {
+  for_each = { for gw in var.gateways : gw.namespace => gw if gw.namespace != "default" }
 
-#   triggers = {
-#     cluster_name = var.cluster_name
-#     namespace    = each.key
-#   }
+  triggers = {
+    cluster_name = var.cluster_name
+    namespace    = each.key
+  }
 
-#   provisioner "local-exec" {
-#     command = <<EOT
-#       kubectl get namespace ${each.key} >/dev/null 2>&1 || \
-#       kubectl create namespace ${each.key}
-#     EOT
-#   }
+  provisioner "local-exec" {
+    command = <<EOT
+      kubectl get namespace ${each.key} >/dev/null 2>&1 || \
+      kubectl create namespace ${each.key}
+    EOT
+  }
 
-#   depends_on = [null_resource.get_gke_credentials]
-# }
+  depends_on = [null_resource.get_gke_credentials]
+}
 
-###############################################################################
-# CREATE GATEWAYS USING kubectl
-###############################################################################
-# resource "null_resource" "create_gateways" {
-#   for_each = { for gw in var.gateways : gw.name => gw }
+##############################################################################
+# # CREATE GATEWAYS USING kubectl
+##############################################################################
+resource "null_resource" "create_gateways" {
+  for_each = { for gw in var.gateways : gw.name => gw }
 
-#   triggers = {
-#     cluster_name = var.cluster_name
-#     gateway_name = each.key
-#   }
+  triggers = {
+    cluster_name = var.cluster_name
+    gateway_name = each.key
+  }
 
-#   provisioner "local-exec" {
-#     command = <<EOT
-#       LISTENERS_YAML=$(echo '${jsonencode(each.value.listeners)}' \
-#         | jq -r '.[] | "  - name: \(.name)\n    port: \(.port)\n    protocol: \(.protocol)"')
+  provisioner "local-exec" {
+    command = <<EOT
+      LISTENERS_YAML=$(echo '${jsonencode(each.value.listeners)}' \
+        | jq -r '.[] | "  - name: \(.name)\n    port: \(.port)\n    protocol: \(.protocol)"')
 
-#       cat <<EOF | kubectl apply -f -
-# apiVersion: gateway.networking.k8s.io/v1beta1
-# kind: Gateway
-# metadata:
-#   name: ${each.value.name}
-#   namespace: ${each.value.namespace}
-#   annotations:
-#     networking.gke.io/static-ip: ${google_compute_address.gateway_ip[each.value.static_ip_name].address}
-# spec:
-#   gatewayClassName: ${each.value.gatewayClassName}
-#   listeners:
-# $LISTENERS_YAML
-# EOF
-#     EOT
-#   }
+      cat <<EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: Gateway
+metadata:
+  name: ${each.value.name}
+  namespace: ${each.value.namespace}
+  annotations:
+    networking.gke.io/static-ip: ${google_compute_address.gateway_ip[each.value.static_ip_name].address}
+spec:
+  gatewayClassName: ${each.value.gatewayClassName}
+  listeners:
+$LISTENERS_YAML
+EOF
+    EOT
+  }
 
-#   depends_on = [
-#     null_resource.create_namespaces,
-#     google_compute_address.gateway_ip
-#   ]
-# }
+  depends_on = [
+    null_resource.create_namespaces,
+    google_compute_address.gateway_ip
+  ]
+}
