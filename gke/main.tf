@@ -4,7 +4,7 @@ resource "google_container_cluster" "main" {
   name                = var.name
   description         = var.description
   project             = var.project_id
-  resource_labels     = merge(var.labels, var.resource_labels)  
+  resource_labels     = var.labels  
   location            = var.location
   node_locations      = var.node_locations
   cluster_ipv4_cidr   = var.cluster_ipv4_cidr
