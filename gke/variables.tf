@@ -133,9 +133,6 @@ variable "ip_allocation_policy" {
     cluster_ipv4_cidr_block       = optional(string)
     services_ipv4_cidr_block      = optional(string)
     stack_type                    = optional(string)
-    additional_pod_ranges_config = optional(object({
-      pod_range_names = list(string)
-    }))
   })
   default = null
 }
@@ -232,19 +229,6 @@ variable "node_pool_auto_config" {
   }
 }
 
-variable "notification_config" {
-  description = "Configuration for the [cluster upgrade notifications](https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-upgrade-notifications) feature."
-  type = object({
-    pubsub = object({
-      enabled = bool
-      topic   = optional(string)
-      filter = optional(object({
-        event_type = optional(string)
-      }))
-    })
-  })
-  default = null
-}
 
 variable "confidential_nodes" {
   description = "Configuration for [Confidential Nodes](https://cloud.google.com/kubernetes-engine/docs/how-to/confidential-gke-nodes) feature. "
@@ -287,15 +271,6 @@ variable "secret_manager_config" {
   })
   default = null
 
-}
-
-variable "authenticator_groups_config" {
-  description = "Configuration for the Google Groups for GKE feature. The name of the RBAC security group for use with Google security groups in Kubernetes RBAC. Group name must be in format gke-security-groups@yourdomain.com."
-  type = object({
-    security_group = string
-  })
-
-  default = null
 }
 
 variable "control_plane_endpoints_config" {
@@ -375,12 +350,12 @@ variable "resource_usage_export_config" {
   default = null
 }
 
-variable "workload_identity_config" {
-  description = "Configuration for the use of Kubernetes Service Accounts in GCP IAM policies."
-  type = object({
-    workload_pool = string
-  })
-}
+# variable "workload_identity_config" {
+#   description = "Configuration for the use of Kubernetes Service Accounts in GCP IAM policies."
+#   type = object({
+#     workload_pool = string
+#   })
+# }
 
 variable "identity_service_config" {
   description = "Whether to enable the Identity Service component. It is disabled by default. Set enabled=true to enable."

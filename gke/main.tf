@@ -256,12 +256,6 @@ resource "google_container_cluster" "main" {
       cluster_secondary_range_name  = ip_allocation_policy.value.cluster_secondary_range_name
       services_secondary_range_name = ip_allocation_policy.value.services_secondary_range_name
       stack_type                    = ip_allocation_policy.value.stack_type
-      dynamic "additional_pod_ranges_config" {
-        for_each = ip_allocation_policy.value.additional_pod_ranges_config != null ? [ip_allocation_policy.value.additional_pod_ranges_config] : []
-        content {
-          pod_range_names = additional_pod_ranges_config.value.pod_range_names
-        }
-      }
     }
   }
 
@@ -347,38 +341,13 @@ resource "google_container_cluster" "main" {
     }
   }
 
-  dynamic "workload_identity_config" {
-    for_each = var.workload_identity_config != null ? [var.workload_identity_config] : []
-    content {
-      workload_pool = workload_identity_config.value.workload_pool
-    }
-  }
+#   dynamic "workload_identity_config" {
+#     for_each = var.workload_identity_config != null ? [var.workload_identity_config] : []
+#     content {
+#       workload_pool = workload_identity_config.value.workload_pool
+#     }
+#   }
 
-  dynamic "authenticator_groups_config" {
-    for_each = var.authenticator_groups_config != null ? [var.authenticator_groups_config] : []
-    content {
-      security_group = authenticator_groups_config.value.security_group
-    }
-  }
-
-  dynamic "notification_config" {
-    for_each = var.notification_config != null ? [var.notification_config] : []
-    content {
-      dynamic "pubsub" {
-        for_each = notification_config.value.pubsub != null ? [notification_config.value.pubsub] : []
-        content {
-          enabled = pubsub.value.enabled
-          topic   = pubsub.value.topic
-          dynamic "filter" {
-            for_each = pubsub.value.filter != null ? [pubsub.value.filter] : []
-            content {
-              event_type = filter.value.event_type
-            }
-          }
-        }
-      }
-    }
-  }
 
   timeouts {
     create = var.timeouts.create
